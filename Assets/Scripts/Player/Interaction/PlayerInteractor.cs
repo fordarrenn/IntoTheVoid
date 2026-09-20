@@ -8,7 +8,7 @@ public class PlayerInteractor : MonoBehaviour
     [SerializeField] LayerMask interactMask = ~0;
     [SerializeField] TMP_Text promptText;
 
-    InteractableInterface current;
+    IInteractable current;
 
     void Update()
     {
@@ -27,12 +27,12 @@ public class PlayerInteractor : MonoBehaviour
     void FindTarget()
     {
         Collider[] hits = Physics.OverlapSphere(transform.position, range, interactMask);
-        InteractableInterface best = null;
+        IInteractable best = null;
         float bestDist = float.MaxValue;
 
         foreach (var hit in hits)
         {
-            var inter = hit.GetComponentInParent<InteractableInterface>();
+            var inter = hit.GetComponentInParent<IInteractable>();
             if (inter == null) continue;
 
             float d = Vector3.SqrMagnitude(hit.transform.position - transform.position);
