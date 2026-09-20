@@ -11,7 +11,7 @@ public class CameraMovement : MonoBehaviour
         offset = new Vector3(
             playerTransform.position.x, 
             playerTransform.position.y + 2f, 
-            playerTransform.position.z + 5f
+            playerTransform.position.z + 2f
         );
     }
 
