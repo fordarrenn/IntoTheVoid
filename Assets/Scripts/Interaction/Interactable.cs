@@ -1,12 +1,12 @@
 using UnityEngine;
 using UnityEngine.Events;
-public interface InteractableInterface
+public interface IInteractable
 {
     string Prompt { get; }
     void Interact(GameObject interactor);
 }
 
-public class Interactable : MonoBehaviour, InteractableInterface
+public class Interactable : MonoBehaviour, IInteractable
 {
     [SerializeField] string prompt = "Press E to interact";
     [SerializeField] UnityEvent onInteract;
