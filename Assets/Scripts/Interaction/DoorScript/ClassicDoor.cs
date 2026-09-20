@@ -1,6 +1,6 @@
 using UnityEngine;
 
-public class HingedDoor : MonoBehaviour
+public class ClassicDoor : MonoBehaviour
 {
     [SerializeField] float openAngle = 90f;
     [SerializeField] float speed = 4f;
