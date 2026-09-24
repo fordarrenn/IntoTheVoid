@@ -17,6 +17,7 @@ public sealed class TwoSidedWallMaterial : MonoBehaviour
 
     [Header("Wall Shape")]
     [SerializeField] private ThicknessAxis thicknessAxis = ThicknessAxis.LocalZ;
+    [SerializeField] private bool autoDetectThickness = true;
     [SerializeField, Min(0f)] private float surfaceOffset = 0.002f;
 
     private const string FrontSurfaceName = "__TwoSidedWall_Front";
@@ -39,8 +40,20 @@ public sealed class TwoSidedWallMaterial : MonoBehaviour
         if (sourceFilter == null || sourceFilter.sharedMesh == null)
             return;
 
+        MeshRenderer sourceRenderer = GetComponent<MeshRenderer>();
+        Material sourceMaterial = sourceRenderer != null ? sourceRenderer.sharedMaterial : null;
+        if (frontMaterial == null && sourceMaterial != null)
+            frontMaterial = sourceMaterial;
+        if (backMaterial == null && sourceMaterial != null)
+            backMaterial = sourceMaterial;
+
+        Material resolvedFrontMaterial = frontMaterial != null ? frontMaterial : sourceMaterial;
+        Material resolvedBackMaterial = backMaterial != null ? backMaterial : sourceMaterial;
+
         Bounds bounds = sourceFilter.sharedMesh.bounds;
-        int axis = (int)thicknessAxis;
+        int axis = autoDetectThickness
+            ? FindThinnestAxis(bounds.extents)
+            : (int)thicknessAxis;
         Vector3 center = bounds.center;
         Vector3 extents = bounds.extents;
         float halfThickness = extents[axis];
@@ -48,8 +61,24 @@ public sealed class TwoSidedWallMaterial : MonoBehaviour
         Transform front = GetOrCreateSurface(FrontSurfaceName);
         Transform back = GetOrCreateSurface(BackSurfaceName);
 
-        CreateSurface(front, bounds, center, extents, axis, halfThickness + surfaceOffset, true);
-        CreateSurface(back, bounds, center, extents, axis, halfThickness + surfaceOffset, false);
+        CreateSurface(
+            front,
+            bounds,
+            center,
+            extents,
+            axis,
+            halfThickness + surfaceOffset,
+            true,
+            resolvedFrontMaterial);
+        CreateSurface(
+            back,
+            bounds,
+            center,
+            extents,
+            axis,
+            halfThickness + surfaceOffset,
+            false,
+            resolvedBackMaterial);
     }
 
     private Transform GetOrCreateSurface(string surfaceName)
@@ -70,8 +99,10 @@ public sealed class TwoSidedWallMaterial : MonoBehaviour
         Vector3 extents,
         int axis,
         float distance,
-        bool positiveSide)
+        bool positiveSide,
+        Material material)
     {
+        surface.gameObject.SetActive(true);
         MeshFilter filter = GetOrAddComponent<MeshFilter>(surface.gameObject);
         MeshRenderer renderer = GetOrAddComponent<MeshRenderer>(surface.gameObject);
 
@@ -96,9 +127,9 @@ public sealed class TwoSidedWallMaterial : MonoBehaviour
         Vector3[] vertices =
         {
             faceCenter - axisA - axisB,
-            faceCenter - axisA + axisB,
+            faceCenter + axisA - axisB,
             faceCenter + axisA + axisB,
-            faceCenter + axisA - axisB
+            faceCenter - axisA + axisB
         };
 
         int[] triangles = positiveSide
@@ -118,9 +149,22 @@ public sealed class TwoSidedWallMaterial : MonoBehaviour
         };
         mesh.RecalculateBounds();
 
-        renderer.sharedMaterial = positiveSide ? frontMaterial : backMaterial;
+        renderer.sharedMaterial = material;
+        renderer.enabled = material != null;
         renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         renderer.receiveShadows = true;
+    }
+
+    private int FindThinnestAxis(Vector3 extents)
+    {
+        float xSize = extents.x * transform.TransformVector(Vector3.right).magnitude;
+        float ySize = extents.y * transform.TransformVector(Vector3.up).magnitude;
+        float zSize = extents.z * transform.TransformVector(Vector3.forward).magnitude;
+
+        if (xSize <= ySize && xSize <= zSize)
+            return 0;
+
+        return ySize <= zSize ? 1 : 2;
     }
 
     private static T GetOrAddComponent<T>(GameObject target) where T : Component
