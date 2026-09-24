@@ -7,7 +7,7 @@ Material:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: New Material 1
+  m_Name: corridor_floor
   m_Shader: {fileID: 4800000, guid: 5ebc220bfd9902b439616908fe039341, type: 3}
   m_Parent: {fileID: 2100000, guid: caed8b4b8becea542a12a9c9e5cd149d, type: 2}
   m_ModifiedSerializedProperties: 0
