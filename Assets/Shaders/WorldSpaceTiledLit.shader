@@ -4,6 +4,7 @@ Shader "IntoTheVoid/World Space Tiled Lit"
     {
         [MainTexture] _BaseMap ("Base Map", 2D) = "white" {}
         [Normal] _NormalMap ("Normal Map", 2D) = "bump" {}
+        [Toggle(_NORMALMAP)] _EnableNormalMap ("Enable Normal Map", Float) = 0
         [MainColor] _BaseColor ("Base Color", Color) = (1,1,1,1)
         _Tiling ("Texture Scale (World Units)", Float) = 1
         _Rotation ("Texture Rotation", Range(0,360)) = 0
@@ -28,10 +29,14 @@ Shader "IntoTheVoid/World Space Tiled Lit"
         {
             Name "ForwardLit"
             Tags { "LightMode" = "UniversalForward" }
+            Cull Back
+            ZWrite On
+            Blend One Zero
 
             HLSLPROGRAM
             #pragma vertex vert
             #pragma fragment frag
+            #pragma shader_feature_local_fragment _NORMALMAP
             #pragma multi_compile_fog
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
@@ -139,7 +144,9 @@ Shader "IntoTheVoid/World Space Tiled Lit"
             half4 frag(Varyings input) : SV_Target
             {
                 half3 normalWS = NormalizeNormalPerPixel(input.normalWS);
+#if defined(_NORMALMAP)
                 normalWS = SampleTriplanarNormal(input.positionWS, normalWS);
+#endif
                 half3 albedo = SampleTriplanar(input.positionWS, normalWS) * _BaseColor.rgb;
 
                 InputData lightingInput = (InputData)0;
@@ -152,7 +159,7 @@ Shader "IntoTheVoid/World Space Tiled Lit"
 
                 SurfaceData surface = (SurfaceData)0;
                 surface.albedo = albedo;
-                surface.alpha = _BaseColor.a;
+                surface.alpha = 1;
                 surface.metallic = _Metallic;
                 surface.smoothness = _Smoothness;
                 surface.occlusion = _OcclusionStrength;
