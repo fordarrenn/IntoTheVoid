@@ -1,38 +1,78 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
+using PlayerControls;   // <-- namespace from the generated file
 
+[RequireComponent(typeof(CharacterController))]
+[RequireComponent(typeof(Animator))]
 public class Player_BasicMovement : MonoBehaviour
 {
-    [SerializeField] float moveSpeed = 5f;
-    [SerializeField] float turnSpeed = 10f;
+    [Header("Movement")]
+    [SerializeField] float moveSpeed = 3.5f;
+    [SerializeField] float turnSpeed = 120f;
 
-    Transform cam;
+    [Header("Gravity")]
+    [SerializeField] float gravity = -20f;
+    [SerializeField] float groundedStick = -2f;
+
+    [Header("Animation")]
+    [SerializeField] string walkBoolName = "isWalking";
+
+    CharacterController controller;
+    Animator animator;
+    InputSystem_Actions controls;   // <-- the actual class name
+    Vector2 moveInput;
+    float verticalVelocity;
+    int walkBoolHash;
 
     void Awake()
     {
-        cam = Camera.main.transform;
+        controller = GetComponent<CharacterController>();
+        animator = GetComponent<Animator>();
+        controls = new InputSystem_Actions();
+        walkBoolHash = Animator.StringToHash(walkBoolName);
+    }
+
+    void OnEnable()
+    {
+        controls.Player.Enable();
+        controls.Player.Move.performed += OnMove;
+        controls.Player.Move.canceled += OnMove;
+    }
+
+    void OnDisable()
+    {
+        controls.Player.Move.performed -= OnMove;
+        controls.Player.Move.canceled -= OnMove;
+        controls.Player.Disable();
+    }
+
+    void OnMove(InputAction.CallbackContext ctx)
+    {
+        moveInput = ctx.ReadValue<Vector2>();
     }
 
     void Update()
     {
-        float horizon  = Input.GetAxis("Horizontal");
-        float vertical = Input.GetAxis("Vertical");
+        // Tank input
+        float forward = moveInput.y;
+        float turn = moveInput.x;
 
-        // cam
-        Vector3 camForward = Vector3.ProjectOnPlane(cam.forward, Vector3.up).normalized;
-        Vector3 camRight   = Vector3.ProjectOnPlane(cam.right,   Vector3.up).normalized;
+        // Rotate in place
+        transform.Rotate(0f, turn * turnSpeed * Time.deltaTime, 0f);
 
-        Vector3 moveDir = camForward * vertical + camRight * horizon;
-        moveDir.y = 0f;
+        // Move forward along our own facing
+        Vector3 move = transform.forward * (forward * moveSpeed);
 
-        if (moveDir.sqrMagnitude < 0.0001f) return;
+        // Gravity
+        if (controller.isGrounded && verticalVelocity < 0f)
+            verticalVelocity = groundedStick;
+        verticalVelocity += gravity * Time.deltaTime;
+        move.y = verticalVelocity;
 
-        // move
-        transform.position += moveDir.normalized * (moveSpeed * Time.deltaTime);
+        // Apply
+        controller.Move(move * Time.deltaTime);
 
-        // face
-        Quaternion targetRot = Quaternion.LookRotation(moveDir);
-        transform.rotation = Quaternion.Slerp(
-            transform.rotation, targetRot, 1f - Mathf.Exp(-turnSpeed * Time.deltaTime)
-        );
+        // Animator
+        animator.SetBool(walkBoolHash, Mathf.Abs(forward) > 0.1f);
     }
 }
