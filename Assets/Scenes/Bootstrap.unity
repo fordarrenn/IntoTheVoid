@@ -258,6 +258,9 @@ GameObject:
   - component: {fileID: 597499665}
   - component: {fileID: 597499668}
   - component: {fileID: 597499667}
+  - component: {fileID: 597499669}
+  - component: {fileID: 597499671}
+  - component: {fileID: 597499670}
   m_Layer: 0
   m_Name: GameManagers
   m_TagString: Untagged
@@ -319,7 +322,52 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fe34eee1d2b3d194e904c3923e7860bb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerInventory
+  itemDatabase: {fileID: 0}
   startingItems: []
+--- !u!114 &597499669
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 597499664}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 681ba34f540e92d47a2d771101069af1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SaveManager
+  saveFolderName: Saves
+  autoSaveOnSceneLoad: 0
+  logSaveOperations: 1
+--- !u!114 &597499670
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 597499664}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e54fb0d0c7c372947acc8f17e9949c3c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GameFlow
+--- !u!114 &597499671
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 597499664}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7659b96584d4da249b2b0b28344316b3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AudioManager
+  musicSource: {fileID: 0}
+  sfxSource: {fileID: 0}
+  musicVolume: 0.6
+  sfxVolume: 0.8
+  logAudioEvents: 0
 --- !u!1 &1965247914
 GameObject:
   m_ObjectHideFlags: 0
