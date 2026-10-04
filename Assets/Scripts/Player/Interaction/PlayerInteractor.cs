@@ -22,8 +22,23 @@ public class PlayerInteractor : MonoBehaviour
 
     private IInteractable _currentTarget;
 
+    private bool _uiBlocking = false;
+
+    void OnEnable()
+    {
+        GameEvents.UIBlockingInput += OnUIBlocking;
+    }
+
+    void OnDisable()
+    {
+        GameEvents.UIBlockingInput -= OnUIBlocking;
+    }
+
+    void OnUIBlocking(bool blocking) => _uiBlocking = blocking;
+
     void Update()
     {
+        if (_uiBlocking) return;
         if (PauseManager.Instance != null && PauseManager.Instance.IsPaused) return;
 
         IInteractable detected = FindInteractable();

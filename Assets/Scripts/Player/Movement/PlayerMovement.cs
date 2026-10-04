@@ -1,10 +1,10 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
-using PlayerControls;   // <-- namespace from the generated file
+using PlayerControls;   // namespace from the generated Input Actions file
 
 [RequireComponent(typeof(CharacterController))]
 [RequireComponent(typeof(Animator))]
-public class Player_BasicMovement : MonoBehaviour
+public class PlayerMovement : MonoBehaviour
 {
     [Header("Movement")]
     [SerializeField] float moveSpeed = 3.5f;
@@ -19,10 +19,13 @@ public class Player_BasicMovement : MonoBehaviour
 
     CharacterController controller;
     Animator animator;
-    InputSystem_Actions controls;   // <-- the actual class name
+    InputSystem_Actions controls;
     Vector2 moveInput;
     float verticalVelocity;
     int walkBoolHash;
+
+    // UI / pause gating
+    private bool _uiBlocking = false;
 
     void Awake()
     {
@@ -37,6 +40,9 @@ public class Player_BasicMovement : MonoBehaviour
         controls.Player.Enable();
         controls.Player.Move.performed += OnMove;
         controls.Player.Move.canceled += OnMove;
+
+        // Subscribe to the UI blocking event
+        GameEvents.UIBlockingInput += OnUIBlocking;
     }
 
     void OnDisable()
@@ -44,6 +50,8 @@ public class Player_BasicMovement : MonoBehaviour
         controls.Player.Move.performed -= OnMove;
         controls.Player.Move.canceled -= OnMove;
         controls.Player.Disable();
+
+        GameEvents.UIBlockingInput -= OnUIBlocking;
     }
 
     void OnMove(InputAction.CallbackContext ctx)
@@ -51,28 +59,50 @@ public class Player_BasicMovement : MonoBehaviour
         moveInput = ctx.ReadValue<Vector2>();
     }
 
+    void OnUIBlocking(bool blocking)
+    {
+        _uiBlocking = blocking;
+    }
+
     void Update()
     {
-        // Tank input
+        // ---- GATE 1: UI is open (inventory, notes, pause menu, etc.) ----
+        if (_uiBlocking)
+        {
+            // Stop any residual input so the player doesn't keep moving
+            moveInput = Vector2.zero;
+            animator.SetBool(walkBoolHash, false);
+            return;
+        }
+
+        // ---- GATE 2: Pause ----
+        if (PauseManager.Instance != null && PauseManager.Instance.IsPaused)
+        {
+            moveInput = Vector2.zero;
+            animator.SetBool(walkBoolHash, false);
+            return;
+        }
+
+        // Read input
         float forward = moveInput.y;
         float turn = moveInput.x;
 
-        // Rotate in place
+        // ---- Rotate in place ----
         transform.Rotate(0f, turn * turnSpeed * Time.deltaTime, 0f);
 
-        // Move forward along our own facing
+        // ---- Move forward along our facing ----
         Vector3 move = transform.forward * (forward * moveSpeed);
 
-        // Gravity
+        // ---- Gravity ----
         if (controller.isGrounded && verticalVelocity < 0f)
             verticalVelocity = groundedStick;
         verticalVelocity += gravity * Time.deltaTime;
         move.y = verticalVelocity;
 
-        // Apply
+        // ---- Apply ----
         controller.Move(move * Time.deltaTime);
 
-        // Animator
+        // ---- Animation ----
         animator.SetBool(walkBoolHash, Mathf.Abs(forward) > 0.1f);
     }
 }

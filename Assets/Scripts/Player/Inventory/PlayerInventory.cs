@@ -1,32 +1,30 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 
 public class PlayerInventory : MonoBehaviour
 {
-    // getter and setter
     public static PlayerInventory Instance { 
         get; 
         private set; 
     }
 
+    [Header("References")]
+    [SerializeField] private ItemDatabase itemDatabase;
+
+    [Header("Starting State")]
     [SerializeField] private List<string> startingItems = new();
 
     private readonly Dictionary<string, int> _items = new();
 
     void Awake()
     {
-        if (Instance != null && Instance != this) { 
-            Destroy(gameObject); 
-            return; 
-        }
+        if (Instance != null && Instance != this) { Destroy(gameObject); return; }
         Instance = this;
 
-        foreach (var id in startingItems){
+        foreach (var id in startingItems)
             if (!string.IsNullOrEmpty(id))
-            {
                 _items[id] = 1;
-            }
-        }
     }
 
     public void Add(string itemId, int amount = 1)
@@ -51,5 +49,17 @@ public class PlayerInventory : MonoBehaviour
         return true;
     }
 
-    public IReadOnlyDictionary<string, int> GetAll() => _items;
+    public List<InventoryItem> GetItems()
+    {
+        var list = new List<InventoryItem>(_items.Count);
+        foreach (var kvp in _items)
+            list.Add(new InventoryItem(kvp.Key, kvp.Value, itemDatabase));
+        return list;
+    }
+
+    // listing item
+    public List<InventoryItem> GetItemsByCategory(ItemCategory category)
+        => GetItems().Where(i => i.category == category).ToList();
+
+    public IReadOnlyDictionary<string, int> GetAllRaw() => _items;
 }
