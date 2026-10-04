@@ -32,7 +32,7 @@ public class LoadingManager : MonoBehaviour
                 progressBar.value = progressValue;
 
             if (loadingText != null)
-                loadingText.text = "Loading... " + (progressValue * 100f).ToString("0") + "%";
+                loadingText.text = "Loading... ";
 
             if (operation.progress >= 0.9f)
             {
