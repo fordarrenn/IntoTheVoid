@@ -7,11 +7,15 @@ public class PlayerInteractor : MonoBehaviour
     [Tooltip("How far the player can reach.")]
     [SerializeField] float interactRange = 2.5f;
 
-    [Tooltip("Which layers to check for interactables. Set this to a 'Interactable' layer for efficiency.")]
+    [Tooltip("Which layers to check for interactables.")]
     [SerializeField] LayerMask interactLayer = ~0;
 
-    [Tooltip("Where the raycast originates. Usually the main camera.")]
-    [SerializeField] Transform rayOrigin;
+    [Tooltip("Optional: an empty child used as the ray origin (at chest height). " +
+             "If empty, uses the player's transform with chestOffset applied.")]
+    [SerializeField] Transform interactOrigin;
+
+    [Tooltip("Height offset from the player's pivot when no interactOrigin is set.")]
+    [SerializeField] float chestOffset = 1.2f;
 
     [Header("Debug")]
     [SerializeField] bool drawDebugRay = false;
@@ -20,18 +24,10 @@ public class PlayerInteractor : MonoBehaviour
 
     void Update()
     {
-        // Pause check
         if (PauseManager.Instance != null && PauseManager.Instance.IsPaused) return;
-
-        // Fall back to camera if not assigned
-        if (rayOrigin == null && Camera.main != null)
-            rayOrigin = Camera.main.transform;
-
-        if (rayOrigin == null) return;
 
         IInteractable detected = FindInteractable();
 
-        // Update HUD prompt
         if (detected != _currentTarget)
         {
             _currentTarget = detected;
@@ -42,21 +38,33 @@ public class PlayerInteractor : MonoBehaviour
                 GameEvents.InteractPromptHidden?.Invoke();
         }
 
-        // Interact on E press
         if (_currentTarget != null && Keyboard.current.eKey.wasPressedThisFrame)
             _currentTarget.Interact(gameObject);
     }
 
     private IInteractable FindInteractable()
     {
-        Ray ray = new Ray(rayOrigin.position, rayOrigin.forward);
+        Vector3 origin;
+        Vector3 direction;
+
+        if (interactOrigin != null)
+        {
+            origin = interactOrigin.position;
+            direction = interactOrigin.forward;
+        }
+        else
+        {
+            origin = transform.position + Vector3.up * chestOffset;
+            direction = transform.forward;
+        }
+
+        Ray ray = new Ray(origin, direction);
 
         if (drawDebugRay)
             Debug.DrawRay(ray.origin, ray.direction * interactRange, Color.yellow);
 
         if (Physics.Raycast(ray, out RaycastHit hit, interactRange, interactLayer))
         {
-            // GetComponentInParent so colliders on child objects work too
             var interactable = hit.collider.GetComponentInParent<IInteractable>();
             if (interactable != null && interactable.CanInteract(gameObject))
                 return interactable;
