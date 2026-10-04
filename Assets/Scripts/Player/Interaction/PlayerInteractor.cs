@@ -1,44 +1,90 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
-using TMPro;
 
 public class PlayerInteractor : MonoBehaviour
 {
-    [SerializeField] float range = 2.5f;
-    [SerializeField] LayerMask interactMask = ~0;
-    [SerializeField] TMP_Text promptText;
+    [Header("Detection")]
+    [Tooltip("How far the player can reach.")]
+    [SerializeField] float interactRange = 2.5f;
 
-    IInteractable current;
+    [Tooltip("Which layers to check for interactables.")]
+    [SerializeField] LayerMask interactLayer = ~0;
+
+    [Tooltip("Optional: an empty child used as the ray origin (at chest height). " +
+             "If empty, uses the player's transform with chestOffset applied.")]
+    [SerializeField] Transform interactOrigin;
+
+    [Tooltip("Height offset from the player's pivot when no interactOrigin is set.")]
+    [SerializeField] float chestOffset = 1.2f;
+
+    [Header("Debug")]
+    [SerializeField] bool drawDebugRay = false;
+
+    private IInteractable _currentTarget;
+
+    private bool _uiBlocking = false;
+
+    void OnEnable()
+    {
+        GameEvents.UIBlockingInput += OnUIBlocking;
+    }
+
+    void OnDisable()
+    {
+        GameEvents.UIBlockingInput -= OnUIBlocking;
+    }
+
+    void OnUIBlocking(bool blocking) => _uiBlocking = blocking;
 
     void Update()
     {
-        FindTarget();
+        if (_uiBlocking) return;
+        if (PauseManager.Instance != null && PauseManager.Instance.IsPaused) return;
 
-        if (current != null && promptText != null)
-            promptText.text = current.Prompt;
-        else if (promptText != null)
-            promptText.text = "";
+        IInteractable detected = FindInteractable();
 
-        // Replace with new Input System if you migrated:
-        if (current != null && Input.GetKeyDown(KeyCode.E))
-            current.Interact(gameObject);
-    }
-
-    void FindTarget()
-    {
-        Collider[] hits = Physics.OverlapSphere(transform.position, range, interactMask);
-        IInteractable best = null;
-        float bestDist = float.MaxValue;
-
-        foreach (var hit in hits)
+        if (detected != _currentTarget)
         {
-            var inter = hit.GetComponentInParent<IInteractable>();
-            if (inter == null) continue;
+            _currentTarget = detected;
 
-            float d = Vector3.SqrMagnitude(hit.transform.position - transform.position);
-            if (d < bestDist) { bestDist = d; best = inter; }
+            if (_currentTarget != null)
+                GameEvents.InteractPromptShown?.Invoke(_currentTarget.GetPrompt());
+            else
+                GameEvents.InteractPromptHidden?.Invoke();
         }
 
-        current = best;
+        if (_currentTarget != null && Keyboard.current.eKey.wasPressedThisFrame)
+            _currentTarget.Interact(gameObject);
+    }
+
+    private IInteractable FindInteractable()
+    {
+        Vector3 origin;
+        Vector3 direction;
+
+        if (interactOrigin != null)
+        {
+            origin = interactOrigin.position;
+            direction = interactOrigin.forward;
+        }
+        else
+        {
+            origin = transform.position + Vector3.up * chestOffset;
+            direction = transform.forward;
+        }
+
+        Ray ray = new Ray(origin, direction);
+
+        if (drawDebugRay)
+            Debug.DrawRay(ray.origin, ray.direction * interactRange, Color.yellow);
+
+        if (Physics.Raycast(ray, out RaycastHit hit, interactRange, interactLayer))
+        {
+            var interactable = hit.collider.GetComponentInParent<IInteractable>();
+            if (interactable != null && interactable.CanInteract(gameObject))
+                return interactable;
+        }
+
+        return null;
     }
 }

@@ -3,29 +3,34 @@ using UnityEngine;
 public class ClampAndYaw : MonoBehaviour
 {
     [Header("Target")]
-    [Tooltip("Leave empty to auto-find the object tagged 'Player' at Awake.")]
+    [Tooltip("Biarkan kosong untuk otomatis mencari object dengan tag 'Player'.")]
     [SerializeField] Transform target;
 
-    [Header("Rotation limits")]
+    [Header("Batas Rotasi")]
     [SerializeField] float maxYaw = 12f;
     [SerializeField] float maxPitch = 6f;
 
-    [Header("Deadzone (degrees)")]
-    [Tooltip("Camera doesn't move until player is outside this angle. Kills micro-jitter.")]
-    [SerializeField] float yawDeadzone = 4f;
-    [SerializeField] float pitchDeadzone = 3f;
+    [Header("Deadzone (derajat)")]
+    [Tooltip("NAIKKAN angka ini. Kamera tidak akan bergerak sama sekali selama player berada dalam sudut ini dari tengah.")]
+    [SerializeField] float yawDeadzone = 8f;   
+    [SerializeField] float pitchDeadzone = 5f; 
 
-    [Header("Smoothing (lower = lazier, more RE)")]
-    [Tooltip("Yaw smoothing. ~1.5 feels like classic RE. ~4 feels snappy.")]
-    [SerializeField] float yawSmoothing = 1.8f;
-    [Tooltip("Pitch smoothing. Should be much slower than yaw.")]
-    [SerializeField] float pitchSmoothing = 0.8f;
+    [Header("Penghalusan (Semakin rendah = semakin 'malas' & sinematik)")]
+    [SerializeField] float yawSmoothing = 1.5f;
+    [SerializeField] float pitchSmoothing = 0.6f; // Pitch sangat lambat mencegah goyangan vertikal
 
-    [Header("Target offset")]
+    [Header("Titik Fokus")]
     [SerializeField] Vector3 targetOffset = new Vector3(0f, 1.2f, 0f);
+
+    [Header("Penguncian Tengah (Anti-Wobble)")]
+    [Tooltip("Jika true, kamera akan perlahan 'drift' kembali ke tengah yang presisi saat player masuk deadzone.")]
+    [SerializeField] bool driftToCenter = true;
+    [Tooltip("Seberapa lambat kamera kembali ke tengah. Semakin rendah, semakin halus (tidak mengejutkan).")]
+    [SerializeField] float centerReturnSmoothing = 0.5f; 
 
     Quaternion baseRotation;
     Vector3 baseFlatForward;
+    Vector3 baseRight; // FIX: Simpan sumbu kanan dasar agar stabil
     float currentYaw;
     float currentPitch;
 
@@ -33,12 +38,13 @@ public class ClampAndYaw : MonoBehaviour
     {
         baseRotation = transform.rotation;
         baseFlatForward = Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
+        baseRight = baseRotation * Vector3.right; // FIX: Menggunakan sumbu tetap, bukan transform.right
 
         if (target == null)
         {
             GameObject player = GameObject.FindGameObjectWithTag("Player");
             if (player != null) target = player.transform;
-            else Debug.LogWarning($"[CameraLookAt] No object tagged 'Player' for {name}.");
+            else Debug.LogWarning($"[ClampAndYaw] Tidak ada object bertag 'Player' untuk {name}.");
         }
     }
 
@@ -48,38 +54,42 @@ public class ClampAndYaw : MonoBehaviour
 
         Vector3 aimPoint = target.position + targetOffset;
         Vector3 desiredDir = (aimPoint - transform.position).normalized;
-
         Vector3 desiredFlat = Vector3.ProjectOnPlane(desiredDir, Vector3.up).normalized;
 
-        // Raw yaw angle between base forward and desired direction
         float rawYaw = Vector3.SignedAngle(baseFlatForward, desiredFlat, Vector3.up);
         rawYaw = Mathf.Clamp(rawYaw, -maxYaw, maxYaw);
 
-        // Raw pitch (how much we'd need to tilt up/down)
-        float rawPitch = Vector3.SignedAngle(desiredFlat, desiredDir, transform.right);
+        // FIX: Gunakan baseRight, bukan transform.right, untuk mencegah rotational feedback loop (wobble)
+        float rawPitch = Vector3.SignedAngle(desiredFlat, desiredDir, baseRight);
         rawPitch = Mathf.Clamp(rawPitch, -maxPitch, maxPitch);
 
-        // --- Deadzone ---
-        // Inside the deadzone, we pull the desired value toward 0,
-        // so the camera drifts back to its rest position when the player is centered.
         float yawTarget = ApplyDeadzone(rawYaw, yawDeadzone);
         float pitchTarget = ApplyDeadzone(rawPitch, pitchDeadzone);
 
-        // --- Smoothing with separate rates for yaw and pitch ---
-        float yawT = 1f - Mathf.Exp(-yawSmoothing * Time.deltaTime);
-        float pitchT = 1f - Mathf.Exp(-pitchSmoothing * Time.deltaTime);
+        // === CORE FIX: LAZY RETURN ===
+        // Jika player berada di dalam deadzone, gunakan smoothing yang SANGAT LAMBAT
+        // agar kamera tidak "snapping" atau bergetar di batas deadzone.
+        float yT = yawSmoothing;
+        float pT = pitchSmoothing;
+        
+        if (driftToCenter && Mathf.Abs(rawYaw) < yawDeadzone && Mathf.Abs(rawPitch) < pitchDeadzone)
+        {
+            yT = centerReturnSmoothing;
+            pT = centerReturnSmoothing;
+        }
 
-        currentYaw = Mathf.Lerp(currentYaw, yawTarget, yawT);
-        currentPitch = Mathf.Lerp(currentPitch, pitchTarget, pitchT);
+        float yawLerpT = 1f - Mathf.Exp(-yT * Time.deltaTime);
+        float pitchLerpT = 1f - Mathf.Exp(-pT * Time.deltaTime);
 
-        // --- Build rotation from base + smoothed offsets ---
-        Quaternion yawQ = Quaternion.AngleAxis(currentYaw, Vector3.up);
-        Quaternion pitchQ = Quaternion.AngleAxis(-currentPitch, transform.right);
-        transform.rotation = yawQ * baseRotation * pitchQ;
+        currentYaw = Mathf.Lerp(currentYaw, yawTarget, yawLerpT);
+        currentPitch = Mathf.Lerp(currentPitch, pitchTarget, pitchLerpT);
+
+        // FIX: Gunakan baseRight untuk konsistensi rotasi
+        Quaternion yawX = Quaternion.AngleAxis(currentYaw, Vector3.up);
+        Quaternion pitchX = Quaternion.AngleAxis(-currentPitch, baseRight);
+        transform.rotation = yawX * baseRotation * pitchX;
     }
 
-    // If |angle| < deadzone, return 0 (camera stays put).
-    // Otherwise, subtract the deadzone so movement starts smoothly from the edge.
     static float ApplyDeadzone(float angle, float deadzone)
     {
         if (Mathf.Abs(angle) < deadzone) return 0f;
