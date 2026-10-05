@@ -64319,6 +64319,63 @@ MonoBehaviour:
   thicknessAxis: 2
   autoDetectThickness: 1
   surfaceOffset: 0.002
+--- !u!1001 &570242860
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 3924635112293761141, guid: 7726e9efd10805342a4503e4ec421316, type: 3}
+      propertyPath: m_Name
+      value: box batas koridor Variant (1)
+      objectReference: {fileID: 0}
+    - target: {fileID: 3924635112293761142, guid: 7726e9efd10805342a4503e4ec421316, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -16.45
+      objectReference: {fileID: 0}
+    - target: {fileID: 3924635112293761142, guid: 7726e9efd10805342a4503e4ec421316, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.059870057
+      objectReference: {fileID: 0}
+    - target: {fileID: 3924635112293761142, guid: 7726e9efd10805342a4503e4ec421316, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -9.94
+      objectReference: {fileID: 0}
+    - target: {fileID: 3924635112293761142, guid: 7726e9efd10805342a4503e4ec421316, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3924635112293761142, guid: 7726e9efd10805342a4503e4ec421316, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3924635112293761142, guid: 7726e9efd10805342a4503e4ec421316, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3924635112293761142, guid: 7726e9efd10805342a4503e4ec421316, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3924635112293761142, guid: 7726e9efd10805342a4503e4ec421316, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3924635112293761142, guid: 7726e9efd10805342a4503e4ec421316, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3924635112293761142, guid: 7726e9efd10805342a4503e4ec421316, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 7726e9efd10805342a4503e4ec421316, type: 3}
 --- !u!1 &570244842
 GameObject:
   m_ObjectHideFlags: 0
@@ -70657,6 +70714,63 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 620916471}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1001 &623847391
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 3924635112293761141, guid: 7726e9efd10805342a4503e4ec421316, type: 3}
+      propertyPath: m_Name
+      value: box batas koridor Variant
+      objectReference: {fileID: 0}
+    - target: {fileID: 3924635112293761142, guid: 7726e9efd10805342a4503e4ec421316, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 2.5053883
+      objectReference: {fileID: 0}
+    - target: {fileID: 3924635112293761142, guid: 7726e9efd10805342a4503e4ec421316, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.079869926
+      objectReference: {fileID: 0}
+    - target: {fileID: 3924635112293761142, guid: 7726e9efd10805342a4503e4ec421316, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0.019
+      objectReference: {fileID: 0}
+    - target: {fileID: 3924635112293761142, guid: 7726e9efd10805342a4503e4ec421316, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3924635112293761142, guid: 7726e9efd10805342a4503e4ec421316, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3924635112293761142, guid: 7726e9efd10805342a4503e4ec421316, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3924635112293761142, guid: 7726e9efd10805342a4503e4ec421316, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3924635112293761142, guid: 7726e9efd10805342a4503e4ec421316, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3924635112293761142, guid: 7726e9efd10805342a4503e4ec421316, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3924635112293761142, guid: 7726e9efd10805342a4503e4ec421316, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 7726e9efd10805342a4503e4ec421316, type: 3}
 --- !u!1001 &630246104
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -125465,11 +125579,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FixedFollowCamera
   target: {fileID: 0}
-  comfortRadius: 3
-  maxApproachDistance: 4
-  approachSmoothing: 1.5
+  comfortRadius: 4
+  maxApproachDistance: 9
+  approachSmoothing: 1
   returnSmoothing: 1
-  allowVerticalMovement: 1
+  allowVerticalMovement: 0
   maxYaw: 15
   maxPitch: 10
   closeRangePitchBonus: 8
@@ -135095,9 +135209,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FixedFollowCamera
   target: {fileID: 0}
-  comfortRadius: 3
-  maxApproachDistance: 4
-  approachSmoothing: 1.5
+  comfortRadius: 4
+  maxApproachDistance: 9
+  approachSmoothing: 1
   returnSmoothing: 1
   allowVerticalMovement: 0
   maxYaw: 15
@@ -150657,7 +150771,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1581928973}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: aae8bceff27ed9d47bb0173d366aeea0, type: 3}
   m_Name: 
@@ -213320,3 +213434,5 @@ SceneRoots:
   - {fileID: 1891793048}
   - {fileID: 426772913}
   - {fileID: 448125382}
+  - {fileID: 623847391}
+  - {fileID: 570242860}
