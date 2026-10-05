@@ -24,12 +24,18 @@ public class PauseManager : MonoBehaviour
     void Update()
     {
         // Press ESC to pause/unpause
-        if (UnityEngine.InputSystem.Keyboard.current != null &&
-            UnityEngine.InputSystem.Keyboard.current.escapeKey.wasPressedThisFrame)
+        if (UnityEngine.InputSystem.Keyboard.current == null ||
+            !UnityEngine.InputSystem.Keyboard.current.escapeKey.wasPressedThisFrame)
+            return;
+
+        if (HorrorGameplayHUD.Instance != null && HorrorGameplayHUD.Instance.InventoryOpen) return;
+
+        if (IsPaused)
         {
-            if (IsPaused) ResumeGame();
-            else OpenPauseMenu();
+            if (GetComponent<HorrorMenuController>() != null) return;
+            ResumeGame();
         }
+        else OpenPauseMenu();
     }
 
     // BUTTON FUNCTIONS

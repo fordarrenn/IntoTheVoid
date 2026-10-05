@@ -13,6 +13,8 @@ public class LoadingManager : MonoBehaviour
     [Header("Settings")]
     public string sceneToLoad = "Level_01";
 
+    public float Progress { get; private set; }
+
     void Start()
     {
         StartCoroutine(LoadSceneAsync());
@@ -27,6 +29,7 @@ public class LoadingManager : MonoBehaviour
         while (!operation.isDone)
         {
             float progressValue = Mathf.Clamp01(operation.progress / 0.9f);
+            Progress = progressValue;
 
             if (progressBar != null)
                 progressBar.value = progressValue;

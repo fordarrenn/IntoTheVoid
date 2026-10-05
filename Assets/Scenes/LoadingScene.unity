@@ -1100,6 +1100,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2059427059}
   - component: {fileID: 2059427058}
+  - component: {fileID: 890020002}
   m_Layer: 0
   m_Name: LoadingManager
   m_TagString: Untagged
@@ -1122,6 +1123,18 @@ MonoBehaviour:
   progressBar: {fileID: 1611822275}
   loadingText: {fileID: 1680691246}
   sceneToLoad: Level_01
+--- !u!114 &890020002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2059427057}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 91d6b4e0c3a24f589e7a1c2d8f0b5563, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HorrorLoadingUI
 --- !u!4 &2059427059
 Transform:
   m_ObjectHideFlags: 0

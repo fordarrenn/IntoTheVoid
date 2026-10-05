@@ -392,6 +392,7 @@ GameObject:
   - component: {fileID: 808332658}
   - component: {fileID: 808332661}
   - component: {fileID: 808332657}
+  - component: {fileID: 890020001}
   m_Layer: 5
   m_Name: Canvas
   m_TagString: Untagged
@@ -498,6 +499,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2c1b61111684a0844a3b688212527a97, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MainMenuManager
+--- !u!114 &890020001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 808332656}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3a91f0c6e2d847b1a5c83e9d0472bb20, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HorrorMenuController
+  mode: 0
 --- !u!1 &961739749
 GameObject:
   m_ObjectHideFlags: 0
