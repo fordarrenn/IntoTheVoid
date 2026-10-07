@@ -11,6 +11,7 @@ public class HorrorMenuController : MonoBehaviour
     public enum Mode { MainMenu, Pause }
 
     public Mode mode = Mode.MainMenu;
+    [SerializeField] Texture menuLogo;
 
     enum Screen { Main, Play, Settings, Pause }
 
@@ -25,8 +26,7 @@ public class HorrorMenuController : MonoBehaviour
     GameObject _panel;
     RectTransform _nav;
     TextMeshProUGUI _title;
-    Image _sigil;
-    GameObject _selectHint;
+    MaskableGraphic _sigil;
     GameObject _backHint;
     readonly List<HorrorMenuButton> _buttons = new();
     Screen _screen;
@@ -38,9 +38,9 @@ public class HorrorMenuController : MonoBehaviour
     public bool ConsumesEscape =>
         _panel != null && _panel.activeInHierarchy && _screen != Screen.Main && _screen != Screen.Pause;
 
-    void Start()
+    void OnEnable()
     {
-        if (_panel == null && mode == Mode.MainMenu)
+        if (Application.isPlaying && _panel == null && mode == Mode.MainMenu)
             Build();
     }
 
@@ -61,6 +61,8 @@ public class HorrorMenuController : MonoBehaviour
     void Update()
     {
         if (_panel == null || !_panel.activeInHierarchy) return;
+
+        HoverAt(HorrorUI.PointerScreen());
 
         var kb = UnityEngine.InputSystem.Keyboard.current;
         if (kb == null) return;
@@ -94,36 +96,46 @@ public class HorrorMenuController : MonoBehaviour
         HorrorUI.Stretch(_panel, _canvas.transform);
 
         var stack = new GameObject("Stack", typeof(RectTransform));
-        var stackRt = HorrorUI.Sized(stack, _panel.transform, new Vector2(560, 620));
+        var stackRt = HorrorUI.Sized(stack, _panel.transform, new Vector2(720, 620));
         stackRt.anchorMin = stackRt.anchorMax = new Vector2(0.5f, 0.5f);
         stackRt.anchoredPosition = Vector2.zero;
 
         var vlg = stack.AddComponent<VerticalLayoutGroup>();
         vlg.childAlignment = TextAnchor.MiddleCenter;
-        vlg.spacing = 8f;
+        vlg.spacing = 84f;
         vlg.childControlWidth = true;
         vlg.childControlHeight = false;
         vlg.childForceExpandWidth = true;
         vlg.childForceExpandHeight = false;
 
         var mark = new GameObject("Mark", typeof(RectTransform));
-        var markRt = HorrorUI.Sized(mark, stack.transform, new Vector2(560, 170));
-        mark.AddComponent<LayoutElement>().preferredHeight = 170;
+        var markRt = HorrorUI.Sized(mark, stack.transform, new Vector2(720, 180));
+        var markLayout = mark.AddComponent<LayoutElement>();
+        markLayout.preferredHeight = 180;
 
-        _sigil = HorrorUI.Sigil(mark.transform, 128);
+        var logo = menuLogo != null ? menuLogo : Resources.Load<Texture2D>("HorrorUI/LogoITVWhite");
+        if (logo != null)
+            _sigil = HorrorUI.Picture(mark.transform, 504, logo);
+        else
+            _sigil = HorrorUI.Sigil(mark.transform, 504);
         var sigilRt = _sigil.rectTransform;
-        sigilRt.anchorMin = sigilRt.anchorMax = new Vector2(0.5f, 0.72f);
+        sigilRt.anchorMin = sigilRt.anchorMax = new Vector2(0.5f, 0.5f);
         sigilRt.anchoredPosition = Vector2.zero;
 
-        _title = HorrorUI.Label(mark.transform, "Title", "MAIN MENU", 18, HorrorUI.Active, TextAlignmentOptions.Center, 22f);
+        float logoH = Mathf.Max(80f, sigilRt.sizeDelta.y);
+        markRt.sizeDelta = new Vector2(720, logoH);
+        markLayout.preferredHeight = logoH;
+        stackRt.sizeDelta = new Vector2(720, logoH + 84f + 220f);
+
+        _title = HorrorUI.Label(mark.transform, "Title", "", 18, HorrorUI.Active, TextAlignmentOptions.Center, 22f);
         var titleRt = _title.rectTransform;
         titleRt.anchorMin = new Vector2(0f, 0f);
-        titleRt.anchorMax = new Vector2(1f, 0.42f);
+        titleRt.anchorMax = new Vector2(1f, 0.28f);
         titleRt.offsetMin = titleRt.offsetMax = Vector2.zero;
 
         var navGo = new GameObject("Nav", typeof(RectTransform), typeof(VerticalLayoutGroup));
-        _nav = HorrorUI.Sized(navGo, stack.transform, new Vector2(560, 280));
-        navGo.AddComponent<LayoutElement>().preferredHeight = 280;
+        _nav = HorrorUI.Sized(navGo, stack.transform, new Vector2(720, 220));
+        navGo.AddComponent<LayoutElement>().preferredHeight = 220;
         var navLayout = navGo.GetComponent<VerticalLayoutGroup>();
         navLayout.childAlignment = TextAnchor.UpperCenter;
         navLayout.spacing = 4f;
@@ -132,8 +144,7 @@ public class HorrorMenuController : MonoBehaviour
         navLayout.childForceExpandWidth = true;
         navLayout.childForceExpandHeight = false;
 
-        _selectHint = Hint(_panel.transform, "SelectHint", "A", "Select", true);
-        _backHint = Hint(_panel.transform, "BackHint", "Esc", "Back", false);
+        _backHint = Hint(_panel.transform, "BackHint", "Esc", "Back", true);
 
         Show(mode == Mode.Pause ? Screen.Pause : Screen.Main);
     }
@@ -147,18 +158,32 @@ public class HorrorMenuController : MonoBehaviour
             Destroy(button.gameObject);
         _buttons.Clear();
 
-        _title.text = screen switch
+        bool showTitle = screen == Screen.Settings || screen == Screen.Pause;
+        if (_title != null)
         {
-            Screen.Play => "PLAY",
-            Screen.Settings => "SETTINGS",
-            Screen.Pause => "PAUSED",
-            _ => "MAIN MENU"
-        };
+            _title.gameObject.SetActive(showTitle);
+            if (showTitle)
+            {
+                _title.text = screen == Screen.Settings ? "SETTINGS" : "PAUSED";
+            }
+        }
 
-        var sigilRt = _sigil.rectTransform;
-        float scale = screen == Screen.Play ? 0.88f : screen == Screen.Main ? 1.06f : 1f;
-        sigilRt.localScale = Vector3.one * scale;
-        _sigil.color = screen == Screen.Play ? new Color(1f, 1f, 1f, 0.76f) : Color.white;
+        bool showLogo = screen != Screen.Play;
+        if (_sigil != null)
+        {
+            _sigil.gameObject.SetActive(showLogo);
+            var sigilRt = _sigil.rectTransform;
+            sigilRt.localScale = Vector3.one * (screen == Screen.Main ? 1.06f : 1f);
+            _sigil.color = Color.white;
+
+            var markRt = sigilRt.parent as RectTransform;
+            var markLe = markRt != null ? markRt.GetComponent<LayoutElement>() : null;
+            float markH = showLogo ? Mathf.Max(80f, sigilRt.sizeDelta.y) : 0f;
+            if (markRt != null)
+                markRt.sizeDelta = new Vector2(markRt.sizeDelta.x, markH);
+            if (markLe != null)
+                markLe.preferredHeight = markH;
+        }
 
         foreach (var item in Items(screen))
         {
@@ -167,8 +192,22 @@ public class HorrorMenuController : MonoBehaviour
         }
 
         _backHint.SetActive(screen == Screen.Play || screen == Screen.Settings);
-        _selectHint.SetActive(_buttons.Count > 0);
         Refresh();
+    }
+
+    public void HoverAt(Vector2 screenPos)
+    {
+        int hit = -1;
+        for (int i = 0; i < _buttons.Count; i++)
+        {
+            if (_buttons[i] != null && _buttons[i].ContainsScreen(screenPos))
+                hit = i;
+        }
+        if (hit >= 0 && hit != _index)
+        {
+            _index = hit;
+            Refresh();
+        }
     }
 
     List<Item> Items(Screen screen)
@@ -302,70 +341,101 @@ public class HorrorMenuController : MonoBehaviour
 
 public class HorrorMenuButton : MonoBehaviour, IPointerEnterHandler, IPointerClickHandler
 {
+    const float ButtonHeight = 60f;
+    const float FontSize = 30f;
+    const float HoverScale = 1.08f;
+    const float HoverSpeed = 12f;
+
+    string _text;
     TextMeshProUGUI _label;
-    Image _left;
-    Image _right;
     Action _onClick;
     HorrorMenuController _menu;
+    float _want;
+    float _shown;
 
     public static HorrorMenuButton Create(Transform parent, string text, Action onClick, HorrorMenuController menu)
     {
         var go = new GameObject("Action_" + text, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(HorrorMenuButton));
         var rt = go.GetComponent<RectTransform>();
         rt.SetParent(parent, false);
-        rt.sizeDelta = new Vector2(520, 46);
-        go.AddComponent<LayoutElement>().preferredHeight = 46;
+        rt.anchorMin = new Vector2(0.5f, 0.5f);
+        rt.anchorMax = new Vector2(0.5f, 0.5f);
+        rt.pivot = new Vector2(0.5f, 0.5f);
+        rt.sizeDelta = new Vector2(720, ButtonHeight);
+        var rootLe = go.AddComponent<LayoutElement>();
+        rootLe.minHeight = ButtonHeight;
+        rootLe.preferredHeight = ButtonHeight;
 
         var hit = go.GetComponent<Image>();
         hit.sprite = HorrorUI.WhiteSprite;
         hit.color = new Color(1f, 1f, 1f, 0.001f);
         hit.raycastTarget = true;
 
-        var row = go.AddComponent<HorizontalLayoutGroup>();
-        row.childAlignment = TextAnchor.MiddleCenter;
-        row.spacing = 14f;
-        row.childControlWidth = false;
-        row.childControlHeight = true;
-        row.childForceExpandWidth = false;
-        row.childForceExpandHeight = true;
-        row.padding = new RectOffset(24, 24, 0, 0);
-
         var button = go.GetComponent<HorrorMenuButton>();
         button._menu = menu;
         button._onClick = onClick;
-        button._left = Mark(go.transform, false);
-        button._label = HorrorUI.Label(go.transform, "Label", text, 18, HorrorUI.Idle, TextAlignmentOptions.Center, 6f, false);
-        button._label.rectTransform.sizeDelta = new Vector2(280, 46);
-        var labelLe = button._label.gameObject.AddComponent<LayoutElement>();
-        labelLe.preferredWidth = 280;
-        labelLe.preferredHeight = 46;
-        labelLe.flexibleWidth = 0;
-        button._right = Mark(go.transform, true);
+        button._text = text;
+        button._label = HorrorUI.Label(go.transform, "Label", text, FontSize, HorrorUI.Idle, TextAlignmentOptions.Center, 10f, false);
+        button._label.richText = true;
+        var labelRt = button._label.rectTransform;
+        labelRt.anchorMin = labelRt.anchorMax = new Vector2(0.5f, 0.5f);
+        labelRt.pivot = new Vector2(0.5f, 0.5f);
+        labelRt.anchoredPosition = Vector2.zero;
+        labelRt.sizeDelta = new Vector2(720, ButtonHeight);
         button.SetCurrent(false);
         return button;
     }
 
-    static Image Mark(Transform parent, bool flip)
+    void Update()
     {
-        var go = new GameObject(flip ? "MarkR" : "MarkL", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-        var img = go.GetComponent<Image>();
-        img.sprite = HorrorUI.WhiteSprite;
-        img.color = HorrorUI.Active;
-        img.raycastTarget = false;
-        var rt = HorrorUI.Sized(go, parent, new Vector2(36, 1));
-        rt.localScale = flip ? new Vector3(-1f, 1f, 1f) : Vector3.one;
-        go.AddComponent<LayoutElement>().preferredWidth = 36;
-        return img;
+        if (!Application.isPlaying) return;
+        _shown = Mathf.Lerp(_shown, _want, 1f - Mathf.Exp(-HoverSpeed * Time.unscaledDeltaTime));
+        if (Mathf.Abs(_shown - _want) < 0.002f) _shown = _want;
+        ApplyVisual();
     }
 
     public void SetCurrent(bool current)
     {
-        _label.color = current ? HorrorUI.Active : HorrorUI.Idle;
-        _label.fontSize = current ? 19 : 18;
-        var markColor = current ? new Color(HorrorUI.Active.r, HorrorUI.Active.g, HorrorUI.Active.b, 0.28f) : Color.clear;
-        _left.color = markColor;
-        _right.color = markColor;
-        transform.localScale = current ? new Vector3(1.045f, 1.045f, 1f) : Vector3.one;
+        _want = current ? 1f : 0f;
+        if (!Application.isPlaying)
+        {
+            _shown = _want;
+            ApplyVisual();
+        }
+    }
+
+    void ApplyVisual()
+    {
+        if (_label == null) return;
+
+        int dashAlpha = Mathf.RoundToInt(90f * _shown);
+        string dash = $"<color=#FFFFFF{dashAlpha:X2}>-</color>";
+        _label.text = $"{dash}   {_text}   {dash}";
+        _label.fontSize = FontSize;
+        _label.enableWordWrapping = false;
+        _label.raycastTarget = false;
+        _label.color = Color.Lerp(HorrorUI.Idle, Color.white, _shown);
+        _label.ForceMeshUpdate();
+
+        var rt = _label.rectTransform;
+        rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+        rt.pivot = new Vector2(0.5f, 0.5f);
+        rt.anchoredPosition = Vector2.zero;
+        rt.sizeDelta = new Vector2(Mathf.Max(220f, _label.preferredWidth + 16f), ButtonHeight);
+
+        float s = Mathf.Lerp(1f, HoverScale, _shown);
+        transform.localScale = new Vector3(s, s, 1f);
+    }
+
+    public bool ContainsScreen(Vector2 screen)
+    {
+        var canvas = GetComponentInParent<Canvas>();
+        Camera cam = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay
+            ? canvas.worldCamera
+            : null;
+        if (RectTransformUtility.RectangleContainsScreenPoint((RectTransform)transform, screen, cam))
+            return true;
+        return _label != null && RectTransformUtility.RectangleContainsScreenPoint(_label.rectTransform, screen, cam);
     }
 
     public void Activate() => _onClick?.Invoke();

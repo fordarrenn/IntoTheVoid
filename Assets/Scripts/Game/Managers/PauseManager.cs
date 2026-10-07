@@ -62,6 +62,6 @@ public class PauseManager : MonoBehaviour
         Time.timeScale = 1f;
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
-        SceneManager.LoadScene("GameScene"); // Make sure your main menu scene is named exactly "GameScene"
+        SceneManager.LoadScene("Main_menu");
     }
 }

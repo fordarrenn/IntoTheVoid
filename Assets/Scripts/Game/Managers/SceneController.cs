@@ -8,8 +8,8 @@ public class SceneController : MonoBehaviour
     public static SceneController Instance { get; private set; }
 
     [Header("Scene Names (check build)")]
-    [SerializeField] private string mainMenuSceneName = "MainMenu";
-    [SerializeField] private string uiSceneName = "UI";
+    [SerializeField] private string mainMenuSceneName = "Main_menu";
+    [SerializeField] private string uiSceneName = "";
     [SerializeField] private string firstLevelSceneName = "Level_01";
 
     // LEVEL LOADER
@@ -26,16 +26,10 @@ public class SceneController : MonoBehaviour
 
     void Start()
     {
-        // Ensure the UI scene is loaded additively and persists.
-        if (!SceneManager.GetSceneByName(uiSceneName).isLoaded)
-        {
+        if (!string.IsNullOrEmpty(uiSceneName) && !SceneManager.GetSceneByName(uiSceneName).isLoaded)
             StartCoroutine(LoadUIScene());
-        }
         else
-        {
-            // Already loaded — start the main menu.
             ReturnToMainMenu();
-        }
     }
 
     private IEnumerator LoadUIScene()

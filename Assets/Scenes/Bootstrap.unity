@@ -281,7 +281,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SceneController
   mainMenuSceneName: Main_menu
-  uiSceneName: GameScene
+  uiSceneName: 
   firstLevelSceneName: Level_01
 --- !u!4 &597499666
 Transform:

@@ -25,6 +25,16 @@ public static class HorrorUI
     static TMP_FontAsset _font;
     static Sprite _sigil;
     static Sprite _white;
+    static Sprite _needle;
+
+    public static Vector2 PointerScreen()
+    {
+        if (UnityEngine.InputSystem.Mouse.current != null)
+            return UnityEngine.InputSystem.Mouse.current.position.ReadValue();
+        if (UnityEngine.InputSystem.Pointer.current != null)
+            return UnityEngine.InputSystem.Pointer.current.position.ReadValue();
+        return Input.mousePosition;
+    }
 
     public static Sprite WhiteSprite
     {
@@ -36,6 +46,37 @@ public static class HorrorUI
             tex.Apply();
             _white = Sprite.Create(tex, new Rect(0, 0, 2, 2), new Vector2(0.5f, 0.5f), 100f);
             return _white;
+        }
+    }
+
+    public static Sprite NeedleSprite
+    {
+        get
+        {
+            if (_needle != null) return _needle;
+            const int w = 256;
+            const int h = 32;
+            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            tex.filterMode = FilterMode.Bilinear;
+            tex.wrapMode = TextureWrapMode.Clamp;
+            var pixels = new Color[w * h];
+            float cx = (w - 1) * 0.5f;
+            float cy = (h - 1) * 0.5f;
+            for (int y = 0; y < h; y++)
+            {
+                for (int x = 0; x < w; x++)
+                {
+                    float nx = Mathf.Abs(x - cx) / cx;
+                    float ny = Mathf.Abs(y - cy) / cy;
+                    float edge = 1f - nx;
+                    float a = Mathf.Clamp01((edge - ny) * cy + 0.5f);
+                    pixels[y * w + x] = new Color(1f, 1f, 1f, a);
+                }
+            }
+            tex.SetPixels(pixels);
+            tex.Apply();
+            _needle = Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 100f);
+            return _needle;
         }
     }
 
@@ -162,16 +203,80 @@ public static class HorrorUI
         return _sigil;
     }
 
-    public static Image Sigil(Transform parent, float width)
+    public static Image Sigil(Transform parent, float width, Sprite sprite = null)
     {
         var go = new GameObject("Sigil", typeof(RectTransform), typeof(CanvasRenderer), typeof(UnityEngine.UI.Image));
         var img = go.GetComponent<UnityEngine.UI.Image>();
-        img.sprite = SigilSprite();
+        img.sprite = sprite != null ? sprite : SigilSprite();
         img.preserveAspect = true;
         img.raycastTarget = false;
-        var rt = Sized(go, parent, new Vector2(width, width * 0.616f));
+        float height = sprite != null ? width : width * 0.616f;
+        var rt = Sized(go, parent, new Vector2(width, height));
         rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
         return img;
+    }
+
+    public static MaskableGraphic Picture(Transform parent, float width, Texture texture)
+    {
+        var go = new GameObject("Logo", typeof(RectTransform), typeof(CanvasRenderer), typeof(RawImage));
+        var img = go.GetComponent<RawImage>();
+        img.texture = texture;
+        img.color = Color.white;
+        img.raycastTarget = false;
+
+        var uv = ContentUv(texture);
+        img.uvRect = uv;
+
+        float srcW = texture != null ? texture.width * uv.width : width;
+        float srcH = texture != null ? texture.height * uv.height : width;
+        float height = srcW > 0.01f ? width * (srcH / srcW) : width;
+
+        var rt = Sized(go, parent, new Vector2(width, height));
+        rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+        return img;
+    }
+
+    static Rect ContentUv(Texture texture)
+    {
+        var tex = texture as Texture2D;
+        if (tex == null) return new Rect(0f, 0f, 1f, 1f);
+
+        Color32[] pixels;
+        try { pixels = tex.GetPixels32(); }
+        catch { return new Rect(0.04f, 0.30f, 0.92f, 0.40f); }
+
+        int w = tex.width;
+        int h = tex.height;
+        int minX = w;
+        int minY = h;
+        int maxX = -1;
+        int maxY = -1;
+        for (int i = 0; i < pixels.Length; i++)
+        {
+            var p = pixels[i];
+            if (p.r < 20 && p.g < 20 && p.b < 20) continue;
+            int x = i % w;
+            int y = i / w;
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+        }
+
+        if (maxX < minX) return new Rect(0f, 0f, 1f, 1f);
+
+        int padX = Mathf.Max(8, (maxX - minX) / 30);
+        int padY = Mathf.Max(8, (maxY - minY) / 20);
+        minX = Mathf.Max(0, minX - padX);
+        minY = Mathf.Max(0, minY - padY);
+        maxX = Mathf.Min(w - 1, maxX + padX);
+        maxY = Mathf.Min(h - 1, maxY + padY);
+
+        return new Rect(
+            minX / (float)w,
+            minY / (float)h,
+            (maxX - minX + 1) / (float)w,
+            (maxY - minY + 1) / (float)h);
     }
 
     static bool Inside(Vector2[] poly, Vector2 p)
