@@ -24,6 +24,11 @@ public class HorrorMenuController : MonoBehaviour
 
     Canvas _canvas;
     GameObject _panel;
+    Image _bg;
+    RectTransform _stackRt;
+    VerticalLayoutGroup _stackLayout;
+    LayoutElement _markLayout;
+    LayoutElement _navLayout;
     RectTransform _nav;
     TextMeshProUGUI _title;
     MaskableGraphic _sigil;
@@ -40,7 +45,9 @@ public class HorrorMenuController : MonoBehaviour
 
     void OnEnable()
     {
-        if (Application.isPlaying && _panel == null && mode == Mode.MainMenu)
+        if (!Application.isPlaying || _panel != null) return;
+        if (GetComponent<PauseManager>() != null) return;
+        if (mode == Mode.MainMenu)
             Build();
     }
 
@@ -48,7 +55,8 @@ public class HorrorMenuController : MonoBehaviour
     {
         mode = Mode.Pause;
         _pause = pause;
-        Build();
+        if (_panel == null)
+            Build();
         if (pause != null)
         {
             if (pause.pauseMenuPanel != null && pause.pauseMenuPanel != _panel)
@@ -56,6 +64,18 @@ public class HorrorMenuController : MonoBehaviour
             pause.pauseMenuPanel = _panel;
         }
         _panel.SetActive(false);
+    }
+
+    public void OpenPause()
+    {
+        if (_panel == null)
+        {
+            ClearButtons();
+            SetupPause(_pause);
+        }
+        if (_panel == null) return;
+        Show(Screen.Pause);
+        _panel.SetActive(true);
     }
 
     void Update()
@@ -79,39 +99,44 @@ public class HorrorMenuController : MonoBehaviour
 
     void Build()
     {
-        _canvas = GetComponent<Canvas>();
+        if (_panel != null) return;
+
         if (_canvas == null)
-            _canvas = HorrorUI.Overlay("HorrorMenuCanvas", mode == Mode.Pause ? 80 : 10);
-        else
-            HorrorUI.FitExistingCanvas(_canvas);
+        {
+            _canvas = GetComponent<Canvas>();
+            if (_canvas == null)
+                _canvas = HorrorUI.Overlay("HorrorMenuCanvas", mode == Mode.Pause ? 80 : 10);
+            else
+                HorrorUI.FitExistingCanvas(_canvas);
+        }
 
         if (mode == Mode.MainMenu)
             HorrorUI.HideChildren(_canvas.transform);
 
         _panel = new GameObject("HorrorMenu", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-        var bg = _panel.GetComponent<Image>();
-        bg.sprite = HorrorUI.WhiteSprite;
-        bg.color = HorrorUI.Bg;
-        bg.raycastTarget = true;
+        _bg = _panel.GetComponent<Image>();
+        _bg.sprite = HorrorUI.WhiteSprite;
+        _bg.color = mode == Mode.Pause ? new Color(0f, 0f, 0f, 0.7f) : HorrorUI.Bg;
+        _bg.raycastTarget = true;
         HorrorUI.Stretch(_panel, _canvas.transform);
 
         var stack = new GameObject("Stack", typeof(RectTransform));
-        var stackRt = HorrorUI.Sized(stack, _panel.transform, new Vector2(720, 620));
-        stackRt.anchorMin = stackRt.anchorMax = new Vector2(0.5f, 0.5f);
-        stackRt.anchoredPosition = Vector2.zero;
+        _stackRt = HorrorUI.Sized(stack, _panel.transform, new Vector2(720, 620));
+        _stackRt.anchorMin = _stackRt.anchorMax = new Vector2(0.5f, 0.5f);
+        _stackRt.anchoredPosition = Vector2.zero;
 
-        var vlg = stack.AddComponent<VerticalLayoutGroup>();
-        vlg.childAlignment = TextAnchor.MiddleCenter;
-        vlg.spacing = 84f;
-        vlg.childControlWidth = true;
-        vlg.childControlHeight = false;
-        vlg.childForceExpandWidth = true;
-        vlg.childForceExpandHeight = false;
+        _stackLayout = stack.AddComponent<VerticalLayoutGroup>();
+        _stackLayout.childAlignment = TextAnchor.MiddleCenter;
+        _stackLayout.spacing = 84f;
+        _stackLayout.childControlWidth = true;
+        _stackLayout.childControlHeight = false;
+        _stackLayout.childForceExpandWidth = true;
+        _stackLayout.childForceExpandHeight = false;
 
         var mark = new GameObject("Mark", typeof(RectTransform));
         var markRt = HorrorUI.Sized(mark, stack.transform, new Vector2(720, 180));
-        var markLayout = mark.AddComponent<LayoutElement>();
-        markLayout.preferredHeight = 180;
+        _markLayout = mark.AddComponent<LayoutElement>();
+        _markLayout.preferredHeight = 180;
 
         var logo = menuLogo != null ? menuLogo : Resources.Load<Texture2D>("HorrorUI/LogoITVWhite");
         if (logo != null)
@@ -124,8 +149,8 @@ public class HorrorMenuController : MonoBehaviour
 
         float logoH = Mathf.Max(80f, sigilRt.sizeDelta.y);
         markRt.sizeDelta = new Vector2(720, logoH);
-        markLayout.preferredHeight = logoH;
-        stackRt.sizeDelta = new Vector2(720, logoH + 84f + 220f);
+        _markLayout.preferredHeight = logoH;
+        _stackRt.sizeDelta = new Vector2(720, logoH + 84f + 220f);
 
         _title = HorrorUI.Label(mark.transform, "Title", "", 18, HorrorUI.Active, TextAlignmentOptions.Center, 22f);
         var titleRt = _title.rectTransform;
@@ -134,14 +159,15 @@ public class HorrorMenuController : MonoBehaviour
         titleRt.offsetMin = titleRt.offsetMax = Vector2.zero;
 
         var navGo = new GameObject("Nav", typeof(RectTransform), typeof(VerticalLayoutGroup));
-        _nav = HorrorUI.Sized(navGo, stack.transform, new Vector2(720, 220));
-        navGo.AddComponent<LayoutElement>().preferredHeight = 220;
+        _nav = HorrorUI.Sized(navGo, stack.transform, new Vector2(720, 280));
+        _navLayout = navGo.AddComponent<LayoutElement>();
+        _navLayout.preferredHeight = 280;
         var navLayout = navGo.GetComponent<VerticalLayoutGroup>();
         navLayout.childAlignment = TextAnchor.UpperCenter;
         navLayout.spacing = 4f;
-        navLayout.childControlWidth = true;
+        navLayout.childControlWidth = false;
         navLayout.childControlHeight = false;
-        navLayout.childForceExpandWidth = true;
+        navLayout.childForceExpandWidth = false;
         navLayout.childForceExpandHeight = false;
 
         _backHint = Hint(_panel.transform, "BackHint", "Esc", "Back", true);
@@ -154,21 +180,21 @@ public class HorrorMenuController : MonoBehaviour
         _screen = screen;
         _index = 0;
 
-        foreach (var button in _buttons)
-            Destroy(button.gameObject);
-        _buttons.Clear();
+        ClearButtons();
 
-        bool showTitle = screen == Screen.Settings || screen == Screen.Pause;
+        bool showTitle = screen == Screen.Settings;
         if (_title != null)
         {
             _title.gameObject.SetActive(showTitle);
             if (showTitle)
-            {
-                _title.text = screen == Screen.Settings ? "SETTINGS" : "PAUSED";
-            }
+                _title.text = "SETTINGS";
         }
 
-        bool showLogo = screen != Screen.Play;
+        bool showLogo = mode == Mode.MainMenu && screen != Screen.Play;
+        if (_bg != null)
+            _bg.color = mode == Mode.Pause ? new Color(0f, 0f, 0f, 0.7f) : HorrorUI.Bg;
+
+        float markH = 0f;
         if (_sigil != null)
         {
             _sigil.gameObject.SetActive(showLogo);
@@ -177,12 +203,14 @@ public class HorrorMenuController : MonoBehaviour
             _sigil.color = Color.white;
 
             var markRt = sigilRt.parent as RectTransform;
-            var markLe = markRt != null ? markRt.GetComponent<LayoutElement>() : null;
-            float markH = showLogo ? Mathf.Max(80f, sigilRt.sizeDelta.y) : 0f;
+            markH = showLogo ? Mathf.Max(80f, sigilRt.sizeDelta.y) : showTitle ? 72f : 0f;
             if (markRt != null)
+            {
                 markRt.sizeDelta = new Vector2(markRt.sizeDelta.x, markH);
-            if (markLe != null)
-                markLe.preferredHeight = markH;
+                markRt.gameObject.SetActive(showLogo || showTitle);
+            }
+            if (_markLayout != null)
+                _markLayout.preferredHeight = markH;
         }
 
         foreach (var item in Items(screen))
@@ -191,8 +219,33 @@ public class HorrorMenuController : MonoBehaviour
             _buttons.Add(button);
         }
 
-        _backHint.SetActive(screen == Screen.Play || screen == Screen.Settings);
+        float navH = Mathf.Max(180f, _buttons.Count * 64f);
+        if (_navLayout != null)
+            _navLayout.preferredHeight = navH;
+        if (_nav != null)
+            _nav.sizeDelta = new Vector2(720, navH);
+
+        if (_markLayout != null)
+            markH = _markLayout.preferredHeight;
+        float gap = showLogo ? 84f : 16f;
+        if (_stackLayout != null)
+            _stackLayout.spacing = gap;
+        if (_stackRt != null)
+            _stackRt.sizeDelta = new Vector2(720, markH + gap + navH);
+
+        if (_backHint != null)
+            _backHint.SetActive(screen == Screen.Play || screen == Screen.Settings);
         Refresh();
+    }
+
+    void ClearButtons()
+    {
+        for (int i = 0; i < _buttons.Count; i++)
+        {
+            if (_buttons[i] == null) continue;
+            Destroy(_buttons[i].gameObject);
+        }
+        _buttons.Clear();
     }
 
     public void HoverAt(Vector2 screenPos)
@@ -232,9 +285,9 @@ public class HorrorMenuController : MonoBehaviour
             _ => new List<Item>
             {
                 new() { Id = "resume", Label = "Resume", Activate = () => _pause?.ResumeGame() },
-                new() { Id = "restart", Label = "Restart Checkpoint", Activate = RestartCheckpoint },
+                new() { Id = "restart", Label = "Restart", Activate = RestartCheckpoint },
                 new() { Id = "settings", Label = "Settings", Activate = () => Show(Screen.Settings) },
-                new() { Id = "quit", Label = "Quit to Main Menu", Activate = () => _pause?.GoToMainMenu() }
+                new() { Id = "exit", Label = "Exit", Activate = () => _pause?.GoToMainMenu() }
             }
         };
     }
@@ -248,7 +301,7 @@ public class HorrorMenuController : MonoBehaviour
 
     void Activate()
     {
-        if (_index >= 0 && _index < _buttons.Count)
+        if (_index >= 0 && _index < _buttons.Count && _buttons[_index] != null)
             _buttons[_index].Activate();
     }
 
@@ -256,8 +309,6 @@ public class HorrorMenuController : MonoBehaviour
     {
         if (_screen == Screen.Play || _screen == Screen.Settings)
             Show(mode == Mode.Pause ? Screen.Pause : Screen.Main);
-        else if (mode == Mode.Pause && _screen == Screen.Pause)
-            _pause?.ResumeGame();
     }
 
     public void Hover(HorrorMenuButton button)
@@ -271,7 +322,10 @@ public class HorrorMenuController : MonoBehaviour
     void Refresh()
     {
         for (int i = 0; i < _buttons.Count; i++)
-            _buttons[i].SetCurrent(i == _index);
+        {
+            if (_buttons[i] != null)
+                _buttons[i].SetCurrent(i == _index);
+        }
     }
 
     void StartNewGame()
