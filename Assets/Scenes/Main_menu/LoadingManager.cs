@@ -23,29 +23,34 @@ public class LoadingManager : MonoBehaviour
     IEnumerator LoadSceneAsync()
     {
         AsyncOperation operation = SceneManager.LoadSceneAsync(sceneToLoad);
-
         operation.allowSceneActivation = false;
 
-        while (!operation.isDone)
+        Progress = 0f;
+
+        while (Progress < 1f)
         {
-            float progressValue = Mathf.Clamp01(operation.progress / 0.9f);
-            Progress = progressValue;
+            float real = Mathf.Clamp01(operation.progress / 0.9f);
+            Progress = Mathf.MoveTowards(Progress, real, Time.unscaledDeltaTime * 0.4f);
 
             if (progressBar != null)
-                progressBar.value = progressValue;
+                progressBar.value = Progress;
 
             if (loadingText != null)
-                loadingText.text = "Loading... ";
+                loadingText.text = Progress >= 0.999f ? "READY" : "LOADING";
 
-            if (operation.progress >= 0.9f)
+            if (real >= 1f && Progress >= 0.999f)
             {
-                if (loadingText != null) loadingText.text = "Loading...";
-
-                yield return new WaitForSeconds(1.5f);
+                Progress = 1f;
+                if (progressBar != null) progressBar.value = 1f;
+                yield return new WaitForSecondsRealtime(0.4f);
                 operation.allowSceneActivation = true;
+                break;
             }
 
             yield return null;
         }
+
+        while (!operation.isDone)
+            yield return null;
     }
 }

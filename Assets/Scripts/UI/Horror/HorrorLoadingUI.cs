@@ -7,6 +7,7 @@ public class HorrorLoadingUI : MonoBehaviour
     LoadingManager _loader;
     Image _fill;
     TextMeshProUGUI _ready;
+    float _shown;
 
     void Start()
     {
@@ -19,37 +20,36 @@ public class HorrorLoadingUI : MonoBehaviour
         var bg = HorrorUI.Image(overlay.transform, "Background", HorrorUI.Bg, true);
 
         var stack = new GameObject("Loading", typeof(RectTransform));
-        var stackRt = HorrorUI.Sized(stack, overlay.transform, new Vector2(480, 280));
+        var stackRt = HorrorUI.Sized(stack, overlay.transform, new Vector2(560, 420));
         stackRt.anchorMin = stackRt.anchorMax = new Vector2(0.5f, 0.5f);
 
-        var sigil = HorrorUI.Sigil(stack.transform, 148);
-        var sigilRt = sigil.rectTransform;
-        sigilRt.anchorMin = sigilRt.anchorMax = new Vector2(0.5f, 0.78f);
-        sigilRt.anchoredPosition = Vector2.zero;
-
-        var copy = HorrorUI.Label(stack.transform, "Copy", "LOADING", 16, HorrorUI.Dim, TextAlignmentOptions.Center, 18f);
-        var copyRt = copy.rectTransform;
-        copyRt.anchorMin = new Vector2(0f, 0.38f);
-        copyRt.anchorMax = new Vector2(1f, 0.52f);
-        copyRt.offsetMin = copyRt.offsetMax = Vector2.zero;
+        var logo = Resources.Load<Texture2D>("HorrorUI/LogoLoading");
+        MaskableGraphic mark = logo != null
+            ? HorrorUI.Picture(stack.transform, 240, logo)
+            : HorrorUI.Sigil(stack.transform, 148);
+        var markRt = mark.rectTransform;
+        markRt.anchorMin = markRt.anchorMax = new Vector2(0.5f, 0.72f);
+        markRt.anchoredPosition = Vector2.zero;
 
         var bar = new GameObject("Progress", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-        var barRt = HorrorUI.Sized(bar, stack.transform, new Vector2(320, 2));
+        var barRt = HorrorUI.Sized(bar, stack.transform, new Vector2(360, 4));
         barRt.anchorMin = barRt.anchorMax = new Vector2(0.5f, 0.22f);
         barRt.anchoredPosition = Vector2.zero;
         var barImg = bar.GetComponent<Image>();
         barImg.sprite = HorrorUI.WhiteSprite;
-        barImg.color = new Color(0.72f, 0.79f, 0.82f, 0.12f);
+        barImg.color = new Color(0.72f, 0.79f, 0.82f, 0.18f);
         barImg.raycastTarget = false;
 
         var fillGo = new GameObject("Fill", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
         _fill = fillGo.GetComponent<Image>();
         _fill.sprite = HorrorUI.WhiteSprite;
-        _fill.color = new Color(0.886f, 0.918f, 0.922f, 0.78f);
+        _fill.color = new Color(0.886f, 0.918f, 0.922f, 0.9f);
         _fill.raycastTarget = false;
-        var fillRt = HorrorUI.Stretch(fillGo, bar.transform);
-        fillRt.anchorMin = Vector2.zero;
-        fillRt.anchorMax = new Vector2(0f, 1f);
+        _fill.type = Image.Type.Filled;
+        _fill.fillMethod = Image.FillMethod.Horizontal;
+        _fill.fillOrigin = (int)Image.OriginHorizontal.Left;
+        _fill.fillAmount = 0f;
+        HorrorUI.Stretch(fillGo, bar.transform);
 
         _ready = HorrorUI.Label(stack.transform, "Ready", "READY", 12, HorrorUI.Dim, TextAlignmentOptions.Center, 14f);
         var readyRt = _ready.rectTransform;
@@ -63,23 +63,13 @@ public class HorrorLoadingUI : MonoBehaviour
 
     void Update()
     {
-        float progress = 0f;
-        if (_loader != null)
-            progress = _loader.Progress;
-        else
-        {
-            var slider = FindFirstObjectByType<Slider>();
-            if (slider != null) progress = slider.value;
-        }
+        float progress = _loader != null ? _loader.Progress : 0f;
+        _shown = Mathf.MoveTowards(_shown, Mathf.Clamp01(progress), Time.unscaledDeltaTime * 0.8f);
 
         if (_fill != null)
-        {
-            var rt = _fill.rectTransform;
-            rt.anchorMax = new Vector2(Mathf.Clamp01(progress), 1f);
-            rt.offsetMin = rt.offsetMax = Vector2.zero;
-        }
+            _fill.fillAmount = _shown;
 
         if (_ready != null)
-            _ready.alpha = progress >= 0.999f ? 1f : 0f;
+            _ready.alpha = _shown >= 0.999f ? 1f : 0f;
     }
 }

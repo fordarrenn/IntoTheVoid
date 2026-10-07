@@ -16,26 +16,75 @@ public class PauseManager : MonoBehaviour
         Instance = this;
     }
 
+    void OnEnable()
+    {
+        SceneManager.sceneLoaded += OnSceneLoaded;
+    }
+
+    void OnDisable()
+    {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+    }
+
     void Start()
     {
         if (pauseMenuPanel != null) pauseMenuPanel.SetActive(false);
+
+        var oldButton = GameObject.Find("OpenPauseButton");
+        if (oldButton != null)
+            oldButton.SetActive(false);
+
+        TrySetupGameplayUi();
+    }
+
+    void OnSceneLoaded(Scene scene, LoadSceneMode loadMode)
+    {
+        TrySetupGameplayUi();
+    }
+
+    void TrySetupGameplayUi()
+    {
+        if (!InGameplayScene()) return;
+        if (GetComponent<HorrorGameplayHUD>() == null)
+            gameObject.AddComponent<HorrorGameplayHUD>();
+    }
+
+    static bool InGameplayScene()
+    {
+        var name = SceneManager.GetActiveScene().name;
+        return name != "Main_menu" && name != "LoadingScene" && name != "Bootstrap";
     }
 
     void Update()
     {
-        // Press ESC to pause/unpause
-        if (UnityEngine.InputSystem.Keyboard.current == null ||
-            !UnityEngine.InputSystem.Keyboard.current.escapeKey.wasPressedThisFrame)
-            return;
+        if (!InGameplayScene()) return;
+        if (!PausePressed()) return;
 
         if (HorrorGameplayHUD.Instance != null && HorrorGameplayHUD.Instance.InventoryOpen) return;
 
-        if (IsPaused)
-        {
-            if (GetComponent<HorrorMenuController>() != null) return;
-            ResumeGame();
-        }
+        var menu = GetComponent<HorrorMenuController>();
+        if (menu != null && menu.ConsumesEscape) return;
+
+        if (IsPaused) ResumeGame();
         else OpenPauseMenu();
+    }
+
+    static bool PausePressed()
+    {
+        var kb = UnityEngine.InputSystem.Keyboard.current;
+        if (kb != null && (kb.escapeKey.wasPressedThisFrame || kb.pKey.wasPressedThisFrame))
+            return true;
+        return Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P);
+    }
+
+    static void ShowCursor()
+    {
+        Cursor.visible = true;
+#if UNITY_EDITOR
+        Cursor.lockState = CursorLockMode.Confined;
+#else
+        Cursor.lockState = CursorLockMode.None;
+#endif
     }
 
     // BUTTON FUNCTIONS
@@ -43,9 +92,12 @@ public class PauseManager : MonoBehaviour
     {
         IsPaused = true;
         Time.timeScale = 0f;
-        Cursor.lockState = CursorLockMode.None;
-        Cursor.visible = true;
-        if (pauseMenuPanel != null) pauseMenuPanel.SetActive(true);
+        ShowCursor();
+        var menu = GetComponent<HorrorMenuController>();
+        if (menu != null)
+            menu.OpenPause();
+        else if (pauseMenuPanel != null)
+            pauseMenuPanel.SetActive(true);
     }
 
     public void ResumeGame()
