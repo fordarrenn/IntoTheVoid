@@ -15,6 +15,7 @@ public class HorrorInventoryUI : MonoBehaviour
     Canvas _canvas;
     GameObject _inventory;
     Transform _slotsRoot;
+    Image _detailIcon;
     TextMeshProUGUI _detailName;
     TextMeshProUGUI _detailBody;
     TextMeshProUGUI _useLabel;
@@ -113,15 +114,25 @@ public class HorrorInventoryUI : MonoBehaviour
 
         _detailName = HorrorUI.Label(detail.transform, "Name", "", 16, Color.white, TextAlignmentOptions.Center, 10f);
         var nameRt = _detailName.rectTransform;
-        nameRt.anchorMin = new Vector2(0f, 0.62f);
-        nameRt.anchorMax = new Vector2(1f, 0.78f);
+        nameRt.anchorMin = new Vector2(0f, 0.8f);
+        nameRt.anchorMax = new Vector2(1f, 0.95f);
         nameRt.offsetMin = nameRt.offsetMax = Vector2.zero;
+
+        var iconGo = new GameObject("DetailIcon", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        var iconRt = iconGo.GetComponent<RectTransform>();
+        iconRt.SetParent(detail.transform, false);
+        iconRt.sizeDelta = new Vector2(80, 80);
+        iconRt.anchorMin = new Vector2(0.5f, 0.7f);
+        iconRt.anchorMax = new Vector2(0.5f, 0.7f);
+        iconRt.anchoredPosition = Vector2.zero;
+        _detailIcon = iconGo.GetComponent<Image>();
+        _detailIcon.enabled = false;
 
         _detailBody = HorrorUI.Label(detail.transform, "Body", "", 14, HorrorUI.Dim, TextAlignmentOptions.Center, 2f);
         _detailBody.enableWordWrapping = true;
         var bodyLabelRt = _detailBody.rectTransform;
-        bodyLabelRt.anchorMin = new Vector2(0.08f, 0.28f);
-        bodyLabelRt.anchorMax = new Vector2(0.92f, 0.6f);
+        bodyLabelRt.anchorMin = new Vector2(0.08f, 0.2f);
+        bodyLabelRt.anchorMax = new Vector2(0.92f, 0.55f);
         bodyLabelRt.offsetMin = bodyLabelRt.offsetMax = Vector2.zero;
 
         _useLabel = HorrorUI.Label(detail.transform, "Use", "PRESS  F  TO USE", 13, HorrorUI.Muted, TextAlignmentOptions.Center, 6f);
@@ -184,11 +195,24 @@ public class HorrorInventoryUI : MonoBehaviour
         {
             _detailName.text = "EMPTY";
             _detailBody.text = "";
+            if (_detailIcon != null) _detailIcon.enabled = false;
         }
         else
         {
             _detailName.text = item.displayName.ToUpper();
             _detailBody.text = item.description;
+            if (_detailIcon != null)
+            {
+                if (item.icon != null)
+                {
+                    _detailIcon.sprite = item.icon;
+                    _detailIcon.enabled = true;
+                }
+                else
+                {
+                    _detailIcon.enabled = false;
+                }
+            }
         }
         RefreshUseLabel();
     }
@@ -250,10 +274,29 @@ public class HorrorInventorySlot : MonoBehaviour, IPointerEnterHandler, IPointer
         outline.effectColor = new Color(1f, 1f, 1f, 0.12f);
         outline.effectDistance = new Vector2(1f, -1f);
 
-        slot._label = HorrorUI.Label(go.transform, "Label", item == null ? "" : item.displayName.ToUpper(), 13, HorrorUI.Dim, TextAlignmentOptions.Left, 6f);
+        string labelText = "";
+        if (item != null)
+        {
+            labelText = item.displayName.ToUpper();
+            if (item.amount > 1) labelText += $" (x{item.amount})";
+        }
+        slot._label = HorrorUI.Label(go.transform, "Label", labelText, 13, HorrorUI.Dim, TextAlignmentOptions.Left, 6f);
         var labelRt = slot._label.rectTransform;
         labelRt.offsetMin = new Vector2(72, 0);
         labelRt.offsetMax = new Vector2(-16, 0);
+
+        if (item != null && item.icon != null)
+        {
+            var iconGo = new GameObject("Icon", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+            var iconRt = iconGo.GetComponent<RectTransform>();
+            iconRt.SetParent(go.transform, false);
+            iconRt.sizeDelta = new Vector2(32, 32);
+            iconRt.anchorMin = new Vector2(0, 0.5f);
+            iconRt.anchorMax = new Vector2(0, 0.5f);
+            iconRt.anchoredPosition = new Vector2(36, 0);
+            var iconImg = iconGo.GetComponent<Image>();
+            iconImg.sprite = item.icon;
+        }
         slot.SetCurrent(false);
         return slot;
     }
@@ -271,3 +314,4 @@ public class HorrorInventorySlot : MonoBehaviour, IPointerEnterHandler, IPointer
 
     public void OnPointerClick(PointerEventData eventData) => _ui.Select(_index);
 }
+// Triggering Unity Recompile
