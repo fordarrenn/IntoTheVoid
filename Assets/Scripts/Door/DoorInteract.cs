@@ -1,18 +1,24 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
+/// Legacy door trigger zone — shows the same "[E] Open the door" prompt
+/// as all other interactables by firing GameEvents.InteractPromptShown/Hidden.
 public class DoorInteract : MonoBehaviour
 {
-    public DoorController targetDoor; // We will drag the door here!
-    public KeyCode interactKey = KeyCode.E;
+    public DoorController targetDoor;
 
-    private bool isPlayerNear = false;
+    [SerializeField] string promptText = "Open the door";
+
+    private bool _isPlayerNear = false;
+    private bool _doorOpen = false;
 
     void OnTriggerEnter(Collider other)
     {
-        // Check if the player entered the zone
         if (other.GetComponent<CharacterController>() != null || other.CompareTag("Player"))
         {
-            isPlayerNear = true;
+            _isPlayerNear = true;
+            if (!_doorOpen)
+                GameEvents.InteractPromptShown?.Invoke(promptText);
         }
     }
 
@@ -20,23 +26,26 @@ public class DoorInteract : MonoBehaviour
     {
         if (other.GetComponent<CharacterController>() != null || other.CompareTag("Player"))
         {
-            isPlayerNear = false;
+            _isPlayerNear = false;
+            GameEvents.InteractPromptHidden?.Invoke();
         }
     }
 
     void Update()
     {
-        // If the player is near AND presses E
-        if (isPlayerNear && Input.GetKeyDown(interactKey))
+        if (!_isPlayerNear || _doorOpen) return;
+
+        if (Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
         {
-            if (targetDoor != null)
+            if (targetDoor == null)
             {
-                targetDoor.ToggleDoor();
+                Debug.LogWarning("[DoorInteract] Target Door is not assigned!");
+                return;
             }
-            else
-            {
-                Debug.LogWarning("Target Door is not assigned in the Inspector!");
-            }
+
+            _doorOpen = true;
+            targetDoor.ToggleDoor();
+            GameEvents.InteractPromptHidden?.Invoke();
         }
     }
 }
