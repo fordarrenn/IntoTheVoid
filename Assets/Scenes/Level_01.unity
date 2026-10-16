@@ -1729,9 +1729,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ElevatorInteractable
   requiredKeyId: Key_01
   elevatorDoors: {fileID: 1479908806}
-  unlockedText: The elevator hums to life. The doors slide open.
   lockedText: The elevator won't budge. I need a key.
   promptText: 'Open Elevator [E]'
+  elevatorDing: {fileID: 8300000, guid: 5266968a18bd3ee46a9167fb1e97b3e3, type: 3}
+  chainNoise: {fileID: 8300000, guid: b97aeb27476ad5b469ca3a1ea5d2bfec, type: 3}
+  rideDuration: 6
+  chainDuration: 8
+  fadeDuration: 1.5
+  levelTitle: "LEVEL 2\nTHE CHAIN"
 --- !u!65 &19079685
 BoxCollider:
   m_ObjectHideFlags: 0
