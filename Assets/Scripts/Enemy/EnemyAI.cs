@@ -44,7 +44,7 @@ public class EnemyAI : MonoBehaviour
 
         float distanceToPlayer = Vector3.Distance(transform.position, playerTarget.position);
 
-        // 1. Determine State (Chasing or Patrolling)
+        // chase and patrol logic
         if (distanceToPlayer <= detectionRadius)
         {
             isChasing = true;
@@ -54,7 +54,7 @@ public class EnemyAI : MonoBehaviour
             isChasing = false;
         }
 
-        // 2. Execute State
+        // states
         if (isChasing)
         {
             agent.speed = chaseSpeed;
@@ -64,7 +64,7 @@ public class EnemyAI : MonoBehaviour
         {
             agent.speed = patrolSpeed;
             
-            // If we don't have a path, go to the current waypoint
+            // if we dont have a path, go to the current waypoint
             if (!agent.hasPath || agent.remainingDistance < 0.5f)
             {
                 currentWaypointIndex = (currentWaypointIndex + 1) % waypoints.Length;
@@ -72,8 +72,7 @@ public class EnemyAI : MonoBehaviour
             }
         }
 
-        // 3. Animation
-        // If the agent is moving at all, play walk animation
+        // animate
         if (animator != null)
         {
             animator.SetBool(walkBoolName, agent.velocity.magnitude > 0.1f);
