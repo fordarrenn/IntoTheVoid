@@ -61,6 +61,7 @@ public class PauseManager : MonoBehaviour
         if (!PausePressed()) return;
 
         if (HorrorGameplayHUD.Instance != null && HorrorGameplayHUD.Instance.InventoryOpen) return;
+        if (ElevatorInteractable.AcceptsMenuReturn) return;
 
         var menu = GetComponent<HorrorMenuController>();
         if (menu != null && menu.ConsumesEscape) return;

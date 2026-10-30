@@ -355,7 +355,7 @@ public class HorrorMenuController : MonoBehaviour
 #endif
     }
 
-    static GameObject Hint(Transform parent, string name, string key, string label, bool left)
+    public static GameObject Hint(Transform parent, string name, string key, string label, bool left, float labelWidth = 120f)
     {
         var go = new GameObject(name, typeof(RectTransform));
         var rt = go.GetComponent<RectTransform>();
@@ -363,7 +363,8 @@ public class HorrorMenuController : MonoBehaviour
         rt.anchorMin = rt.anchorMax = left ? new Vector2(0f, 0f) : new Vector2(1f, 0f);
         rt.pivot = left ? new Vector2(0f, 0f) : new Vector2(1f, 0f);
         rt.anchoredPosition = left ? new Vector2(56, 48) : new Vector2(-56, 48);
-        rt.sizeDelta = new Vector2(220, 40);
+        float keyWidth = key.Length > 1 ? 52f : 34f;
+        rt.sizeDelta = new Vector2(keyWidth + 28f + labelWidth, 40);
 
         var row = go.AddComponent<HorizontalLayoutGroup>();
         row.spacing = 12f;
@@ -387,7 +388,7 @@ public class HorrorMenuController : MonoBehaviour
         HorrorUI.Label(keyGo.transform, "KeyLabel", key, 14, HorrorUI.Active, TextAlignmentOptions.Center, 0f);
 
         var textGo = new GameObject("HintLabel", typeof(RectTransform));
-        HorrorUI.Sized(textGo, go.transform, new Vector2(120, 34));
+        HorrorUI.Sized(textGo, go.transform, new Vector2(labelWidth, 34));
         HorrorUI.Label(textGo.transform, "Text", label.ToUpper(), 13, HorrorUI.Muted, TextAlignmentOptions.Center, 8f);
         return go;
     }
