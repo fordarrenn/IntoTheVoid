@@ -1,81 +1,68 @@
 using System.Collections;
-using TMPro;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class PopupUI : MonoBehaviour
 {
-    [Header("UI References")]
-    [SerializeField] CanvasGroup popupCanvas;
-    [SerializeField] TMP_Text titleText;
-    [SerializeField] TMP_Text bodyText;
+    [SerializeField] float holdDuration = 3f;
 
-    // BETA TEST WITH TIME
-    [Header("Timing")]
-    [SerializeField] float fadeInDuration = 0.15f;
-    [SerializeField] float holdDuration = 2.2f;
-    [SerializeField] float fadeOutDuration = 0.4f;
-
-    private Coroutine _activeCoroutine;
-    private readonly System.Collections.Generic.Queue<(string title, string body)> _queue = new();
+    private string _currentMessage = "";
     private bool _showing = false;
-
-    void OnEnable()
-    {
-        GameEvents.ShowPopup += EnqueuePopup;
-    }
-
-    void OnDisable()
-    {
-        GameEvents.ShowPopup -= EnqueuePopup;
-    }
+    private readonly Queue<(string title, string body)> _queue = new();
 
     void Awake()
     {
-        if (popupCanvas != null) popupCanvas.alpha = 0f;
+        GameEvents.ShowPopup += Show;
+        Debug.Log("[PopupUI] Ready - subscribed to ShowPopup");
     }
 
-    void EnqueuePopup(string title, string body)
+    void OnDestroy()
     {
+        GameEvents.ShowPopup -= Show;
+    }
+
+    void Show(string title, string body)
+    {
+        Debug.Log("[PopupUI] Show called: " + title + " / " + body);
         _queue.Enqueue((title, body));
-        if (!_showing) StartNext();
+        if (!_showing)
+            StartCoroutine(ShowNext());
     }
 
-    void StartNext()
+    IEnumerator ShowNext()
     {
-        if (_queue.Count == 0) { _showing = false; return; }
-        _showing = true;
-
-        var (title, body) = _queue.Dequeue();
-        if (_activeCoroutine != null) StopCoroutine(_activeCoroutine);
-        _activeCoroutine = StartCoroutine(ShowRoutine(title, body));
-    }
-
-    IEnumerator ShowRoutine(string title, string body)
-    {
-        titleText.text = title;
-        bodyText.text = body;
-
-        // Fade in
-        yield return Fade(0f, 1f, fadeInDuration);
-
-        // Hold
-        yield return new WaitForSecondsRealtime(holdDuration);
-
-        // Fade out
-        yield return Fade(1f, 0f, fadeOutDuration);
-
-        StartNext();
-    }
-
-    IEnumerator Fade(float from, float to, float duration)
-    {
-        float t = 0f;
-        while (t < duration)
+        while (_queue.Count > 0)
         {
-            t += Time.unscaledDeltaTime;      // unscaled → works while paused
-            popupCanvas.alpha = Mathf.Lerp(from, to, t / duration);
-            yield return null;
+            var (title, body) = _queue.Dequeue();
+            _currentMessage = string.IsNullOrEmpty(title) ? body : title + "\n" + body;
+            _showing = true;
+            yield return new WaitForSecondsRealtime(holdDuration);
         }
-        popupCanvas.alpha = to;
+        _currentMessage = "";
+        _showing = false;
+    }
+
+    void OnGUI()
+    {
+        if (!_showing || string.IsNullOrEmpty(_currentMessage)) return;
+
+        float w = 520;
+        float h = 90;
+        float x = (Screen.width - w) / 2f;
+        float y = Screen.height * 0.10f;
+
+        // Dark background box
+        GUI.color = new Color(0f, 0f, 0f, 0.85f);
+        GUI.DrawTexture(new Rect(x, y, w, h), Texture2D.whiteTexture);
+        GUI.color = Color.white;
+
+        // Message text
+        GUIStyle style = new GUIStyle(GUI.skin.label);
+        style.fontSize = 18;
+        style.normal.textColor = Color.white;
+        style.alignment = TextAnchor.MiddleCenter;
+        style.wordWrap = true;
+
+        GUI.Label(new Rect(x + 10, y, w - 20, h), _currentMessage, style);
     }
 }

@@ -14240,6 +14240,116 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 57c49e8a190293e4ea29367556994e9e, type: 3}
   m_PrefabInstance: {fileID: 275917129}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &276121996
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1360933639}
+    m_Modifications:
+    - target: {fileID: -7877324737897235459, guid: 8fedeaf33896283479bdf689adf02cdb, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 4.1390004
+      objectReference: {fileID: 0}
+    - target: {fileID: -7877324737897235459, guid: 8fedeaf33896283479bdf689adf02cdb, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -2.10146
+      objectReference: {fileID: 0}
+    - target: {fileID: -7877324737897235459, guid: 8fedeaf33896283479bdf689adf02cdb, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 1.2202492
+      objectReference: {fileID: 0}
+    - target: {fileID: -7877324737897235459, guid: 8fedeaf33896283479bdf689adf02cdb, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -7877324737897235459, guid: 8fedeaf33896283479bdf689adf02cdb, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -7877324737897235459, guid: 8fedeaf33896283479bdf689adf02cdb, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -7877324737897235459, guid: 8fedeaf33896283479bdf689adf02cdb, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -7877324737897235459, guid: 8fedeaf33896283479bdf689adf02cdb, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -7877324737897235459, guid: 8fedeaf33896283479bdf689adf02cdb, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -7877324737897235459, guid: 8fedeaf33896283479bdf689adf02cdb, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2514440791460924741, guid: 8fedeaf33896283479bdf689adf02cdb, type: 3}
+      propertyPath: m_Name
+      value: letter
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 2514440791460924741, guid: 8fedeaf33896283479bdf689adf02cdb, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 276121999}
+    - targetCorrespondingSourceObject: {fileID: 2514440791460924741, guid: 8fedeaf33896283479bdf689adf02cdb, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 276122000}
+  m_SourcePrefab: {fileID: -4161369568681901532, guid: 8fedeaf33896283479bdf689adf02cdb, type: 3}
+--- !u!4 &276121997 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -7877324737897235459, guid: 8fedeaf33896283479bdf689adf02cdb, type: 3}
+  m_PrefabInstance: {fileID: 276121996}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &276121998 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2514440791460924741, guid: 8fedeaf33896283479bdf689adf02cdb, type: 3}
+  m_PrefabInstance: {fileID: 276121996}
+  m_PrefabAsset: {fileID: 0}
+--- !u!65 &276121999
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 276121998}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 2.1973896, y: 1.6708993, z: 0.7648858}
+  m_Center: {x: 0.39594078, y: 0.33544964, z: -0.32946068}
+--- !u!114 &276122000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 276121998}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b28ff2815a1f6043916140dec232354, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LetterInteractable
+  popupTitle: Letter
+  popupBody: Search for a key to unlock next level
+  promptText: Clicked E to open
+  destroyOnRead: 0
 --- !u!1 &277076606
 GameObject:
   m_ObjectHideFlags: 0
@@ -22311,6 +22421,7 @@ GameObject:
   m_Component:
   - component: {fileID: 448125382}
   - component: {fileID: 448125381}
+  - component: {fileID: 448125383}
   m_Layer: 0
   m_Name: LevelManager
   m_TagString: Untagged
@@ -22346,6 +22457,21 @@ Transform:
   m_Children: []
   m_Father: {fileID: 709676312}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &448125383
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 448125380}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4ec3737fa6b14e04ab0184d299431244, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PopupUI
+  fadeInDuration: 0.15
+  holdDuration: 2.5
+  fadeOutDuration: 0.4
 --- !u!1 &450760678
 GameObject:
   m_ObjectHideFlags: 0
@@ -57549,6 +57675,76 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 7726e9efd10805342a4503e4ec421316, type: 3}
+--- !u!1 &624673497
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 624673498}
+  - component: {fileID: 624673500}
+  - component: {fileID: 624673499}
+  m_Layer: 0
+  m_Name: ProximityTrigger
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &624673498
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 624673497}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -15.45, y: -0.491, z: -22.42}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1479908805}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &624673499
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 624673497}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 643e2c2d1b2509042b0fcee43aa4ef3f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ElevatorProximityPrompt
+  requiredKeyId: Key_01
+  popupTitle: Locked
+  popupBody: Use key to unlock
+  repromptCooldown: 5
+--- !u!65 &624673500
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 624673497}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 2.6526175, y: 3.188489, z: 1.1702652}
+  m_Center: {x: -0.8263087, y: -0.42490745, z: 0.0851326}
 --- !u!1001 &630246104
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -103738,6 +103934,7 @@ Transform:
   - {fileID: 1868704204}
   - {fileID: 1444740899}
   - {fileID: 1694820020}
+  - {fileID: 276121997}
   m_Father: {fileID: 1118930305}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1363280945
@@ -109528,6 +109725,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1479908805}
   - component: {fileID: 1479908806}
+  - component: {fileID: 1479908807}
   m_Layer: 0
   m_Name: Elevator
   m_TagString: Untagged
@@ -109551,6 +109749,7 @@ Transform:
   - {fileID: 1329185023}
   - {fileID: 1063075247}
   - {fileID: 19079683}
+  - {fileID: 624673498}
   m_Father: {fileID: 1755647788}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1479908806
@@ -109569,6 +109768,22 @@ MonoBehaviour:
   rightDoor: {fileID: 1329185023}
   slideDistance: 1.5
   slideSpeed: 3
+--- !u!114 &1479908807
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1479908804}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0b28ff2815a1f6043916140dec232354, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::LetterInteractable
+  popupTitle: Letter
+  popupBody: Search for a key to unlock next level
+  promptText: Clicked E to open
+  destroyOnRead: 0
 --- !u!1 &1486107934
 GameObject:
   m_ObjectHideFlags: 0
