@@ -22478,12 +22478,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PopupUI
   holdDuration: 2.5
   gapBetweenSubtitles: 0.15
-  bottomMargin: 54
+  bottomMargin: 30
   horizontalPadding: 48
   fontSize: 24
   showBackground: 0
-  backgroundOpacity: 0.88
-  enableTextShadow: 1
+  backgroundOpacity: 0.2
+  bgPaddingX: 18
+  bgPaddingY: 8
+  bgCornerRadius: 6
+  enableTextOutline: 1
+  outlineThickness: 2
+  outlineColor: {r: 0, g: 0, b: 0, a: 1}
+  enableTextShadow: 0
 --- !u!1 &450760678
 GameObject:
   m_ObjectHideFlags: 0

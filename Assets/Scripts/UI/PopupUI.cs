@@ -25,21 +25,24 @@ public class PopupUI : MonoBehaviour
     [SerializeField] float gapBetweenSubtitles = 0.15f;
 
     [Tooltip("Distance from the bottom of the subtitle text to the bottom edge of the screen (in pixels).")]
-    [SerializeField] float bottomMargin = 54f;
+    [SerializeField] float bottomMargin = 30f;
 
     [Tooltip("Horizontal padding from left/right screen edges for subtitle wrapping.")]
     [SerializeField] float horizontalPadding = 48f;
 
     [SerializeField] int fontSize = 24;
 
-    [Tooltip("Draw a solid/translucent background bar behind subtitles (disabled for clean text).")]
-    [SerializeField] bool showBackground = false;
+    [Tooltip("Draw a solid outline around dialog text.")]
+    [SerializeField] bool enableTextOutline = true;
 
-    [Range(0f, 1f)]
-    [SerializeField] float backgroundOpacity = 0.88f;
+    [Tooltip("Thickness of the text outline in pixels.")]
+    [SerializeField] float outlineThickness = 2f;
+
+    [Tooltip("Color of the text outline.")]
+    [SerializeField] Color outlineColor = Color.black;
 
     [Tooltip("Subtle drop shadow for legibility without a background bar.")]
-    [SerializeField] bool enableTextShadow = true;
+    [SerializeField] bool enableTextShadow = false;
 
     // ── Modal UI Components (Letter / Document Window) ──
     private Canvas _canvas;
@@ -405,30 +408,45 @@ public class PopupUI : MonoBehaviour
         style.alignment = TextAnchor.MiddleCenter;
         style.wordWrap = true;
 
-        float contentWidth = Mathf.Max(100f, Screen.width - (horizontalPadding * 2f));
-        float textHeight = style.CalcHeight(new GUIContent(_currentSubtitle), contentWidth);
-        textHeight = Mathf.Max(textHeight, 32f);
+        GUIContent content = new GUIContent(_currentSubtitle);
+        float maxAllowedWidth = Mathf.Max(100f, Screen.width - (horizontalPadding * 2f));
+        Vector2 unconstrained = style.CalcSize(content);
 
+        float textWidth = Mathf.Min(unconstrained.x, maxAllowedWidth);
+        float textHeight = style.CalcHeight(content, textWidth);
+        textHeight = Mathf.Max(textHeight, fontSize + 4f);
+
+        float textX = (Screen.width - textWidth) * 0.5f;
         float textY = Screen.height - bottomMargin - textHeight;
-        Rect textRect = new Rect(horizontalPadding, textY, contentWidth, textHeight);
+        Rect textRect = new Rect(textX, textY, textWidth, textHeight);
 
-        if (showBackground)
+        if (enableTextOutline && outlineThickness > 0f)
         {
-            float barHeight = textHeight + bottomMargin + 20f;
-            float barY = Screen.height - barHeight;
-            GUI.color = new Color(0f, 0f, 0f, backgroundOpacity);
-            GUI.DrawTexture(new Rect(0f, barY, Screen.width, barHeight), Texture2D.whiteTexture);
-            GUI.color = Color.white;
-        }
+            GUIStyle outlineStyle = new GUIStyle(style);
+            outlineStyle.normal.textColor = outlineColor;
 
-        if (enableTextShadow)
+            float t = outlineThickness;
+            float diag = t * 0.7071f;
+
+            // 8-directional offsets for a crisp, even 2px outline
+            GUI.Label(new Rect(textRect.x - t, textRect.y, textRect.width, textRect.height), content, outlineStyle);
+            GUI.Label(new Rect(textRect.x + t, textRect.y, textRect.width, textRect.height), content, outlineStyle);
+            GUI.Label(new Rect(textRect.x, textRect.y - t, textRect.width, textRect.height), content, outlineStyle);
+            GUI.Label(new Rect(textRect.x, textRect.y + t, textRect.width, textRect.height), content, outlineStyle);
+
+            GUI.Label(new Rect(textRect.x - diag, textRect.y - diag, textRect.width, textRect.height), content, outlineStyle);
+            GUI.Label(new Rect(textRect.x + diag, textRect.y - diag, textRect.width, textRect.height), content, outlineStyle);
+            GUI.Label(new Rect(textRect.x - diag, textRect.y + diag, textRect.width, textRect.height), content, outlineStyle);
+            GUI.Label(new Rect(textRect.x + diag, textRect.y + diag, textRect.width, textRect.height), content, outlineStyle);
+        }
+        else if (enableTextShadow)
         {
             GUIStyle shadowStyle = new GUIStyle(style);
             shadowStyle.normal.textColor = new Color(0f, 0f, 0f, 0.85f);
             Rect shadowRect = new Rect(textRect.x + 1.5f, textRect.y + 1.5f, textRect.width, textRect.height);
-            GUI.Label(shadowRect, _currentSubtitle, shadowStyle);
+            GUI.Label(shadowRect, content, shadowStyle);
         }
 
-        GUI.Label(textRect, _currentSubtitle, style);
+        GUI.Label(textRect, content, style);
     }
 }
