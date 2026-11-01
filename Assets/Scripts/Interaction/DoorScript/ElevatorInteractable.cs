@@ -21,7 +21,7 @@ public class ElevatorInteractable : MonoBehaviour, IInteractable
 
     [Header("Popup Text")]
     [SerializeField] string lockedText   = "The elevator won't budge. I need a key.";
-    [SerializeField] string promptText   = "Open Elevator [E]";
+    [SerializeField] string promptText   = "Open Elevator";
 
     [Header("Level Sting")]
     [Tooltip("Assets/Audio/SFX/elevator_ding. Played when the doors open.")]
@@ -35,10 +35,17 @@ public class ElevatorInteractable : MonoBehaviour, IInteractable
 
     private bool _unlocked = false;
     private bool _returnReady;
+    private float _lastLockedPromptTime = -999f;
     private Canvas _stingCanvas;
     private Image _black;
     private TextMeshProUGUI _title;
     private CanvasGroup _menuHint;
+
+    void Awake()
+    {
+        if (elevatorDoors == null)
+            elevatorDoors = GetComponent<ElevatorDoors>() ?? GetComponentInParent<ElevatorDoors>() ?? GetComponentInChildren<ElevatorDoors>();
+    }
 
     public string GetPrompt() => _unlocked ? "" : promptText;
 
@@ -51,7 +58,11 @@ public class ElevatorInteractable : MonoBehaviour, IInteractable
         if (PlayerInventory.Instance != null && PlayerInventory.Instance.Has(requiredKeyId))
             BeginSequence(true);
         else
-            GameEvents.ShowPopup?.Invoke("Locked", lockedText);
+        {
+            if (Time.unscaledTime - _lastLockedPromptTime < 2.5f) return;
+            _lastLockedPromptTime = Time.unscaledTime;
+            GameEvents.ShowPopupWithDuration?.Invoke("", lockedText, 2.5f);
+        }
     }
 
     void Update()
@@ -166,11 +177,18 @@ public class ElevatorInteractable : MonoBehaviour, IInteractable
 
     void ResolveClips()
     {
+        if (elevatorDing == null)
+            elevatorDing = Resources.Load<AudioClip>("Audio/SFX/elevator_ding") ?? Resources.Load<AudioClip>("Audio/elevator_ding");
+        if (chainNoise == null)
+            chainNoise = Resources.Load<AudioClip>("Audio/SFX/chain_noise") ?? Resources.Load<AudioClip>("Audio/chain_noise");
+
 #if UNITY_EDITOR
         if (elevatorDing == null)
-            elevatorDing = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/SFX/elevator_ding.MP3");
+            elevatorDing = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/SFX/elevator_ding.MP3")
+                           ?? UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/elevator_ding.MP3");
         if (chainNoise == null)
-            chainNoise = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/SFX/chain_noise.MP3");
+            chainNoise = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/SFX/chain_noise.MP3")
+                         ?? UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/chain_noise.MP3");
 #endif
     }
 

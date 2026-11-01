@@ -52,53 +52,98 @@ public class HorrorGameplayHUD : MonoBehaviour
 
     void BuildPrompt()
     {
-        // Outer pill — tight around the text
+        // Outer pill — dynamic background that wraps its content
         _prompt = new GameObject("InteractPrompt", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
         var img = _prompt.GetComponent<Image>();
         img.sprite = HorrorUI.WhiteSprite;
         img.color = HorrorUI.Panel;
         img.raycastTarget = false;
 
-        // Size: just wide enough for [E] + text, short enough to look clean
-        var rt = HorrorUI.Sized(_prompt, _canvas.transform, new Vector2(320, 52));
-        // Bottom-center of screen
+        var rt = _prompt.GetComponent<RectTransform>();
+        rt.SetParent(_canvas.transform, false);
+        // Centered horizontally, lower portion of the screen
         rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.18f);
+        rt.pivot = new Vector2(0.5f, 0.5f);
         rt.anchoredPosition = Vector2.zero;
+        rt.sizeDelta = new Vector2(0, 46);
 
+        // Content size fitter so width follows text
+        var csf = _prompt.AddComponent<ContentSizeFitter>();
+        csf.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+        csf.verticalFit = ContentSizeFitter.FitMode.Unconstrained;
+
+        var hlg = _prompt.AddComponent<HorizontalLayoutGroup>();
+        hlg.childAlignment = TextAnchor.MiddleCenter;
+        hlg.spacing = 10f;
+        hlg.padding = new RectOffset(20, 20, 0, 0);
+        hlg.childControlWidth = true;
+        hlg.childControlHeight = false;
+        hlg.childForceExpandWidth = false;
+        hlg.childForceExpandHeight = false;
+
+        // Inset border
         var border = HorrorUI.Image(_prompt.transform, "Border", Color.clear);
-        border.gameObject.AddComponent<Outline>().effectColor = HorrorUI.Line;
+        var borderLe = border.gameObject.AddComponent<LayoutElement>();
+        borderLe.ignoreLayout = true;
+        var outline = border.gameObject.AddComponent<Outline>();
+        outline.effectColor = HorrorUI.Line;
+        outline.effectDistance = new Vector2(1, -1);
         var borderRt = border.rectTransform;
-        borderRt.offsetMin = new Vector2(6, 6);
-        borderRt.offsetMax = new Vector2(-6, -6);
-
-        // Horizontal row: [E] label + action text
-        var row = new GameObject("Message", typeof(RectTransform), typeof(HorizontalLayoutGroup));
-        var rowRt = HorrorUI.Sized(row, _prompt.transform, new Vector2(300, 36));
-        rowRt.anchorMin = rowRt.anchorMax = new Vector2(0.5f, 0.5f);
-        rowRt.anchoredPosition = Vector2.zero;
-        var h = row.GetComponent<HorizontalLayoutGroup>();
-        h.childAlignment = TextAnchor.MiddleCenter;
-        h.spacing = 10f;
-        h.childForceExpandWidth = false;
-        h.childForceExpandHeight = false;
-        h.padding = new RectOffset(8, 8, 0, 0);
+        borderRt.offsetMin = new Vector2(4, 4);
+        borderRt.offsetMax = new Vector2(-4, -4);
 
         // [E] badge
         var key = new GameObject("Key", typeof(RectTransform));
-        HorrorUI.Sized(key, row.transform, new Vector2(36, 28));
-        var keyLbl = HorrorUI.Label(key.transform, "KeyText", "[E]", 15, HorrorUI.Active, TextAlignmentOptions.Center, 1f);
+        key.transform.SetParent(_prompt.transform, false);
+        var keyLe = key.AddComponent<LayoutElement>();
+        keyLe.preferredWidth = 34f;
+        keyLe.preferredHeight = 28f;
+        HorrorUI.Label(key.transform, "KeyText", "[E]", 15, HorrorUI.Active, TextAlignmentOptions.Center, 1f, stretch: true);
 
         // Action description
-        var msg = new GameObject("PromptText", typeof(RectTransform));
-        HorrorUI.Sized(msg, row.transform, new Vector2(230, 28));
-        _promptText = HorrorUI.Label(msg.transform, "Text", "Interact", 15, HorrorUI.Muted, TextAlignmentOptions.Left, 2f);
+        var textObj = new GameObject("PromptText", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+        textObj.transform.SetParent(_prompt.transform, false);
+        _promptText = textObj.GetComponent<TextMeshProUGUI>();
+        if (HorrorUI.Font != null) _promptText.font = HorrorUI.Font;
+        _promptText.text = "Interact";
+        _promptText.fontSize = 15;
+        _promptText.fontWeight = FontWeight.Light;
+        _promptText.color = HorrorUI.Muted;
+        _promptText.alignment = TextAlignmentOptions.MidlineLeft;
+        _promptText.characterSpacing = 2f;
+        _promptText.raycastTarget = false;
+        _promptText.textWrappingMode = TextWrappingModes.NoWrap;
+        _promptText.rectTransform.sizeDelta = new Vector2(0, 28);
     }
 
     void ShowPrompt(string text)
     {
         if (InventoryOpen) return;
-        if (_promptText != null) _promptText.text = string.IsNullOrEmpty(text) ? "Interact" : text;
-        if (_prompt != null) _prompt.SetActive(true);
+
+        string cleanText = text;
+        if (!string.IsNullOrEmpty(cleanText))
+        {
+            if (cleanText.Equals("Clicked E to open", System.StringComparison.OrdinalIgnoreCase))
+                cleanText = "Read Letter";
+            else
+                cleanText = cleanText.Replace("[E]", "").Replace("[e]", "").Trim();
+        }
+
+        if (string.IsNullOrEmpty(cleanText)) cleanText = "Interact";
+
+        if (_promptText != null)
+        {
+            _promptText.text = cleanText;
+            _promptText.ForceMeshUpdate();
+            LayoutRebuilder.ForceRebuildLayoutImmediate(_promptText.rectTransform);
+        }
+
+        if (_prompt != null)
+        {
+            _prompt.SetActive(true);
+            var rt = _prompt.GetComponent<RectTransform>();
+            LayoutRebuilder.ForceRebuildLayoutImmediate(rt);
+        }
     }
 
     void HidePrompt()

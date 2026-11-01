@@ -1552,7 +1552,7 @@ MonoBehaviour:
   requiredKeyId: Key_01
   elevatorDoors: {fileID: 1479908806}
   lockedText: The elevator won't budge. I need a key.
-  promptText: 'Open Elevator [E]'
+  promptText: Open Elevator
   elevatorDing: {fileID: 8300000, guid: 5266968a18bd3ee46a9167fb1e97b3e3, type: 3}
   chainNoise: {fileID: 8300000, guid: b97aeb27476ad5b469ca3a1ea5d2bfec, type: 3}
   fadeDuration: 1.5
@@ -14347,8 +14347,15 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::LetterInteractable
   popupTitle: Letter
-  popupBody: Search for a key to unlock next level
-  promptText: Clicked E to open
+  popupBody: "If you're reading this, then you've probably just woken up in this
+    room, just like I did.\n\nI don't know where we are, or how we got here. I've
+    tried looking for a way out, but the elevator won't open without a key.\n\nI
+    found out that the key is hidden inside one of the rooms down the hallway.\n\nLook
+    for the room with the darker-colored door. That's where you'll find it.\n\nI
+    don't know what's waiting for you in there, but I wouldn't waste too much time.\n\nAnd
+    whatever you do...\n\nDon't trust this place.\n\n\u2014 Someone who was here
+    before you."
+  promptText: Read Letter
   destroyOnRead: 0
 --- !u!1 &277076606
 GameObject:
@@ -18067,7 +18074,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 37e7d6d5939243e48b39edcf1c852e5f, type: 2}
+  - {fileID: 2100000, guid: 48e406cfe3aa235499a7e657451afd50, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -22469,9 +22476,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4ec3737fa6b14e04ab0184d299431244, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PopupUI
-  fadeInDuration: 0.15
   holdDuration: 2.5
-  fadeOutDuration: 0.4
+  gapBetweenSubtitles: 0.15
+  bottomMargin: 54
+  horizontalPadding: 48
+  fontSize: 24
+  showBackground: 0
+  backgroundOpacity: 0.88
+  enableTextShadow: 1
 --- !u!1 &450760678
 GameObject:
   m_ObjectHideFlags: 0
@@ -57715,14 +57727,13 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 624673497}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 643e2c2d1b2509042b0fcee43aa4ef3f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ElevatorProximityPrompt
   requiredKeyId: Key_01
-  popupTitle: Locked
-  popupBody: Use key to unlock
+  popupBody: The elevator won't budge. I need a key.
   repromptCooldown: 5
 --- !u!65 &624673500
 BoxCollider:
@@ -109725,7 +109736,6 @@ GameObject:
   m_Component:
   - component: {fileID: 1479908805}
   - component: {fileID: 1479908806}
-  - component: {fileID: 1479908807}
   m_Layer: 0
   m_Name: Elevator
   m_TagString: Untagged
@@ -109768,22 +109778,6 @@ MonoBehaviour:
   rightDoor: {fileID: 1329185023}
   slideDistance: 1.5
   slideSpeed: 3
---- !u!114 &1479908807
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1479908804}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0b28ff2815a1f6043916140dec232354, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LetterInteractable
-  popupTitle: Letter
-  popupBody: Search for a key to unlock next level
-  promptText: Clicked E to open
-  destroyOnRead: 0
 --- !u!1 &1486107934
 GameObject:
   m_ObjectHideFlags: 0

@@ -19,8 +19,16 @@ public class PlayerInventory : MonoBehaviour
 
     void Awake()
     {
-        if (Instance != null && Instance != this) { Destroy(gameObject); return; }
+        if (Instance != null && Instance != this)
+        {
+            if (GetComponents<MonoBehaviour>().Length > 1)
+                Destroy(this);
+            else
+                Destroy(gameObject);
+            return;
+        }
         Instance = this;
+        DontDestroyOnLoad(gameObject);
 
         foreach (var id in startingItems)
             if (!string.IsNullOrEmpty(id))

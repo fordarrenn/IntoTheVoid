@@ -66,6 +66,12 @@ public class PauseManager : MonoBehaviour
     void Update()
     {
         if (!InGameplayScene()) return;
+
+        if (IsPaused && pauseMenuPanel != null && pauseMenuPanel.activeInHierarchy)
+        {
+            HandlePauseNavigation();
+        }
+
         if (!PausePressed()) return;
 
         if (HorrorGameplayHUD.Instance != null && HorrorGameplayHUD.Instance.InventoryOpen) return;
@@ -75,8 +81,40 @@ public class PauseManager : MonoBehaviour
         var menu = GetComponent<HorrorMenuController>();
         if (menu != null && menu.ConsumesEscape) return;
 
-        if (IsPaused) ResumeGame();
-        else OpenPauseMenu();
+        if (IsPaused)
+        {
+            MenuButtonAudio.PlayClick();
+            ResumeGame();
+        }
+        else
+        {
+            OpenPauseMenu();
+        }
+    }
+
+    void HandlePauseNavigation()
+    {
+        var kb = UnityEngine.InputSystem.Keyboard.current;
+        bool down = (kb != null && (kb.downArrowKey.wasPressedThisFrame || kb.sKey.wasPressedThisFrame))
+                    || Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.S);
+        bool up = (kb != null && (kb.upArrowKey.wasPressedThisFrame || kb.wKey.wasPressedThisFrame))
+                  || Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W);
+
+        if (UnityEngine.EventSystems.EventSystem.current == null) return;
+
+        var currentSelected = UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject;
+        var buttons = pauseMenuPanel.GetComponentsInChildren<UnityEngine.UI.Button>(true);
+        if (buttons == null || buttons.Length == 0) return;
+
+        // If selection was lost (e.g. clicked empty canvas space), restore selection to first button
+        if (currentSelected == null || System.Array.IndexOf(buttons, currentSelected.GetComponent<UnityEngine.UI.Button>()) < 0)
+        {
+            if (down || up)
+            {
+                UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(buttons[0].gameObject);
+                MenuButtonAudio.PlaySelect(buttons[0].gameObject);
+            }
+        }
     }
 
     static bool PausePressed()
@@ -97,17 +135,45 @@ public class PauseManager : MonoBehaviour
 #endif
     }
 
+    void SetupPauseMenuAudio()
+    {
+        if (pauseMenuPanel == null) return;
+
+        var buttons = pauseMenuPanel.GetComponentsInChildren<UnityEngine.UI.Button>(true);
+        for (int i = 0; i < buttons.Length; i++)
+        {
+            if (buttons[i] != null && buttons[i].GetComponent<MenuButtonAudio>() == null)
+            {
+                buttons[i].gameObject.AddComponent<MenuButtonAudio>();
+            }
+        }
+    }
+
     // BUTTON FUNCTIONS
     public void OpenPauseMenu()
     {
         IsPaused = true;
         Time.timeScale = 0f;
         ShowCursor();
+
+        MenuButtonAudio.PlayClick();
+        SetupPauseMenuAudio();
+
         var menu = GetComponent<HorrorMenuController>();
         if (menu != null)
             menu.OpenPause();
         else if (pauseMenuPanel != null)
+        {
+            MenuButtonAudio.SuppressSelectUntilTime = Time.unscaledTime + 0.15f;
             pauseMenuPanel.SetActive(true);
+
+            // Focus first button for keyboard/gamepad navigation
+            var firstButton = pauseMenuPanel.GetComponentInChildren<UnityEngine.UI.Button>();
+            if (firstButton != null && UnityEngine.EventSystems.EventSystem.current != null)
+            {
+                UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(firstButton.gameObject);
+            }
+        }
     }
 
     public void ResumeGame()

@@ -4,6 +4,8 @@ public static class GameEvents
 {
     // === Popups ===
     public static Action<string, string> ShowPopup;
+    public static Action<string, string, float> ShowPopupWithDuration;
+    public static Action PopupQueueFinished;
 
     // === Inventory ===
     public static Action InventoryChanged;
@@ -20,7 +22,17 @@ public static class GameEvents
     public static Action<string> InteractPromptShown;
     public static Action InteractPromptHidden;
 
-    // === UI state ===
+    // === UI state / Input Blocking ===
+    private static bool _isInputBlocked = false;
+    public static bool IsInputBlocked
+    {
+        get => _isInputBlocked;
+        set
+        {
+            _isInputBlocked = value;
+            UIBlockingInput?.Invoke(value);
+        }
+    }
     public static Action<bool> UIBlockingInput;
 
     // === Notifications ===

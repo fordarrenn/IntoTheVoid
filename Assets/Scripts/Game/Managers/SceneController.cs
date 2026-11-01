@@ -20,8 +20,16 @@ public class SceneController : MonoBehaviour
 
     void Awake()
     {
-        if (Instance != null && Instance != this) { Destroy(gameObject); return; }
+        if (Instance != null && Instance != this)
+        {
+            if (GetComponents<MonoBehaviour>().Length > 1)
+                Destroy(this);
+            else
+                Destroy(gameObject);
+            return;
+        }
         Instance = this;
+        DontDestroyOnLoad(gameObject);
     }
 
     void Start()
@@ -53,21 +61,14 @@ public class SceneController : MonoBehaviour
     private IEnumerator LoadLevelRoutine(string levelName)
     {
         OnLevelLoadStarted?.Invoke(levelName);
+        Time.timeScale = 1f;
 
-        // Unload previous gameplay scene if any
-        if (!string.IsNullOrEmpty(_currentLevelScene) && _currentLevelScene != levelName)
-        {
-            var oldScene = SceneManager.GetSceneByName(_currentLevelScene);
-            if (oldScene.isLoaded)
-                yield return SceneManager.UnloadSceneAsync(oldScene);
-        }
-
-        // Load the new gameplay scene additively
-        yield return SceneManager.LoadSceneAsync(levelName, LoadSceneMode.Additive);
+        var op = SceneManager.LoadSceneAsync(levelName, LoadSceneMode.Single);
+        while (!op.isDone)
+            yield return null;
 
         _currentLevelScene = levelName;
-        SceneManager.SetActiveScene(SceneManager.GetSceneByName(levelName));
-
+        GameFlow.Instance?.SetState(GameState.Playing);
         OnLevelLoadCompleted?.Invoke(levelName);
     }
 
@@ -78,22 +79,29 @@ public class SceneController : MonoBehaviour
 
     private IEnumerator ReturnToMainMenuRoutine()
     {
-        if (!string.IsNullOrEmpty(_currentLevelScene))
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+        Time.timeScale = 1f;
+        _currentLevelScene = "";
+
+        if (SceneManager.GetActiveScene().name != mainMenuSceneName)
         {
-            var oldScene = SceneManager.GetSceneByName(_currentLevelScene);
-            if (oldScene.isLoaded)
-                yield return SceneManager.UnloadSceneAsync(oldScene);
-            _currentLevelScene = "";
+            var op = SceneManager.LoadSceneAsync(mainMenuSceneName, LoadSceneMode.Single);
+            while (!op.isDone)
+                yield return null;
         }
 
-        if (!SceneManager.GetSceneByName(mainMenuSceneName).isLoaded)
-            yield return SceneManager.LoadSceneAsync(mainMenuSceneName, LoadSceneMode.Additive);
+        GameFlow.Instance?.SetState(GameState.MainMenu);
     }
 
     // restart
     public void RestartLevel()
     {
-        if (!string.IsNullOrEmpty(_currentLevelScene))
-            LoadLevel(_currentLevelScene);
+        string sceneToRestart = !string.IsNullOrEmpty(_currentLevelScene)
+            ? _currentLevelScene
+            : SceneManager.GetActiveScene().name;
+
+        if (!string.IsNullOrEmpty(sceneToRestart))
+            LoadLevel(sceneToRestart);
     }
 }

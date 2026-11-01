@@ -13,6 +13,9 @@ public class DoorInteractable : MonoBehaviour, IInteractable
     [SerializeField] float openAngle = 90f;
     [SerializeField] float openSpeed = 180f;
 
+    [Header("Audio")]
+    [SerializeField] AudioClip doorSfx;
+
     [Header("Feedback")]
     [SerializeField] string openPopupText = "The door creaks open.";
 
@@ -24,6 +27,13 @@ public class DoorInteractable : MonoBehaviour, IInteractable
     {
         if (doorPivot != null)
             _closedRotation = doorPivot.localRotation;
+
+        if (doorSfx == null)
+            doorSfx = Resources.Load<AudioClip>("Audio/SFX/door_sfx");
+#if UNITY_EDITOR
+        if (doorSfx == null)
+            doorSfx = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/SFX/door_sfx.MP3");
+#endif
     }
 
     public string GetPrompt() => "Open Door";
@@ -33,6 +43,14 @@ public class DoorInteractable : MonoBehaviour, IInteractable
     {
         if (_opened) return;
         _opened = true;
+
+        if (doorSfx != null)
+        {
+            if (AudioManager.Instance != null)
+                AudioManager.Instance.PlaySFX(doorSfx);
+            else
+                AudioSource.PlayClipAtPoint(doorSfx, transform.position);
+        }
 
         if (doorAnimator != null)
         {

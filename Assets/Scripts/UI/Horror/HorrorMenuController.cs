@@ -13,6 +13,10 @@ public class HorrorMenuController : MonoBehaviour
     public Mode mode = Mode.MainMenu;
     [SerializeField] Texture menuLogo;
 
+    [Header("Menu SFX")]
+    [SerializeField] AudioClip selectSfx;
+    [SerializeField] AudioClip clickSfx;
+
     enum Screen { Main, Play, Settings, Pause }
 
     struct Item
@@ -78,22 +82,36 @@ public class HorrorMenuController : MonoBehaviour
         _panel.SetActive(true);
     }
 
+    Vector2 _lastMousePos;
+
     void Update()
     {
         if (_panel == null || !_panel.activeInHierarchy) return;
 
-        HoverAt(HorrorUI.PointerScreen());
+        Vector2 mousePos = HorrorUI.PointerScreen();
+        if ((mousePos - _lastMousePos).sqrMagnitude > 4f)
+        {
+            _lastMousePos = mousePos;
+            HoverAt(mousePos);
+        }
 
         var kb = UnityEngine.InputSystem.Keyboard.current;
-        if (kb == null) return;
+        bool down = (kb != null && (kb.downArrowKey.wasPressedThisFrame || kb.sKey.wasPressedThisFrame))
+                    || Input.GetKeyDown(KeyCode.DownArrow) || Input.GetKeyDown(KeyCode.S);
+        bool up = (kb != null && (kb.upArrowKey.wasPressedThisFrame || kb.wKey.wasPressedThisFrame))
+                  || Input.GetKeyDown(KeyCode.UpArrow) || Input.GetKeyDown(KeyCode.W);
+        bool enter = (kb != null && (kb.enterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame))
+                     || Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter) || Input.GetKeyDown(KeyCode.Space);
+        bool back = (kb != null && kb.escapeKey.wasPressedThisFrame)
+                    || Input.GetKeyDown(KeyCode.Escape);
 
-        if (kb.downArrowKey.wasPressedThisFrame || kb.sKey.wasPressedThisFrame)
+        if (down)
             Move(1);
-        else if (kb.upArrowKey.wasPressedThisFrame || kb.wKey.wasPressedThisFrame)
+        else if (up)
             Move(-1);
-        else if (kb.enterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame || kb.aKey.wasPressedThisFrame)
+        else if (enter)
             Activate();
-        else if (kb.escapeKey.wasPressedThisFrame)
+        else if (back)
             GoBack();
     }
 
@@ -259,6 +277,7 @@ public class HorrorMenuController : MonoBehaviour
         if (hit >= 0 && hit != _index)
         {
             _index = hit;
+            PlaySelect();
             Refresh();
         }
     }
@@ -292,10 +311,42 @@ public class HorrorMenuController : MonoBehaviour
         };
     }
 
+    void ResolveAudio()
+    {
+        if (selectSfx == null)
+            selectSfx = Resources.Load<AudioClip>("Audio/SFX/menu_select_sfx") ?? Resources.Load<AudioClip>("Audio/menu_select_sfx");
+        if (clickSfx == null)
+            clickSfx = Resources.Load<AudioClip>("Audio/SFX/menu_click_sfx") ?? Resources.Load<AudioClip>("Audio/menu_click_sfx");
+
+#if UNITY_EDITOR
+        if (selectSfx == null)
+            selectSfx = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/SFX/menu_select_sfx.wav")
+                        ?? UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/menu_select_sfx.wav");
+        if (clickSfx == null)
+            clickSfx = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/SFX/menu_click_sfx.mp3")
+                       ?? UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/menu_click_sfx.mp3");
+#endif
+    }
+
+    public void PlaySelect()
+    {
+        ResolveAudio();
+        if (selectSfx != null && AudioManager.Instance != null)
+            AudioManager.Instance.PlaySFX(selectSfx);
+    }
+
+    public void PlayClick()
+    {
+        ResolveAudio();
+        if (clickSfx != null && AudioManager.Instance != null)
+            AudioManager.Instance.PlaySFX(clickSfx);
+    }
+
     void Move(int dir)
     {
         if (_buttons.Count == 0) return;
         _index = (_index + dir + _buttons.Count) % _buttons.Count;
+        PlaySelect();
         Refresh();
     }
 
@@ -308,14 +359,18 @@ public class HorrorMenuController : MonoBehaviour
     void GoBack()
     {
         if (_screen == Screen.Play || _screen == Screen.Settings)
+        {
+            PlayClick();
             Show(mode == Mode.Pause ? Screen.Pause : Screen.Main);
+        }
     }
 
     public void Hover(HorrorMenuButton button)
     {
         int i = _buttons.IndexOf(button);
-        if (i < 0) return;
+        if (i < 0 || i == _index) return;
         _index = i;
+        PlaySelect();
         Refresh();
     }
 
@@ -493,7 +548,11 @@ public class HorrorMenuButton : MonoBehaviour, IPointerEnterHandler, IPointerCli
         return _label != null && RectTransformUtility.RectangleContainsScreenPoint(_label.rectTransform, screen, cam);
     }
 
-    public void Activate() => _onClick?.Invoke();
+    public void Activate()
+    {
+        _menu?.PlayClick();
+        _onClick?.Invoke();
+    }
 
     public void OnPointerEnter(PointerEventData eventData) => _menu?.Hover(this);
 
