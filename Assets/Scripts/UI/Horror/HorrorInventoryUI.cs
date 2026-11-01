@@ -4,8 +4,6 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-/// Inventory panel during gameplay.
-/// Edit this file for the inventory UI. Pause lives in HorrorMenuController.
 public class HorrorInventoryUI : MonoBehaviour
 {
     public static HorrorInventoryUI Instance { get; private set; }
@@ -314,4 +312,3 @@ public class HorrorInventorySlot : MonoBehaviour, IPointerEnterHandler, IPointer
 
     public void OnPointerClick(PointerEventData eventData) => _ui.Select(_index);
 }
-// Triggering Unity Recompile

@@ -2,11 +2,6 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
-/// <summary>
-/// Handles audio feedback for Main Menu and Pause Menu buttons:
-/// - menu_select_sfx: played when selecting or hovering a button
-/// - menu_click_sfx: played when clicking or pressing Enter/Submit on a button
-/// </summary>
 public class MenuButtonAudio : MonoBehaviour, IPointerEnterHandler, IPointerClickHandler, ISelectHandler, ISubmitHandler
 {
     private static AudioClip _selectSfx;

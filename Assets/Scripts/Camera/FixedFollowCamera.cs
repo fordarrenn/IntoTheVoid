@@ -3,55 +3,32 @@ using UnityEngine;
 public class FixedFollowCamera : MonoBehaviour
 {
     [Header("Target")]
-    [Tooltip("Biarkan kosong untuk otomatis mencari object dengan tag 'Player'.")]
     [SerializeField] Transform target;
 
-    // ============================================================
-    //  POSISI — RUBBER BAND
-    // ============================================================
-    [Header("Posisi — Rubber Band")]
-    [Tooltip("Jika player berada DI DALAM radius ini, kamera DIAM TOTAL (posisi & rotasi). Ini menghilangkan wobble di tengah.")]
+    [Header("Position")]
     [SerializeField] float comfortRadius = 2.5f;
-
-    [Tooltip("Jarak maksimum kamera bisa bergeser dari posisi rumah (home) nya.")]
     [SerializeField] float maxApproachDistance = 4f;
-
-    [Tooltip("Seberapa cepat kamera mendekati player. Angka lebih rendah = lebih 'malas' & halus.")]
     [SerializeField] float approachSmoothing = 1.5f;
-
-    [Tooltip("Seberapa cepat kamera kembali ke tengah saat player masuk radius nyaman. Angka lebih rendah = kembali lebih halus (anti-wobble).")]
     [SerializeField] float returnSmoothing = 0.8f; 
-
-    [Header("Penanganan Ketinggian")]
-    [Tooltip("Jika true, kamera tetap di Y awal. Jika false, kamera bisa naik/turun mengikuti player.")]
     [SerializeField] bool allowVerticalMovement = false;
 
-    // ============================================================
-    //  ROTASI — YAW + PITCH TRACKING
-    // ============================================================
-    [Header("Batas Rotasi (derajat)")]
+    [Header("Rotation Limits")]
     [SerializeField] float maxYaw = 15f;
     [SerializeField] float maxPitch = 10f;
-
-    [Tooltip("Tambahan pitch saat player sangat dekat (efek melihat ke bawah).")]
     [SerializeField] float closeRangePitchBonus = 6f;
     [SerializeField] float closeRangeDistance = 2f;
 
-    [Header("Deadzone Rotasi (derajat)")]
-    [Tooltip("Sudut mati saat player BERADA DI LUAR comfortRadius. Naikkan jika masih terasa goyang.")]
+    [Header("Rotation Deadzone")]
     [SerializeField] float yawDeadzone = 5f;
     [SerializeField] float pitchDeadzone = 4f;
 
-    [Header("Penghalusan Rotasi")]
+    [Header("Rotation Smoothing")]
     [SerializeField] float yawSmoothing = 2f;
-    [SerializeField] float pitchSmoothing = 1f; // Pitch lebih lambat mencegah goyangan atas-bawah
+    [SerializeField] float pitchSmoothing = 1f;
 
-    [Header("Titik Fokus")]
+    [Header("Focus")]
     [SerializeField] Vector3 targetOffset = new Vector3(0f, 1.2f, 0f);
 
-    // ------------------------------------------------------------
-    //  STATE INTERNAL
-    // ------------------------------------------------------------
     Vector3 homePosition;
     Quaternion baseRotation;
     Vector3 baseForwardFlat;
@@ -66,7 +43,6 @@ public class FixedFollowCamera : MonoBehaviour
         homePosition = transform.position;
         baseRotation = transform.rotation;
 
-        // FIX: Simpan sumbu rotasi dasar agar stabil (mencegah feedback loop wobble)
         baseForwardFlat = Vector3.ProjectOnPlane(baseRotation * Vector3.forward, Vector3.up).normalized;
         baseRightFlat   = Vector3.ProjectOnPlane(baseRotation * Vector3.right,   Vector3.up).normalized;
 
@@ -76,7 +52,7 @@ public class FixedFollowCamera : MonoBehaviour
         {
             GameObject player = GameObject.FindGameObjectWithTag("Player");
             if (player != null) target = player.transform;
-            else Debug.LogWarning($"[FixedFollowCamera] Tidak ada object bertag 'Player' untuk {name}.");
+            else Debug.LogWarning($"[FixedFollowCamera] Player not found for {name}.");
         }
     }
 
@@ -96,7 +72,6 @@ public class FixedFollowCamera : MonoBehaviour
         float distanceToPlayer = homeToPlayer.magnitude;
         Vector3 desiredPosition;
 
-        // HARD LOCK: Jika di dalam radius nyaman, posisi kembali ke home
         if (distanceToPlayer <= comfortRadius)
         {
             desiredPosition = homePosition;
@@ -129,17 +104,14 @@ public class FixedFollowCamera : MonoBehaviour
         if (!allowVerticalMovement) homeToPlayer.y = 0f;
         float distanceToPlayer = homeToPlayer.magnitude;
 
-        // === CORE FIX: HARD CENTER LOCK ===
         if (distanceToPlayer <= comfortRadius)
         {
-            // Jika player di dalam radius nyaman, paksa kembali ke 0 dengan halus.
             float t = 1f - Mathf.Exp(-returnSmoothing * Time.deltaTime);
             currentYaw = Mathf.Lerp(currentYaw, 0f, t);
             currentPitch = Mathf.Lerp(currentPitch, 0f, t);
         }
         else
         {
-            // === PLAYER DI LUAR RADIUS: Izinkan tracking ===
             Vector3 aimPoint = target.position + targetOffset;
             Vector3 toTarget = aimPoint - transform.position;
             Vector3 toTargetFlat = Vector3.ProjectOnPlane(toTarget, Vector3.up).normalized;
@@ -164,7 +136,6 @@ public class FixedFollowCamera : MonoBehaviour
             currentPitch = Mathf.Lerp(currentPitch, pitchTarget, pitchT);
         }
 
-        // Terapkan rotasi SEKALI di akhir metode (mencegah error deklarasi variabel ganda)
         Quaternion yawQ = Quaternion.AngleAxis(currentYaw, Vector3.up);
         Quaternion pitchQ = Quaternion.AngleAxis(-currentPitch, baseRightFlat);
         transform.rotation = yawQ * pitchQ * baseRotation;
@@ -179,12 +150,8 @@ public class FixedFollowCamera : MonoBehaviour
     void OnDrawGizmosSelected()
     {
         Vector3 home = Application.isPlaying ? homePosition : transform.position;
-        
-        // Zona Hijau: Area di mana kamera DIAM TOTAL (Anti-Wobble)
         Gizmos.color = new Color(0f, 1f, 0f, 0.3f);
         Gizmos.DrawWireSphere(home, comfortRadius);
-        
-        // Zona Oranye: Batas maksimum kamera bisa bergeser
         Gizmos.color = new Color(1f, 0.5f, 0f, 0.3f);
         Gizmos.DrawWireSphere(home, comfortRadius + maxApproachDistance);
     }

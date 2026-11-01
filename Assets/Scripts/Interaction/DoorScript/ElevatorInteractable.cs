@@ -5,18 +5,12 @@ using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
-/// Attach this to the elevator panel/button (a child object with a Collider).
-/// When the player presses [E] nearby, it checks if they have the required key.
-/// If yes: consumes key, opens the ElevatorDoors, then plays the level sting.
-/// If no: shows a "locked" popup instead.
 public class ElevatorInteractable : MonoBehaviour, IInteractable
 {
     [Header("Key Requirement")]
-    [Tooltip("The itemId of the key the player needs. Must match the key's Item Id in ItemPickup.")]
     [SerializeField] string requiredKeyId = "Key_01";
 
     [Header("References")]
-    [Tooltip("The ElevatorDoors component on the elevator root.")]
     [SerializeField] ElevatorDoors elevatorDoors;
 
     [Header("Popup Text")]
@@ -24,9 +18,7 @@ public class ElevatorInteractable : MonoBehaviour, IInteractable
     [SerializeField] string promptText   = "Open Elevator";
 
     [Header("Level Sting")]
-    [Tooltip("Assets/Audio/SFX/elevator_ding. Played when the doors open.")]
     [SerializeField] AudioClip elevatorDing;
-    [Tooltip("Assets/Audio/SFX/chain_noise. Played after the level title appears.")]
     [SerializeField] AudioClip chainNoise;
     [SerializeField] float fadeDuration = 1.5f;
     [SerializeField] string levelTitle = "LEVEL 2\nTHE CHAIN";
@@ -117,17 +109,11 @@ public class ElevatorInteractable : MonoBehaviour, IInteractable
     IEnumerator LevelSting()
     {
         GameEvents.UIBlockingInput?.Invoke(true);
-
         var triggers = Object.FindObjectsByType<ElevatorTrigger>(FindObjectsSortMode.None);
         for (int i = 0; i < triggers.Length; i++)
             triggers[i].enabled = false;
 
         ResolveClips();
-        if (elevatorDing == null)
-            Debug.LogWarning("[ElevatorInteractable] elevator_ding is not assigned. Expected Assets/Audio/SFX/elevator_ding.");
-        if (chainNoise == null)
-            Debug.LogWarning("[ElevatorInteractable] chain_noise is not assigned. Expected Assets/Audio/SFX/chain_noise.");
-
         EnsureListener();
         yield return LoadClip(elevatorDing);
         yield return PlayThrough(elevatorDing, 1f);

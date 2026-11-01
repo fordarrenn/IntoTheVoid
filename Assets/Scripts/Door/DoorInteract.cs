@@ -1,8 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-/// Legacy door trigger zone — shows the same "[E] Open the door" prompt
-/// as all other interactables by firing GameEvents.InteractPromptShown/Hidden.
 public class DoorInteract : MonoBehaviour
 {
     public DoorController targetDoor;
@@ -49,11 +47,7 @@ public class DoorInteract : MonoBehaviour
 
         if (Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
         {
-            if (targetDoor == null)
-            {
-                Debug.LogWarning("[DoorInteract] Target Door is not assigned!");
-                return;
-            }
+            if (targetDoor == null) return;
 
             _doorOpen = true;
             PlayDoorSfx();

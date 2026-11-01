@@ -5,46 +5,22 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
-/// <summary>
-/// Handles both:
-/// 1) Modal document/letter dialogs (centered HorrorUI window, [E] or ESC to close, unlocks mouse)
-/// 2) Subtitle-style inner monologue (bottom 24px text, no background, timed auto-advance)
-/// </summary>
 public class PopupUI : MonoBehaviour
 {
     public static PopupUI Instance { get; private set; }
-
-    /// <summary>True while the centered modal document/letter window is actively open.</summary>
     public static bool IsOpen { get; private set; }
 
     [Header("Inner Dialogue / Subtitle Settings")]
-    [Tooltip("Default duration to show subtitles when no duration is specified.")]
     [SerializeField] float holdDuration = 2.5f;
-
-    [Tooltip("Small gap between consecutive subtitles in a queue.")]
     [SerializeField] float gapBetweenSubtitles = 0.15f;
-
-    [Tooltip("Distance from the bottom of the subtitle text to the bottom edge of the screen (in pixels).")]
     [SerializeField] float bottomMargin = 30f;
-
-    [Tooltip("Horizontal padding from left/right screen edges for subtitle wrapping.")]
     [SerializeField] float horizontalPadding = 48f;
-
     [SerializeField] int fontSize = 24;
-
-    [Tooltip("Draw a solid outline around dialog text.")]
     [SerializeField] bool enableTextOutline = true;
-
-    [Tooltip("Thickness of the text outline in pixels.")]
     [SerializeField] float outlineThickness = 2f;
-
-    [Tooltip("Color of the text outline.")]
     [SerializeField] Color outlineColor = Color.black;
-
-    [Tooltip("Subtle drop shadow for legibility without a background bar.")]
     [SerializeField] bool enableTextShadow = false;
 
-    // ── Modal UI Components (Letter / Document Window) ──
     private Canvas _canvas;
     private CanvasGroup _windowGroup;
     private RectTransform _winRt;
@@ -57,13 +33,10 @@ public class PopupUI : MonoBehaviour
     private int _openFrame = -1;
     private float _openTime = 0f;
 
-    // ── Subtitle / Inner Dialogue Queue ──
     private string _currentSubtitle = "";
     private bool _showingSubtitle = false;
     private readonly Queue<(string body, float duration)> _subtitleQueue = new();
     private Coroutine _subtitleCoroutine;
-
-    // ── Lifecycle ─────────────────────────────────────────────────────────────
 
     void Awake()
     {
@@ -95,7 +68,6 @@ public class PopupUI : MonoBehaviour
     {
         if (!IsOpen) return;
 
-        // Prevent closing on the exact frame it was opened by the player pressing [E] or during grace period
         if (Time.frameCount <= _openFrame + 1 || (Time.unscaledTime - _openTime) < 0.35f) return;
 
         var kb = Keyboard.current;
@@ -106,16 +78,12 @@ public class PopupUI : MonoBehaviour
         if (closePressed) CloseModalWindow();
     }
 
-    // ── Routing ───────────────────────────────────────────────────────────────
-
     void OnShowPopup(string title, string body)
     {
-        // 1. If title is blank, or is "Locked", treat as player inner dialogue
         if (string.IsNullOrWhiteSpace(title) || title.Equals("Locked", System.StringComparison.OrdinalIgnoreCase))
         {
             EnqueueSubtitle(body, holdDuration);
         }
-        // 2. If item is a key, show inner dialogue as requested:
         else if (title.IndexOf("key", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
                  (body != null && body.IndexOf("key", System.StringComparison.OrdinalIgnoreCase) >= 0 && title.Equals("Item Acquired", System.StringComparison.OrdinalIgnoreCase)))
         {
@@ -124,7 +92,6 @@ public class PopupUI : MonoBehaviour
         }
         else
         {
-            // Titled popups (e.g. "Letter", "Document") open the centered modal window
             EnqueueModal(title, body);
         }
     }
@@ -135,8 +102,6 @@ public class PopupUI : MonoBehaviour
         string text = string.IsNullOrWhiteSpace(title) ? body : title + "\n" + body;
         EnqueueSubtitle(text, dur);
     }
-
-    // ── Modal Window Control (Letter) ─────────────────────────────────────────
 
     void EnqueueModal(string title, string body)
     {
@@ -240,7 +205,6 @@ public class PopupUI : MonoBehaviour
         _canvas = HorrorUI.Overlay("DialogCanvas", 120);
         _canvas.transform.SetParent(transform, false);
 
-        // ── Backdrop (dim screen) ─────────────────────────────────────────────
         var bg = new GameObject("Backdrop",
             typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
         var bgImg = bg.GetComponent<Image>();
@@ -249,7 +213,6 @@ public class PopupUI : MonoBehaviour
         bgImg.raycastTarget = true;
         HorrorUI.Stretch(bg, _canvas.transform);
 
-        // ── Window panel (centered) ───────────────────────────────────────────
         var win = new GameObject("Window",
             typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(CanvasGroup));
         var winImg = win.GetComponent<Image>();
@@ -261,7 +224,6 @@ public class PopupUI : MonoBehaviour
         _winRt.anchoredPosition = Vector2.zero;
         _windowGroup = win.GetComponent<CanvasGroup>();
 
-        // Top accent stripe
         var stripe = new GameObject("Stripe",
             typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
         stripe.GetComponent<Image>().color = new Color(0.8f, 0.8f, 1f, 0.35f);
@@ -274,7 +236,6 @@ public class PopupUI : MonoBehaviour
         sRt.anchoredPosition = Vector2.zero;
         sRt.localScale       = Vector3.one;
 
-        // ── Content layout ────────────────────────────────────────────────────
         var content = new GameObject("Content",
             typeof(RectTransform), typeof(VerticalLayoutGroup));
         var cRt = content.GetComponent<RectTransform>();
@@ -291,11 +252,9 @@ public class PopupUI : MonoBehaviour
         vg.childForceExpandHeight = false;
         vg.padding = new RectOffset(0, 0, 4, 0);
 
-        // Title
         _titleText = MakeLabel(content.transform, "Title",
             20f, HorrorUI.Active, FontWeight.Bold, false, 5f, 34f);
 
-        // Divider
         var div = new GameObject("Divider",
             typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
         div.transform.SetParent(content.transform, false);
@@ -303,17 +262,14 @@ public class PopupUI : MonoBehaviour
         var divEl = div.AddComponent<LayoutElement>();
         divEl.preferredHeight = 1f;
 
-        // Body
         _bodyText = MakeLabel(content.transform, "Body",
             15f, HorrorUI.Muted, FontWeight.Light, true, 2f, 140f);
         _bodyTextLayout = _bodyText.GetComponent<LayoutElement>();
 
-        // ESC / [E] hint at bottom
         var hint = MakeLabel(content.transform, "EscHint",
             12f, HorrorUI.Dim, FontWeight.Light, false, 9f, 24f);
         hint.text = "[ E ]   Close";
 
-        // Start hidden
         _canvas.gameObject.SetActive(false);
     }
 
@@ -344,20 +300,15 @@ public class PopupUI : MonoBehaviour
         return t;
     }
 
-    // ── Subtitle / Inner Dialogue Control ─────────────────────────────────────
-
     void EnqueueSubtitle(string body, float duration)
     {
         if (string.IsNullOrWhiteSpace(body)) return;
 
-        // Prevent duplicate / looping subtitles:
-        // 1. If the exact same message is currently active on screen, ignore duplicate requests
         if (_showingSubtitle && string.Equals(_currentSubtitle, body, System.StringComparison.Ordinal))
         {
             return;
         }
 
-        // 2. If the exact same message is already queued up, ignore duplicate requests
         foreach (var item in _subtitleQueue)
         {
             if (string.Equals(item.body, body, System.StringComparison.Ordinal))
@@ -428,7 +379,6 @@ public class PopupUI : MonoBehaviour
             float t = outlineThickness;
             float diag = t * 0.7071f;
 
-            // 8-directional offsets for a crisp, even 2px outline
             GUI.Label(new Rect(textRect.x - t, textRect.y, textRect.width, textRect.height), content, outlineStyle);
             GUI.Label(new Rect(textRect.x + t, textRect.y, textRect.width, textRect.height), content, outlineStyle);
             GUI.Label(new Rect(textRect.x, textRect.y - t, textRect.width, textRect.height), content, outlineStyle);

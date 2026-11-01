@@ -3,8 +3,7 @@ using UnityEngine;
 public class LockedDoorInteractable : MonoBehaviour, IInteractable
 {
     [Header("Requirement")]
-    [Tooltip("Change this after testing")]
-    [SerializeField] string requiredItemId = "RustyKey"; // change this later
+    [SerializeField] string requiredItemId = "RustyKey";
     [SerializeField] string requiredItemDisplayName = "Rusty Key";
 
     [Header("Animation / Rotation")]

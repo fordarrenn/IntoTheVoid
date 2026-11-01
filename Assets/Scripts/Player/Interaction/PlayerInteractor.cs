@@ -4,17 +4,9 @@ using UnityEngine.InputSystem;
 public class PlayerInteractor : MonoBehaviour
 {
     [Header("Detection")]
-    [Tooltip("How far the player can reach.")]
     [SerializeField] float interactRange = 2.5f;
-
-    [Tooltip("Which layers to check for interactables.")]
     [SerializeField] LayerMask interactLayer = ~0;
-
-    [Tooltip("Optional: an empty child used as the ray origin (at chest height). " +
-             "If empty, uses the player's transform with chestOffset applied.")]
     [SerializeField] Transform interactOrigin;
-
-    [Tooltip("Height offset from the player's pivot when no interactOrigin is set.")]
     [SerializeField] float chestOffset = 1.2f;
 
     [Header("Audio Feedback")]
@@ -79,7 +71,6 @@ public class PlayerInteractor : MonoBehaviour
         _uiBlocking = blocking;
         if (!blocking)
         {
-            // Ignore [E] interaction on the exact frame the UI is dismissed and for a short grace window
             _justClosedUiFrame = Time.frameCount;
             _justClosedUiTime = Time.unscaledTime;
         }
@@ -224,7 +215,6 @@ public class PlayerInteractor : MonoBehaviour
         if (drawDebugRay)
             Debug.DrawRay(ray.origin, ray.direction * interactRange, Color.yellow);
 
-        // 1. Direct forward raycast (QueryTriggerInteraction.Collide ensures trigger colliders like letters/keys are hit)
         if (Physics.Raycast(ray, out RaycastHit hit, interactRange, interactLayer, QueryTriggerInteraction.Collide))
         {
             var interactable = hit.collider.GetComponentInParent<IInteractable>();
@@ -232,7 +222,6 @@ public class PlayerInteractor : MonoBehaviour
                 return interactable;
         }
 
-        // 2. Downward angled ray (desks and tables are lower than player chest height)
         Ray downRay = new Ray(origin, (direction - Vector3.up * 0.45f).normalized);
         if (Physics.Raycast(downRay, out RaycastHit downHit, interactRange, interactLayer, QueryTriggerInteraction.Collide))
         {
@@ -241,7 +230,6 @@ public class PlayerInteractor : MonoBehaviour
                 return interactable;
         }
 
-        // 3. Thick SphereCast forward (0.4m radius) in case ray slightly grazes the collider
         if (Physics.SphereCast(ray, 0.4f, out RaycastHit sphereHit, interactRange, interactLayer, QueryTriggerInteraction.Collide))
         {
             var interactable = sphereHit.collider.GetComponentInParent<IInteractable>();
@@ -249,7 +237,6 @@ public class PlayerInteractor : MonoBehaviour
                 return interactable;
         }
 
-        // 4. OverlapSphere proximity check right in front of the player (1.1m radius)
         Collider[] overlaps = Physics.OverlapSphere(origin + direction * 0.75f, 1.1f, interactLayer, QueryTriggerInteraction.Collide);
         for (int i = 0; i < overlaps.Length; i++)
         {

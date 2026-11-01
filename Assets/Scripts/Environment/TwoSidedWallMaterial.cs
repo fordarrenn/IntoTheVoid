@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using UnityEngine.Rendering;
 
@@ -24,34 +23,20 @@ public sealed class TwoSidedWallMaterial : MonoBehaviour
     [SerializeField] private Material backMaterial;
 
     [Header("Wall Shape")]
-    [SerializeField]
-    private ThicknessAxis thicknessAxis =
-        ThicknessAxis.LocalZ;
-
+    [SerializeField] private ThicknessAxis thicknessAxis = ThicknessAxis.LocalZ;
     [SerializeField] private bool autoDetectThickness = true;
-
-    [SerializeField, Min(0f)]
-    private float surfaceOffset = 0.002f;
+    [SerializeField, Min(0f)] private float surfaceOffset = 0.002f;
 
     private const string FrontName = "__TwoSidedWall_Front";
     private const string BackName = "__TwoSidedWall_Back";
+    private const string FrontMeshName = "__TwoSidedWall_Front_Mesh";
+    private const string BackMeshName = "__TwoSidedWall_Back_Mesh";
 
-    private const string FrontMeshName =
-        "__TwoSidedWall_Front_Mesh";
-
-    private const string BackMeshName =
-        "__TwoSidedWall_Back_Mesh";
-
-    [System.NonSerialized]
-    private bool rebuilding;
-
-    [System.NonSerialized]
-    private bool synchronizing;
+    [System.NonSerialized] private bool rebuilding;
+    [System.NonSerialized] private bool synchronizing;
 
     private void OnEnable()
     {
-        // Ambil material yang sudah dipasang manual pada child
-        // sebelum melakukan rebuild.
         CaptureChildMaterials();
         RebuildSurfaces();
     }
@@ -75,8 +60,6 @@ public sealed class TwoSidedWallMaterial : MonoBehaviour
 
     private void Update()
     {
-        // Periksa perubahan material yang dilakukan melalui
-        // drag-and-drop langsung ke MeshRenderer child.
         if (!Application.isPlaying)
             CaptureChildMaterials();
     }
@@ -108,13 +91,8 @@ public sealed class TwoSidedWallMaterial : MonoBehaviour
 
             if (front != null)
             {
-                MeshRenderer renderer =
-                    front.GetComponent<MeshRenderer>();
-
-                // Material child menjadi sumber jika sudah terisi.
-                if (renderer != null &&
-                    renderer.sharedMaterial != null &&
-                    renderer.sharedMaterial != frontMaterial)
+                MeshRenderer renderer = front.GetComponent<MeshRenderer>();
+                if (renderer != null && renderer.sharedMaterial != null && renderer.sharedMaterial != frontMaterial)
                 {
                     frontMaterial = renderer.sharedMaterial;
                     changed = true;
@@ -123,12 +101,8 @@ public sealed class TwoSidedWallMaterial : MonoBehaviour
 
             if (back != null)
             {
-                MeshRenderer renderer =
-                    back.GetComponent<MeshRenderer>();
-
-                if (renderer != null &&
-                    renderer.sharedMaterial != null &&
-                    renderer.sharedMaterial != backMaterial)
+                MeshRenderer renderer = back.GetComponent<MeshRenderer>();
+                if (renderer != null && renderer.sharedMaterial != null && renderer.sharedMaterial != backMaterial)
                 {
                     backMaterial = renderer.sharedMaterial;
                     changed = true;
@@ -138,14 +112,10 @@ public sealed class TwoSidedWallMaterial : MonoBehaviour
 #if UNITY_EDITOR
             if (changed && !Application.isPlaying)
             {
-                // Menyimpan perubahan referensi pada komponen induk.
                 EditorUtility.SetDirty(this);
-
                 if (gameObject.scene.IsValid())
                 {
-                    EditorSceneManager.MarkSceneDirty(
-                        gameObject.scene
-                    );
+                    EditorSceneManager.MarkSceneDirty(gameObject.scene);
                 }
             }
 #endif
@@ -163,52 +133,25 @@ public sealed class TwoSidedWallMaterial : MonoBehaviour
             return;
 
         MeshFilter sourceFilter = GetComponent<MeshFilter>();
-
-        if (sourceFilter == null ||
-            sourceFilter.sharedMesh == null)
-        {
+        if (sourceFilter == null || sourceFilter.sharedMesh == null)
             return;
-        }
 
         rebuilding = true;
 
         try
         {
             Bounds bounds = sourceFilter.sharedMesh.bounds;
-
             Vector3 center = bounds.center;
             Vector3 extents = bounds.extents;
 
-            int axis = autoDetectThickness
-                ? FindThinnestAxis(extents)
-                : (int)thicknessAxis;
-
+            int axis = autoDetectThickness ? FindThinnestAxis(extents) : (int)thicknessAxis;
             float distance = extents[axis] + surfaceOffset;
 
             Transform front = GetOrCreateSurface(FrontName);
             Transform back = GetOrCreateSurface(BackName);
 
-            BuildSurface(
-                front,
-                center,
-                extents,
-                axis,
-                distance,
-                true,
-                frontMaterial,
-                FrontMeshName
-            );
-
-            BuildSurface(
-                back,
-                center,
-                extents,
-                axis,
-                distance,
-                false,
-                backMaterial,
-                BackMeshName
-            );
+            BuildSurface(front, center, extents, axis, distance, true, frontMaterial, FrontMeshName);
+            BuildSurface(back, center, extents, axis, distance, false, backMaterial, BackMeshName);
         }
         finally
         {
@@ -223,16 +166,12 @@ public sealed class TwoSidedWallMaterial : MonoBehaviour
         if (surface == null)
         {
             GameObject go = new GameObject(surfaceName);
-
-            // GameObject harus tersimpan di Scene.
             go.hideFlags = HideFlags.None;
-
             surface = go.transform;
             surface.SetParent(transform, false);
         }
 
         surface.gameObject.hideFlags = HideFlags.None;
-
         surface.localPosition = Vector3.zero;
         surface.localRotation = Quaternion.identity;
         surface.localScale = Vector3.one;
@@ -253,26 +192,17 @@ public sealed class TwoSidedWallMaterial : MonoBehaviour
         GameObject go = surface.gameObject;
         go.SetActive(true);
 
-        MeshFilter filter =
-            GetOrAddComponent<MeshFilter>(go);
-
-        MeshRenderer renderer =
-            GetOrAddComponent<MeshRenderer>(go);
+        MeshFilter filter = GetOrAddComponent<MeshFilter>(go);
+        MeshRenderer renderer = GetOrAddComponent<MeshRenderer>(go);
 
         Mesh mesh = filter.sharedMesh;
-
-        // Mesh prosedural dibuat ulang jika belum tersedia.
-        // Jangan mengubah mesh aset asli milik pengguna.
-        if (mesh == null ||
-            mesh.name != meshName ||
-            (mesh.hideFlags & HideFlags.DontSave) == 0)
+        if (mesh == null || mesh.name != meshName || (mesh.hideFlags & HideFlags.DontSave) == 0)
         {
             mesh = new Mesh
             {
                 name = meshName,
                 hideFlags = HideFlags.DontSave
             };
-
             filter.sharedMesh = mesh;
         }
 
@@ -291,7 +221,6 @@ public sealed class TwoSidedWallMaterial : MonoBehaviour
         Vector3 faceCenter = center + normal * distance;
 
         mesh.Clear();
-
         mesh.vertices = new[]
         {
             faceCenter - axisA - axisB,
@@ -319,24 +248,17 @@ public sealed class TwoSidedWallMaterial : MonoBehaviour
 
         mesh.RecalculateBounds();
 
-        // Gunakan material yang tersimpan di komponen induk.
         renderer.sharedMaterial = material;
         renderer.enabled = material != null;
-
         renderer.shadowCastingMode = ShadowCastingMode.Off;
         renderer.receiveShadows = true;
     }
 
     private int FindThinnestAxis(Vector3 extents)
     {
-        float x = extents.x *
-            transform.TransformVector(Vector3.right).magnitude;
-
-        float y = extents.y *
-            transform.TransformVector(Vector3.up).magnitude;
-
-        float z = extents.z *
-            transform.TransformVector(Vector3.forward).magnitude;
+        float x = extents.x * transform.TransformVector(Vector3.right).magnitude;
+        float y = extents.y * transform.TransformVector(Vector3.up).magnitude;
+        float z = extents.z * transform.TransformVector(Vector3.forward).magnitude;
 
         if (x <= y && x <= z)
             return 0;
@@ -344,15 +266,9 @@ public sealed class TwoSidedWallMaterial : MonoBehaviour
         return y <= z ? 1 : 2;
     }
 
-    private static T GetOrAddComponent<T>(GameObject target)
-        where T : Component
+    private static T GetOrAddComponent<T>(GameObject target) where T : Component
     {
         T component = target.GetComponent<T>();
-
-        return component != null
-            ? component
-            : target.AddComponent<T>();
+        return component != null ? component : target.AddComponent<T>();
     }
-
-    // Child tidak dihancurkan saat komponen dinonaktifkan.
 }

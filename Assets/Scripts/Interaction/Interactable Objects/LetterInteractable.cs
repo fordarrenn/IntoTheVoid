@@ -33,10 +33,8 @@ Don't trust this place.
 
     void Awake()
     {
-        // Safety guard: LetterInteractable must NEVER be on Elevator or its children
         if (IsOnElevator())
         {
-            Debug.LogWarning($"[LetterInteractable] Removed misplaced LetterInteractable from '{gameObject.name}'.");
             Destroy(this);
         }
     }

@@ -52,7 +52,6 @@ public class HorrorGameplayHUD : MonoBehaviour
 
     void BuildPrompt()
     {
-        // Outer pill — dynamic background that wraps its content
         _prompt = new GameObject("InteractPrompt", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
         var img = _prompt.GetComponent<Image>();
         img.sprite = HorrorUI.WhiteSprite;
@@ -61,13 +60,11 @@ public class HorrorGameplayHUD : MonoBehaviour
 
         var rt = _prompt.GetComponent<RectTransform>();
         rt.SetParent(_canvas.transform, false);
-        // Centered horizontally, lower portion of the screen
         rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.18f);
         rt.pivot = new Vector2(0.5f, 0.5f);
         rt.anchoredPosition = Vector2.zero;
         rt.sizeDelta = new Vector2(0, 46);
 
-        // Content size fitter so width follows text
         var csf = _prompt.AddComponent<ContentSizeFitter>();
         csf.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
         csf.verticalFit = ContentSizeFitter.FitMode.Unconstrained;
@@ -81,7 +78,6 @@ public class HorrorGameplayHUD : MonoBehaviour
         hlg.childForceExpandWidth = false;
         hlg.childForceExpandHeight = false;
 
-        // Inset border
         var border = HorrorUI.Image(_prompt.transform, "Border", Color.clear);
         var borderLe = border.gameObject.AddComponent<LayoutElement>();
         borderLe.ignoreLayout = true;
@@ -92,7 +88,6 @@ public class HorrorGameplayHUD : MonoBehaviour
         borderRt.offsetMin = new Vector2(4, 4);
         borderRt.offsetMax = new Vector2(-4, -4);
 
-        // [E] badge
         var key = new GameObject("Key", typeof(RectTransform));
         key.transform.SetParent(_prompt.transform, false);
         var keyLe = key.AddComponent<LayoutElement>();
@@ -100,7 +95,6 @@ public class HorrorGameplayHUD : MonoBehaviour
         keyLe.preferredHeight = 28f;
         HorrorUI.Label(key.transform, "KeyText", "[E]", 15, HorrorUI.Active, TextAlignmentOptions.Center, 1f, stretch: true);
 
-        // Action description
         var textObj = new GameObject("PromptText", typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
         textObj.transform.SetParent(_prompt.transform, false);
         _promptText = textObj.GetComponent<TextMeshProUGUI>();

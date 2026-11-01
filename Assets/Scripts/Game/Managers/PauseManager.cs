@@ -14,8 +14,6 @@ public class PauseManager : MonoBehaviour
     {
         if (Instance != null && Instance != this)
         {
-            // A newer PauseManager is loading (e.g. from Level_01).
-            // Let it take over: evict the old instance first, then register this one.
             Destroy(Instance);
             Instance = null;
         }
@@ -105,8 +103,6 @@ public class PauseManager : MonoBehaviour
         var currentSelected = UnityEngine.EventSystems.EventSystem.current.currentSelectedGameObject;
         var buttons = pauseMenuPanel.GetComponentsInChildren<UnityEngine.UI.Button>(true);
         if (buttons == null || buttons.Length == 0) return;
-
-        // If selection was lost (e.g. clicked empty canvas space), restore selection to first button
         if (currentSelected == null || System.Array.IndexOf(buttons, currentSelected.GetComponent<UnityEngine.UI.Button>()) < 0)
         {
             if (down || up)
@@ -166,8 +162,6 @@ public class PauseManager : MonoBehaviour
         {
             MenuButtonAudio.SuppressSelectUntilTime = Time.unscaledTime + 0.15f;
             pauseMenuPanel.SetActive(true);
-
-            // Focus first button for keyboard/gamepad navigation
             var firstButton = pauseMenuPanel.GetComponentInChildren<UnityEngine.UI.Button>();
             if (firstButton != null && UnityEngine.EventSystems.EventSystem.current != null)
             {

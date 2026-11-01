@@ -1,6 +1,6 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
-using PlayerControls;   // namespace from the generated Input Actions file
+using PlayerControls;
 
 [RequireComponent(typeof(CharacterController))]
 [RequireComponent(typeof(Animator))]
@@ -18,12 +18,9 @@ public class PlayerMovement : MonoBehaviour
     [SerializeField] string walkBoolName = "isWalking";
 
     [Header("Footsteps Audio")]
-    [Tooltip("Clips played in ascending sequential order while walking.")]
     [SerializeField] AudioClip[] walkClips;
     [Range(0f, 1f)][SerializeField] float footstepVolume = 0.7f;
-    [Tooltip("Time in seconds between each footstep. Natural walking cadence is 0.45s - 0.52s.")]
     [SerializeField] float stepInterval = 0.48f;
-    [Tooltip("Base pitch for footsteps. Values around 0.90 - 0.95 make footsteps sound heavier and deeper.")]
     [Range(0.7f, 1.3f)][SerializeField] float footstepPitch = 0.92f;
 
     CharacterController controller;
@@ -34,12 +31,10 @@ public class PlayerMovement : MonoBehaviour
     float verticalVelocity;
     int walkBoolHash;
 
-    // Footstep sequence state
     int _currentStepIndex = 0;
     float _stepTimer = 0f;
     float _idleTime = 0f;
 
-    // UI / pause gating
     private bool _uiBlocking = false;
 
     void Awake()
@@ -60,7 +55,7 @@ public class PlayerMovement : MonoBehaviour
         {
             footstepSource = gameObject.AddComponent<AudioSource>();
             footstepSource.playOnAwake = false;
-            footstepSource.spatialBlend = 0f; // Crisp 2D sound on local player
+            footstepSource.spatialBlend = 0f;
             footstepSource.loop = false;
         }
 
@@ -71,13 +66,11 @@ public class PlayerMovement : MonoBehaviour
     {
         if (walkClips != null && walkClips.Length > 0) return;
 
-        // 1. Try Resources.LoadAll
         walkClips = Resources.LoadAll<AudioClip>("Audio/SFX/walk_sfx");
         if (walkClips == null || walkClips.Length == 0)
             walkClips = Resources.LoadAll<AudioClip>("Audio/walk_sfx");
 
 #if UNITY_EDITOR
-        // 2. Fallback to AssetDatabase in Editor
         if (walkClips == null || walkClips.Length == 0)
         {
             var searchFolders = new[] { "Assets/Audio/SFX/walk_sfx", "Assets/Audio/walk_sfx", "Assets/Audio/SFX" };
@@ -99,7 +92,6 @@ public class PlayerMovement : MonoBehaviour
         }
 #endif
 
-        // Ensure ascending order (001, 002, ..., 021)
         if (walkClips != null && walkClips.Length > 1)
         {
             System.Array.Sort(walkClips, (a, b) => string.Compare(a.name, b.name, System.StringComparison.OrdinalIgnoreCase));
@@ -115,7 +107,6 @@ public class PlayerMovement : MonoBehaviour
         controls.Player.Move.performed += OnMove;
         controls.Player.Move.canceled += OnMove;
 
-        // Initialize state and subscribe to the UI blocking event
         _uiBlocking = GameEvents.IsInputBlocked;
         GameEvents.UIBlockingInput += OnUIBlocking;
     }
@@ -150,17 +141,14 @@ public class PlayerMovement : MonoBehaviour
 
     void Update()
     {
-        // ---- GATE 1: UI is open or input is blocked (dialogue, cutscene, inventory, etc.) ----
         if (_uiBlocking || GameEvents.IsInputBlocked)
         {
-            // Stop any residual input so the player doesn't keep moving
             moveInput = Vector2.zero;
             animator.SetBool(walkBoolHash, false);
             _stepTimer = 0.08f;
             return;
         }
 
-        // ---- GATE 2: Pause ----
         if (PauseManager.Instance != null && PauseManager.Instance.IsPaused)
         {
             moveInput = Vector2.zero;
@@ -169,30 +157,23 @@ public class PlayerMovement : MonoBehaviour
             return;
         }
 
-        // Read input
         float forward = moveInput.y;
         float turn = moveInput.x;
 
-        // ---- Rotate in place ----
         transform.Rotate(0f, turn * turnSpeed * Time.deltaTime, 0f);
 
-        // ---- Move forward along our facing ----
         Vector3 move = transform.forward * (forward * moveSpeed);
 
-        // ---- Gravity ----
         if (controller.isGrounded && verticalVelocity < 0f)
             verticalVelocity = groundedStick;
         verticalVelocity += gravity * Time.deltaTime;
         move.y = verticalVelocity;
 
-        // ---- Apply ----
         controller.Move(move * Time.deltaTime);
 
-        // ---- Animation ----
         bool isWalking = Mathf.Abs(forward) > 0.1f;
         animator.SetBool(walkBoolHash, isWalking);
 
-        // ---- Footsteps in Ascending Order ----
         UpdateFootsteps(isWalking);
     }
 
@@ -214,11 +195,9 @@ public class PlayerMovement : MonoBehaviour
             _idleTime += Time.deltaTime;
             if (_idleTime > 1.5f)
             {
-                // Reset sequence to beginning (001) after standing still
                 _currentStepIndex = 0;
             }
 
-            // Keep timer primed for immediate footstep on resume
             if (_stepTimer > 0.08f)
                 _stepTimer = 0.08f;
         }
@@ -233,7 +212,6 @@ public class PlayerMovement : MonoBehaviour
         }
 
         var clip = walkClips[_currentStepIndex];
-        // Advance to next slice in ascending order
         _currentStepIndex = (_currentStepIndex + 1) % walkClips.Length;
 
         if (clip != null)
@@ -249,7 +227,6 @@ public class PlayerMovement : MonoBehaviour
             }
         }
 
-        // Natural cadence between footsteps
         _stepTimer = stepInterval;
     }
 }
