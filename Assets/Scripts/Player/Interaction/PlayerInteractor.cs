@@ -26,6 +26,10 @@ public class PlayerInteractor : MonoBehaviour
 
     void OnEnable()
     {
+        // Always start unblocked so a stale true from a previous scene load
+        // doesn't permanently freeze interaction when Level_01 loads additively.
+        _uiBlocking = false;
+
         GameEvents.UIBlockingInput += OnUIBlocking;
     }
 

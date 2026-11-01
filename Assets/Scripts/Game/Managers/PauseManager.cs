@@ -12,7 +12,14 @@ public class PauseManager : MonoBehaviour
 
     void Awake()
     {
-        if (Instance != null && Instance != this) { Destroy(gameObject); return; }
+        if (Instance != null && Instance != this)
+        {
+            // A newer PauseManager is loading (e.g. from Level_01).
+            // Let it take over: evict the old instance first, then register this one.
+            Destroy(Instance);
+            Instance = null;
+        }
+
         Instance = this;
     }
 
@@ -24,6 +31,7 @@ public class PauseManager : MonoBehaviour
     void OnDisable()
     {
         SceneManager.sceneLoaded -= OnSceneLoaded;
+        if (Instance == this) Instance = null;
     }
 
     void Start()
@@ -62,6 +70,7 @@ public class PauseManager : MonoBehaviour
 
         if (HorrorGameplayHUD.Instance != null && HorrorGameplayHUD.Instance.InventoryOpen) return;
         if (ElevatorInteractable.AcceptsMenuReturn) return;
+        if (PopupUI.IsOpen) return;
 
         var menu = GetComponent<HorrorMenuController>();
         if (menu != null && menu.ConsumesEscape) return;
