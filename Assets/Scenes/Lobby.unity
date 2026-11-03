@@ -338,10 +338,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 643e2c2d1b2509042b0fcee43aa4ef3f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ElevatorProximityPrompt
-  requiredKeyId: Key_01
-  popupTitle: Locked
-  popupBody: Use key to unlock
-  repromptCooldown: 5
 --- !u!65 &9436150
 BoxCollider:
   m_ObjectHideFlags: 0
