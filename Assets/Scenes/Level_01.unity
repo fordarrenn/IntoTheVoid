@@ -14343,20 +14343,12 @@ MonoBehaviour:
   m_GameObject: {fileID: 276121998}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0b28ff2815a1f6043916140dec232354, type: 3}
+  m_Script: {fileID: 11500000, guid: f63f2c95f6caab2488f076b24ec582a3, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::LetterInteractable
-  popupTitle: Letter
-  popupBody: "If you're reading this, then you've probably just woken up in this
-    room, just like I did.\n\nI don't know where we are, or how we got here. I've
-    tried looking for a way out, but the elevator won't open without a key.\n\nI
-    found out that the key is hidden inside one of the rooms down the hallway.\n\nLook
-    for the room with the darker-colored door. That's where you'll find it.\n\nI
-    don't know what's waiting for you in there, but I wouldn't waste too much time.\n\nAnd
-    whatever you do...\n\nDon't trust this place.\n\n\u2014 Someone who was here
-    before you."
-  promptText: Read Letter
-  destroyOnRead: 0
+  m_EditorClassIdentifier: Assembly-CSharp::NotePickup
+  noteId: Note_01
+  noteTitle: 
+  noteBody: Up. Find the drop to wake up.
 --- !u!1 &277076606
 GameObject:
   m_ObjectHideFlags: 0
@@ -22428,7 +22420,6 @@ GameObject:
   m_Component:
   - component: {fileID: 448125382}
   - component: {fileID: 448125381}
-  - component: {fileID: 448125383}
   m_Layer: 0
   m_Name: LevelManager
   m_TagString: Untagged
@@ -22464,32 +22455,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 709676312}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &448125383
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 448125380}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4ec3737fa6b14e04ab0184d299431244, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PopupUI
-  holdDuration: 2.5
-  gapBetweenSubtitles: 0.15
-  bottomMargin: 30
-  horizontalPadding: 48
-  fontSize: 24
-  showBackground: 0
-  backgroundOpacity: 0.2
-  bgPaddingX: 18
-  bgPaddingY: 8
-  bgCornerRadius: 6
-  enableTextOutline: 1
-  outlineThickness: 2
-  outlineColor: {r: 0, g: 0, b: 0, a: 1}
-  enableTextShadow: 0
 --- !u!1 &450760678
 GameObject:
   m_ObjectHideFlags: 0
@@ -57738,9 +57703,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 643e2c2d1b2509042b0fcee43aa4ef3f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ElevatorProximityPrompt
-  requiredKeyId: Key_01
-  popupBody: The elevator won't budge. I need a key.
-  repromptCooldown: 5
 --- !u!65 &624673500
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -90118,6 +90080,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DoorInteract
   targetDoor: {fileID: 1880257571}
   promptText: Open the door
+  doorSfx: {fileID: 0}
 --- !u!65 &1155851527
 BoxCollider:
   m_ObjectHideFlags: 0

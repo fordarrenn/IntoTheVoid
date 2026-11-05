@@ -30,4 +30,8 @@ public static class GameEvents
     public static Action<bool> UIBlockingInput;
 
     public static Action<string> ShowToast;
+
+    // === Note reading ===
+    /// <summary>Opens a full-screen parchment letter UI with the given title and body.</summary>
+    public static Action<string, string> ShowNote;
 }

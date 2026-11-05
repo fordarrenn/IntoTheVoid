@@ -21,6 +21,7 @@ public class PopupUI : MonoBehaviour
     [SerializeField] Color outlineColor = Color.black;
     [SerializeField] bool enableTextShadow = false;
 
+    // ========== Modal (existing dark popup) ==========
     private Canvas _canvas;
     private CanvasGroup _windowGroup;
     private RectTransform _winRt;
@@ -33,10 +34,40 @@ public class PopupUI : MonoBehaviour
     private int _openFrame = -1;
     private float _openTime = 0f;
 
+    // ========== Subtitle (bottom text) ==========
     private string _currentSubtitle = "";
     private bool _showingSubtitle = false;
     private readonly Queue<(string body, float duration)> _subtitleQueue = new();
     private Coroutine _subtitleCoroutine;
+
+    // ========== Note / Letter UI (parchment) ==========
+    private Canvas _noteCanvas;
+    private CanvasGroup _noteGroup;
+    private TMP_Text _noteTitleText;
+    private TMP_Text _noteBodyText;
+    private TMP_Text _noteHint;
+    private bool _noteOpen = false;
+    private int _noteOpenFrame = -1;
+    private float _noteOpenTime = 0f;
+
+    // ================================================================
+    //  AUTO-BOOTSTRAP: Ensures PopupUI exists in any scene
+    // ================================================================
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void AutoBootstrap()
+    {
+        // If an instance already exists from the scene, do nothing
+        if (Instance != null) return;
+
+        // Create a persistent PopupUI manager
+        var go = new GameObject("[PopupUI]");
+        go.AddComponent<PopupUI>();
+        DontDestroyOnLoad(go);
+    }
+
+    // ================================================================
+    //  LIFECYCLE
+    // ================================================================
 
     void Awake()
     {
@@ -48,35 +79,65 @@ public class PopupUI : MonoBehaviour
         Instance = this;
         IsOpen = false;
 
+        // Make sure we survive scene loads
+        if (transform.parent == null)
+            DontDestroyOnLoad(gameObject);
+
         GameEvents.ShowPopup += OnShowPopup;
         GameEvents.ShowPopupWithDuration += OnShowPopupWithDuration;
+        GameEvents.ShowNote += OnShowNote;
 
         BuildModalUI();
+        BuildNoteUI();
     }
 
     void OnDestroy()
     {
         GameEvents.ShowPopup -= OnShowPopup;
         GameEvents.ShowPopupWithDuration -= OnShowPopupWithDuration;
+        GameEvents.ShowNote -= OnShowNote;
 
         if (IsOpen) CleanupModal();
+        if (_noteOpen) CleanupNote();
         if (_canvas != null) Destroy(_canvas.gameObject);
+        if (_noteCanvas != null) Destroy(_noteCanvas.gameObject);
         if (Instance == this) Instance = null;
     }
 
     void Update()
     {
+        // --- Note / Letter UI close ---
+        if (_noteOpen)
+        {
+            if (Time.frameCount <= _noteOpenFrame + 1 || (Time.unscaledTime - _noteOpenTime) < 0.35f) return;
+
+            var kb = Keyboard.current;
+            bool closePressed = (kb != null && (kb.eKey.wasPressedThisFrame || kb.escapeKey.wasPressedThisFrame))
+                                || Input.GetKeyDown(KeyCode.E)
+                                || Input.GetKeyDown(KeyCode.Escape);
+
+            if (closePressed) CloseNoteWindow();
+            return;
+        }
+
+        // --- Modal popup close ---
         if (!IsOpen) return;
 
         if (Time.frameCount <= _openFrame + 1 || (Time.unscaledTime - _openTime) < 0.35f) return;
 
-        var kb = Keyboard.current;
-        bool closePressed = (kb != null && (kb.eKey.wasPressedThisFrame || kb.escapeKey.wasPressedThisFrame))
-                            || Input.GetKeyDown(KeyCode.E)
-                            || Input.GetKeyDown(KeyCode.Escape);
+        {
+            var kb = Keyboard.current;
+            bool closePressed = (kb != null && (kb.eKey.wasPressedThisFrame || kb.escapeKey.wasPressedThisFrame))
+                                || Input.GetKeyDown(KeyCode.E)
+                                || Input.GetKeyDown(KeyCode.Escape);
 
-        if (closePressed) CloseModalWindow();
+            if (closePressed) CloseModalWindow();
+        }
     }
+
+    // ================================================================
+    //  POPUP EVENTS
+    // ================================================================
 
     void OnShowPopup(string title, string body)
     {
@@ -102,6 +163,15 @@ public class PopupUI : MonoBehaviour
         string text = string.IsNullOrWhiteSpace(title) ? body : title + "\n" + body;
         EnqueueSubtitle(text, dur);
     }
+
+    void OnShowNote(string title, string body)
+    {
+        OpenNoteWindow(title, body);
+    }
+
+    // ================================================================
+    //  MODAL POPUP (existing dark window)
+    // ================================================================
 
     void EnqueueModal(string title, string body)
     {
@@ -200,6 +270,66 @@ public class PopupUI : MonoBehaviour
         Cursor.visible   = false;
     }
 
+    // ================================================================
+    //  NOTE / LETTER UI  (parchment background)
+    // ================================================================
+
+    void OpenNoteWindow(string title, string body)
+    {
+        _noteOpenFrame = Time.frameCount;
+        _noteOpenTime  = Time.unscaledTime;
+
+        if (_noteCanvas == null || _noteBodyText == null)
+            BuildNoteUI();
+
+        if (_noteTitleText != null)
+        {
+            _noteTitleText.text = title ?? "";
+            _noteTitleText.gameObject.SetActive(!string.IsNullOrWhiteSpace(title));
+        }
+
+        if (_noteBodyText != null)
+            _noteBodyText.text = body ?? "";
+
+        if (_noteGroup != null)
+        {
+            _noteGroup.alpha          = 1f;
+            _noteGroup.interactable   = true;
+            _noteGroup.blocksRaycasts = true;
+        }
+
+        if (_noteCanvas != null)
+            _noteCanvas.gameObject.SetActive(true);
+
+        _noteOpen = true;
+        IsOpen    = true;
+        GameEvents.UIBlockingInput?.Invoke(true);
+        GameEvents.InteractPromptHidden?.Invoke();
+
+        Cursor.visible   = true;
+        Cursor.lockState = CursorLockMode.None;
+    }
+
+    public void CloseNoteWindow()
+    {
+        PlayClickSfx();
+        if (_noteCanvas != null) _noteCanvas.gameObject.SetActive(false);
+        CleanupNote();
+    }
+
+    void CleanupNote()
+    {
+        _noteOpen = false;
+        IsOpen    = false;
+        GameEvents.UIBlockingInput?.Invoke(false);
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible   = false;
+    }
+
+    // ================================================================
+    //  BUILD UI — Modal (dark window)
+    // ================================================================
+
     void BuildModalUI()
     {
         _canvas = HorrorUI.Overlay("DialogCanvas", 120);
@@ -273,6 +403,116 @@ public class PopupUI : MonoBehaviour
         _canvas.gameObject.SetActive(false);
     }
 
+    // ================================================================
+    //  BUILD UI — Note / Letter (parchment background)
+    // ================================================================
+
+    void BuildNoteUI()
+    {
+        _noteCanvas = HorrorUI.Overlay("NoteLetterCanvas", 130);
+        _noteCanvas.transform.SetParent(transform, false);
+
+        // --- Full-screen dark backdrop ---
+        var backdrop = new GameObject("Backdrop",
+            typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        var bdImg = backdrop.GetComponent<Image>();
+        bdImg.sprite        = HorrorUI.WhiteSprite;
+        bdImg.color         = new Color(0f, 0f, 0f, 0.82f);
+        bdImg.raycastTarget = true;
+        HorrorUI.Stretch(backdrop, _noteCanvas.transform);
+
+        // --- Parchment container (sized to ~70% of screen, centred) ---
+        var parchmentGo = new GameObject("Parchment",
+            typeof(RectTransform), typeof(CanvasRenderer), typeof(RawImage), typeof(CanvasGroup));
+        var parchmentRt = parchmentGo.GetComponent<RectTransform>();
+        parchmentRt.SetParent(_noteCanvas.transform, false);
+        parchmentRt.anchorMin        = new Vector2(0.15f, 0.08f);
+        parchmentRt.anchorMax        = new Vector2(0.85f, 0.92f);
+        parchmentRt.offsetMin        = Vector2.zero;
+        parchmentRt.offsetMax        = Vector2.zero;
+        parchmentRt.localScale       = Vector3.one;
+
+        _noteGroup = parchmentGo.GetComponent<CanvasGroup>();
+
+        // Load parchment texture from Resources
+        var parchmentTex = Resources.Load<Texture2D>("HorrorUI/parchment_background");
+        var rawImg = parchmentGo.GetComponent<RawImage>();
+        if (parchmentTex != null)
+        {
+            rawImg.texture = parchmentTex;
+            rawImg.color   = Color.white;
+        }
+        else
+        {
+            // Fallback: sepia-toned panel if texture not found
+            rawImg.texture = null;
+            rawImg.color   = new Color(0.72f, 0.64f, 0.52f, 1f);
+            Debug.LogWarning("[PopupUI] Could not load 'Resources/HorrorUI/parchment_background'. Using fallback colour.");
+        }
+        rawImg.raycastTarget = true;
+
+        // --- Content area inside the parchment (with generous margins) ---
+        var content = new GameObject("Content",
+            typeof(RectTransform), typeof(VerticalLayoutGroup));
+        var contentRt = content.GetComponent<RectTransform>();
+        contentRt.SetParent(parchmentGo.transform, false);
+        contentRt.anchorMin  = Vector2.zero;
+        contentRt.anchorMax  = Vector2.one;
+        contentRt.offsetMin  = new Vector2(70f, 60f);   // left / bottom padding
+        contentRt.offsetMax  = new Vector2(-70f, -60f);  // right / top padding
+        contentRt.localScale = Vector3.one;
+
+        var vlg = content.GetComponent<VerticalLayoutGroup>();
+        vlg.childAlignment        = TextAnchor.UpperCenter;
+        vlg.spacing               = 20f;
+        vlg.childForceExpandWidth  = true;
+        vlg.childForceExpandHeight = false;
+        vlg.padding = new RectOffset(0, 0, 10, 10);
+
+        // --- Note Title ---
+        _noteTitleText = MakeNoteLabel(content.transform, "NoteTitle",
+            84f, new Color(0.22f, 0.14f, 0.08f, 0.95f),
+            FontWeight.Bold, false, 2f, 110f,
+            TextAlignmentOptions.Center);
+
+        // --- Decorative divider line ---
+        var divider = new GameObject("Divider",
+            typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        divider.transform.SetParent(content.transform, false);
+        var divImg = divider.GetComponent<Image>();
+        divImg.sprite = HorrorUI.WhiteSprite;
+        divImg.color  = new Color(0.35f, 0.26f, 0.18f, 0.40f);
+        divImg.raycastTarget = false;
+        var divLayout = divider.AddComponent<LayoutElement>();
+        divLayout.preferredHeight = 1f;
+
+        // --- Note Body (the actual letter text) ---
+        _noteBodyText = MakeNoteLabel(content.transform, "NoteBody",
+            57f, new Color(0.18f, 0.12f, 0.06f, 0.92f),
+            FontWeight.Regular, true, 1f, 400f,
+            TextAlignmentOptions.Center);
+        _noteBodyText.lineSpacing = 24f;
+
+        // --- Spacer (pushes hint to bottom) ---
+        var spacer = new GameObject("Spacer", typeof(RectTransform));
+        spacer.transform.SetParent(content.transform, false);
+        var spacerLayout = spacer.AddComponent<LayoutElement>();
+        spacerLayout.flexibleHeight = 1f;
+
+        // --- Close hint at bottom ---
+        _noteHint = MakeNoteLabel(content.transform, "CloseHint",
+            33f, new Color(0.35f, 0.28f, 0.20f, 0.55f),
+            FontWeight.Light, false, 6f, 50f,
+            TextAlignmentOptions.Center);
+        _noteHint.text = "[ ESC / E ]   Close";
+
+        _noteCanvas.gameObject.SetActive(false);
+    }
+
+    // ================================================================
+    //  HELPER — Label for dark modal
+    // ================================================================
+
     static TMP_Text MakeLabel(Transform parent, string name,
         float size, Color color, FontWeight weight,
         bool wrap, float spacing, float height)
@@ -299,6 +539,42 @@ public class PopupUI : MonoBehaviour
 
         return t;
     }
+
+    // ================================================================
+    //  HELPER — Label for parchment note (dark ink on parchment)
+    // ================================================================
+
+    static TMP_Text MakeNoteLabel(Transform parent, string name,
+        float size, Color color, FontWeight weight,
+        bool wrap, float spacing, float height,
+        TextAlignmentOptions alignment)
+    {
+        var go = new GameObject(name,
+            typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+        go.transform.SetParent(parent, false);
+
+        var t = go.GetComponent<TextMeshProUGUI>();
+        if (HorrorUI.Font != null) t.font = HorrorUI.Font;
+        t.fontSize          = size;
+        t.color             = color;
+        t.fontWeight        = weight;
+        t.alignment         = alignment;
+        t.characterSpacing  = spacing;
+        t.lineSpacing       = 14f;
+        t.textWrappingMode  = wrap ? TextWrappingModes.Normal : TextWrappingModes.NoWrap;
+        t.raycastTarget     = false;
+        t.text              = "";
+
+        var el = go.AddComponent<LayoutElement>();
+        el.preferredHeight = height;
+        if (wrap) el.flexibleHeight = 1f;
+
+        return t;
+    }
+
+    // ================================================================
+    //  SUBTITLES (bottom-screen text, unchanged)
+    // ================================================================
 
     void EnqueueSubtitle(string body, float duration)
     {

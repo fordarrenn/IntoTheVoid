@@ -22,9 +22,17 @@ public class NotePickup : MonoBehaviour, IInteractable
         // Store in inventory as a note ID. The notes UI reads from this
         PlayerInventory.Instance.Add(noteId);
 
-        // Show the note's content in a popup
-        // kembangin
-        GameEvents.ShowPopup?.Invoke(noteTitle, noteBody);
+        // Play letter sound effect
+        var letterClip = Resources.Load<AudioClip>("Audio/SFX/letter_sfx");
+        if (letterClip != null && AudioManager.Instance != null)
+            AudioManager.Instance.PlaySFX(letterClip);
+
+        // Show the note in the parchment letter UI
+        // Falls back to the regular popup if ShowNote has no listeners
+        if (GameEvents.ShowNote != null)
+            GameEvents.ShowNote.Invoke(noteTitle, noteBody);
+        else
+            GameEvents.ShowPopup?.Invoke(noteTitle, noteBody);
 
         Destroy(gameObject);
     }
