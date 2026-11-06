@@ -5,7 +5,8 @@ public class DoorInteract : MonoBehaviour
 {
     public DoorController targetDoor;
 
-    [SerializeField] string promptText = "Open the door";
+    [SerializeField] string openPromptText = "Open the door";
+    [SerializeField] string closePromptText = "Close the door";
     [SerializeField] AudioClip doorSfx;
 
     private bool _isPlayerNear = false;
@@ -27,8 +28,7 @@ public class DoorInteract : MonoBehaviour
         if (other.GetComponent<CharacterController>() != null || other.CompareTag("Player"))
         {
             _isPlayerNear = true;
-            if (!_doorOpen)
-                GameEvents.InteractPromptShown?.Invoke(promptText);
+            GameEvents.InteractPromptShown?.Invoke(_doorOpen ? closePromptText : openPromptText);
         }
     }
 
@@ -43,16 +43,18 @@ public class DoorInteract : MonoBehaviour
 
     void Update()
     {
-        if (!_isPlayerNear || _doorOpen) return;
+        if (!_isPlayerNear) return;
 
         if (Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
         {
             if (targetDoor == null) return;
 
-            _doorOpen = true;
+            _doorOpen = !_doorOpen;
             PlayDoorSfx();
             targetDoor.ToggleDoor();
-            GameEvents.InteractPromptHidden?.Invoke();
+
+            // Update the prompt to reflect new state
+            GameEvents.InteractPromptShown?.Invoke(_doorOpen ? closePromptText : openPromptText);
         }
     }
 

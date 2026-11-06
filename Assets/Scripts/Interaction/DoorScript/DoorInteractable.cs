@@ -5,6 +5,7 @@ public class DoorInteractable : MonoBehaviour, IInteractable
     [Header("Animation")]
     [SerializeField] Animator doorAnimator;
     [SerializeField] string openTriggerName = "Open";
+    [SerializeField] string closeTriggerName = "Close";
 
     [Header("Fallback Rotation")]
     [SerializeField] Transform doorPivot;
@@ -16,9 +17,9 @@ public class DoorInteractable : MonoBehaviour, IInteractable
 
     [Header("Feedback")]
     [SerializeField] string openPopupText = "The door creaks open.";
+    [SerializeField] string closePopupText = "The door closes.";
 
     private bool _opened = false;
-    private float _targetAngle = 0f;
     private Quaternion _closedRotation;
 
     void Awake()
@@ -34,13 +35,12 @@ public class DoorInteractable : MonoBehaviour, IInteractable
 #endif
     }
 
-    public string GetPrompt() => "Open Door";
-    public bool CanInteract(GameObject _) => !_opened;
+    public string GetPrompt() => _opened ? "Close Door" : "Open Door";
+    public bool CanInteract(GameObject _) => true;
 
     public void Interact(GameObject interactor)
     {
-        if (_opened) return;
-        _opened = true;
+        _opened = !_opened;
 
         if (doorSfx != null)
         {
@@ -52,22 +52,20 @@ public class DoorInteractable : MonoBehaviour, IInteractable
 
         if (doorAnimator != null)
         {
-            doorAnimator.SetTrigger(openTriggerName);
-        }
-        else if (doorPivot != null)
-        {
-            _targetAngle = openAngle;
+            doorAnimator.SetTrigger(_opened ? openTriggerName : closeTriggerName);
         }
 
-        if (!string.IsNullOrEmpty(openPopupText))
-            GameEvents.ShowPopup?.Invoke("", openPopupText);
+        string popupText = _opened ? openPopupText : closePopupText;
+        if (!string.IsNullOrEmpty(popupText))
+            GameEvents.ShowPopup?.Invoke("", popupText);
     }
 
     void Update()
     {
-        if (_opened && doorAnimator == null && doorPivot != null)
+        if (doorAnimator == null && doorPivot != null)
         {
-            Quaternion target = _closedRotation * Quaternion.Euler(0f, _targetAngle, 0f);
+            float targetAngle = _opened ? openAngle : 0f;
+            Quaternion target = _closedRotation * Quaternion.Euler(0f, targetAngle, 0f);
             doorPivot.localRotation = Quaternion.RotateTowards(
                 doorPivot.localRotation, target, openSpeed * Time.deltaTime);
         }
