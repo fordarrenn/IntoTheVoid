@@ -1,5 +1,9 @@
 fileFormatVersion: 2
+<<<<<<< HEAD
 guid: e9bd167d18c9fc247866088851f2d8e6
+=======
+guid: 2e815ac62809c3d41bcddfcc3764245a
+>>>>>>> 0f6145b (add dark altair [colored].fbx)
 ModelImporter:
   serializedVersion: 24501
   internalIDToNameTable: []
