@@ -44,6 +44,19 @@ public class EnemyAI : MonoBehaviour
 
     private int walkBoolHash;
 
+    [Header("Footsteps Audio")]
+    [SerializeField] private AudioClip[] walkClips;
+    [Range(0f, 1f)][SerializeField] private float footstepMaxVolume = 0.7f;
+    [SerializeField] private float stepInterval = 0.48f;
+    [Range(0.7f, 1.3f)][SerializeField] private float footstepPitch = 0.92f;
+    [SerializeField] private float minHearingDistance = 2f;
+    [SerializeField] private float maxHearingDistance = 22f;
+
+    private AudioSource footstepSource;
+    private int currentStepIndex = 0;
+    private float stepTimer = 0f;
+    private float idleTime = 0f;
+
     [Header("Debug")]
     public bool showDebugRay = true;
 
@@ -82,6 +95,8 @@ public class EnemyAI : MonoBehaviour
 
         // Start from waypoint index 0.
         currentWaypointIndex = -1;
+
+        SetupFootstepAudio();
 
         // Begin patrol.
         GoToNextWaypoint();
@@ -177,15 +192,127 @@ public class EnemyAI : MonoBehaviour
 
 
         // ==========================================
-        // ANIMATION
+        // ANIMATION & FOOTSTEPS
         // ==========================================
+
+        bool isMoving = agent.velocity.magnitude > 0.1f;
 
         if (animator != null)
         {
             animator.SetBool(
                 walkBoolHash,
-                agent.velocity.magnitude > 0.1f
+                isMoving
             );
+        }
+
+        UpdateFootsteps(isMoving);
+    }
+
+    void SetupFootstepAudio()
+    {
+        footstepSource = GetComponent<AudioSource>();
+        if (footstepSource == null)
+        {
+            footstepSource = gameObject.AddComponent<AudioSource>();
+        }
+
+        footstepSource.playOnAwake = false;
+        footstepSource.loop = false;
+        footstepSource.spatialBlend = 0f; // We calculate distance attenuation directly from playerTarget
+
+        LoadWalkClips();
+    }
+
+    void LoadWalkClips()
+    {
+        if (walkClips != null && walkClips.Length > 0) return;
+
+        walkClips = Resources.LoadAll<AudioClip>("Audio/SFX/walk_sfx");
+        if (walkClips == null || walkClips.Length == 0)
+            walkClips = Resources.LoadAll<AudioClip>("Audio/walk_sfx");
+
+#if UNITY_EDITOR
+        if (walkClips == null || walkClips.Length == 0)
+        {
+            var searchFolders = new[] { "Assets/Audio/SFX/walk_sfx", "Assets/Audio/walk_sfx", "Assets/Audio/SFX" };
+            var guids = UnityEditor.AssetDatabase.FindAssets("t:AudioClip", searchFolders);
+            if (guids != null && guids.Length > 0)
+            {
+                var list = new System.Collections.Generic.List<AudioClip>();
+                foreach (var g in guids)
+                {
+                    var path = UnityEditor.AssetDatabase.GUIDToAssetPath(g);
+                    if (path.IndexOf("Steps_floor", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        var c = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>(path);
+                        if (c != null) list.Add(c);
+                    }
+                }
+                if (list.Count > 0) walkClips = list.ToArray();
+            }
+        }
+#endif
+
+        if (walkClips != null && walkClips.Length > 1)
+        {
+            System.Array.Sort(walkClips, (a, b) => string.Compare(a.name, b.name, System.StringComparison.OrdinalIgnoreCase));
+        }
+    }
+
+    void UpdateFootsteps(bool isMoving)
+    {
+        if (isMoving)
+        {
+            idleTime = 0f;
+            stepTimer -= Time.deltaTime;
+            if (stepTimer <= 0f)
+            {
+                PlayNextFootstep();
+            }
+        }
+        else
+        {
+            idleTime += Time.deltaTime;
+            if (idleTime > 1.5f)
+            {
+                currentStepIndex = 0;
+            }
+
+            if (stepTimer > 0.08f)
+                stepTimer = 0.08f;
+        }
+    }
+
+    void PlayNextFootstep()
+    {
+        if (walkClips == null || walkClips.Length == 0)
+        {
+            LoadWalkClips();
+            if (walkClips == null || walkClips.Length == 0) return;
+        }
+
+        var clip = walkClips[currentStepIndex];
+        currentStepIndex = (currentStepIndex + 1) % walkClips.Length;
+
+        stepTimer = stepInterval;
+
+        if (clip == null || footstepSource == null) return;
+
+        float volume = footstepMaxVolume;
+        if (playerTarget != null)
+        {
+            float dist = Vector3.Distance(transform.position, playerTarget.position);
+            if (dist >= maxHearingDistance)
+                return;
+
+            float t = Mathf.InverseLerp(maxHearingDistance, minHearingDistance, dist);
+            volume = footstepMaxVolume * (t * t);
+        }
+
+        if (volume > 0.001f)
+        {
+            footstepSource.pitch = footstepPitch * Random.Range(0.96f, 1.04f);
+            footstepSource.PlayOneShot(clip, volume);
         }
     }
 

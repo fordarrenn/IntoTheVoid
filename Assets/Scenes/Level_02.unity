@@ -320321,6 +320321,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2010828238}
   - component: {fileID: 2010828239}
+  - component: {fileID: 2010828240}
   m_Layer: 0
   m_Name: InventoryUI
   m_TagString: Untagged
@@ -320355,6 +320356,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 79448d025e258ed429ad4e39c99ba9d5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HorrorInventoryUI
+--- !u!114 &2010828240
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2010828237}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 72e5686e129c90741ac389767eb129b5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Level2Intro
+  chainNoise: {fileID: 8300000, guid: b97aeb27476ad5b469ca3a1ea5d2bfec, type: 3}
+  levelTitle: 'LEVEL 2
+
+    THE CHAIN'
+  titleDisplayDuration: 3
+  fadeInDuration: 2
+  extraTitleDuration: 2
 --- !u!1 &2011013325
 GameObject:
   m_ObjectHideFlags: 0

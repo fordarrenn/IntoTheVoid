@@ -118,11 +118,21 @@ public class ElevatorInteractable : MonoBehaviour, IInteractable
         yield return LoadClip(elevatorDing);
         yield return PlayThrough(elevatorDing, 1f);
 
+        // Fade to black (end of Level 1)
         yield return FadeBlack(fadeDuration);
+
+        // Show UI overlay (full screen) at end of Level 1
         yield return ShowTitle(0.45f);
 
+        // Play chain SFX while UI is visible
         yield return LoadClip(chainNoise);
-        yield return PlayThrough(chainNoise, 1f);
+        StartCoroutine(PlayThrough(chainNoise, 1f));
+
+        // Keep UI for 3 seconds
+        yield return new WaitForSecondsRealtime(3f);
+
+        // Load Level_02
+        SceneManager.LoadScene("Level_02");
     }
 
     IEnumerator PlayThrough(AudioClip clip, float volume)
