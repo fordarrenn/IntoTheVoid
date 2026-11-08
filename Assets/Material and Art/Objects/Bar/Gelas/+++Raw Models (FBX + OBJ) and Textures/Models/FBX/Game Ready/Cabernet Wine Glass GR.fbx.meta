@@ -3,7 +3,12 @@ guid: 12750ce0a295250458d97d7ea6c5094b
 ModelImporter:
   serializedVersion: 24501
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Cabernet_Wine_Glass_GR_MTL
+    second: {fileID: 2100000, guid: d15a06a0510a9b24a9d40fd8752c1857, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
