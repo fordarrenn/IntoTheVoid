@@ -6,12 +6,17 @@ public class EnemyAI : MonoBehaviour
 {
     [Header("References")]
     public Transform playerTarget;
+
     private NavMeshAgent agent;
     private Animator animator;
 
     [Header("Patrol Settings (Waypoints)")]
     public Transform[] waypoints;
-    private int currentWaypointIndex = 0;
+
+    private int currentWaypointIndex = -1;
+    private bool hasPatrolDestination = false;
+
+    public float waypointReachDistance = 0.6f;
 
     [Header("Detection")]
     public float detectionRadius = 15f;
@@ -19,44 +24,37 @@ public class EnemyAI : MonoBehaviour
     [Range(0f, 360f)]
     public float fieldOfViewAngle = 180f;
 
+    public float eyeHeight = 1.4f;
+    public float playerChestHeight = 1f;
+
+    [Tooltip("Layers that can block or be detected by enemy vision")]
+    public LayerMask visionMask = ~0;
+
+    [Header("Movement")]
     public float chaseSpeed = 3f;
     public float patrolSpeed = 1f;
 
-    [Header("Chase Timeout")]
-    [Tooltip("How long the enemy keeps chasing after losing sight")]
-    public float lostSightMemory = 4f;
+    [Tooltip("How often the enemy updates its chase destination")]
+    public float chaseRepathInterval = 0.15f;
 
-    [Tooltip("Maximum total chase and investigation time")]
-    public float maxChaseTime = 15f;
-
-    [Header("Patrol Stuck Detection")]
-    public float waypointTimeout = 5f;
-    private float _waypointTimer = 0f;
+    private float chaseDestinationTimer = 0f;
 
     [Header("Animation")]
     public string walkBoolName = "isWalking";
+
     private int walkBoolHash;
 
     [Header("Debug")]
     public bool showDebugRay = true;
 
-    // Cached colliders
-    private Collider[] _myColliders;
-    private Collider[] _playerColliders;
-
     private enum State
     {
         Patrol,
-        Chase,
-        GoingToLastKnown
+        Chase
     }
 
-    private State _state = State.Patrol;
+    private State currentState = State.Patrol;
 
-    private Vector3 _lastKnownPlayerPos;
-
-    private float _lostSightTimer = 0f;
-    private float _totalChaseTimer = 0f;
 
     void Start()
     {
@@ -65,167 +63,88 @@ public class EnemyAI : MonoBehaviour
 
         walkBoolHash = Animator.StringToHash(walkBoolName);
 
-        _myColliders = GetComponentsInChildren<Collider>();
+        // Let the NavMeshAgent handle enemy rotation.
+        agent.updateRotation = true;
 
+        agent.isStopped = false;
+
+        // Automatically find player if not assigned.
         if (playerTarget == null)
         {
-            GameObject p = GameObject.FindGameObjectWithTag("Player");
+            GameObject player =
+                GameObject.FindGameObjectWithTag("Player");
 
-            if (p != null)
-                playerTarget = p.transform;
+            if (player != null)
+            {
+                playerTarget = player.transform;
+            }
         }
 
-        if (playerTarget != null)
-        {
-            _playerColliders =
-                playerTarget.GetComponentsInChildren<Collider>();
-        }
+        // Start from waypoint index 0.
+        currentWaypointIndex = -1;
 
+        // Begin patrol.
         GoToNextWaypoint();
     }
+
 
     void Update()
     {
         if (PauseManager.Instance != null &&
             PauseManager.Instance.IsPaused)
-            return;
-
-        if (playerTarget == null)
-            return;
-
-        if (_playerColliders == null)
         {
-            _playerColliders =
-                playerTarget.GetComponentsInChildren<Collider>();
+            return;
         }
 
-        bool canSee = CanSeePlayer();
+        if (!agent.isOnNavMesh)
+        {
+            return;
+        }
 
+        bool canSeePlayer =
+            playerTarget != null && CanSeePlayer();
+
+
+        // ==========================================
         // STATE TRANSITIONS
-        switch (_state)
+        // ==========================================
+
+        // PATROL -> CHASE
+        if (currentState == State.Patrol && canSeePlayer)
         {
-            case State.Patrol:
+            EnterChase();
+        }
 
-                if (canSee)
-                {
-                    _state = State.Chase;
-
-                    _lastKnownPlayerPos = playerTarget.position;
-
-                    _lostSightTimer = lostSightMemory;
-                    _totalChaseTimer = maxChaseTime;
-
-                    Debug.Log("[EnemyAI] SPOTTED player -> Chase");
-                }
-
-                break;
-
-
-            case State.Chase:
-
-                _totalChaseTimer -= Time.deltaTime;
-
-                if (_totalChaseTimer <= 0f)
-                {
-                    Debug.Log("[EnemyAI] Chase timed out -> Patrol");
-
-                    ReturnToPatrol();
-                    break;
-                }
-
-                if (canSee)
-                {
-                    _lastKnownPlayerPos = playerTarget.position;
-                    _lostSightTimer = lostSightMemory;
-                }
-                else
-                {
-                    _lostSightTimer -= Time.deltaTime;
-
-                    if (_lostSightTimer <= 0f)
-                    {
-                        _state = State.GoingToLastKnown;
-
-                        if (NavMesh.SamplePosition(
-                            _lastKnownPlayerPos,
-                            out NavMeshHit hit,
-                            3f,
-                            NavMesh.AllAreas))
-                        {
-                            agent.SetDestination(hit.position);
-
-                            Debug.Log(
-                                "[EnemyAI] Lost sight -> Investigating last known position"
-                            );
-                        }
-                        else
-                        {
-                            Debug.Log(
-                                "[EnemyAI] Cannot find NavMesh near last known position -> Patrol"
-                            );
-
-                            ReturnToPatrol();
-                        }
-                    }
-                }
-
-                break;
-
-
-            case State.GoingToLastKnown:
-
-                _totalChaseTimer -= Time.deltaTime;
-
-                if (_totalChaseTimer <= 0f)
-                {
-                    Debug.Log(
-                        "[EnemyAI] Investigation timed out -> Patrol"
-                    );
-
-                    ReturnToPatrol();
-                    break;
-                }
-
-                if (canSee)
-                {
-                    _state = State.Chase;
-
-                    _lostSightTimer = lostSightMemory;
-                    _totalChaseTimer = maxChaseTime;
-
-                    Debug.Log("[EnemyAI] Spotted again -> Chase");
-                }
-                else if (!agent.pathPending)
-                {
-                    if (!agent.hasPath ||
-                        agent.pathStatus != NavMeshPathStatus.PathComplete ||
-                        agent.remainingDistance <=
-                        Mathf.Max(agent.stoppingDistance, 0.5f))
-                    {
-                        Debug.Log(
-                            "[EnemyAI] Investigation finished -> Patrol"
-                        );
-
-                        ReturnToPatrol();
-                    }
-                }
-
-                break;
+        // CHASE -> PATROL
+        // Immediately stop chasing when player is no longer visible.
+        else if (currentState == State.Chase && !canSeePlayer)
+        {
+            ReturnToPatrol();
         }
 
 
+        // ==========================================
         // BEHAVIOUR
-        switch (_state)
+        // ==========================================
+
+        switch (currentState)
         {
             case State.Patrol:
 
+                agent.isStopped = false;
                 agent.speed = patrolSpeed;
 
-                _waypointTimer -= Time.deltaTime;
-
-                if ((!agent.pathPending &&
-                     agent.remainingDistance < 0.6f) ||
-                    _waypointTimer <= 0f)
+                // Only move to another waypoint when the
+                // current waypoint has actually been reached.
+                if (!hasPatrolDestination)
+                {
+                    GoToNextWaypoint();
+                }
+                else if (!agent.pathPending &&
+                         agent.hasPath &&
+                         agent.remainingDistance <=
+                         Mathf.Max(agent.stoppingDistance,
+                                   waypointReachDistance))
                 {
                     GoToNextWaypoint();
                 }
@@ -235,31 +154,32 @@ public class EnemyAI : MonoBehaviour
 
             case State.Chase:
 
+                agent.isStopped = false;
                 agent.speed = chaseSpeed;
 
-                // Only update destination when player is visible.
-                if (canSee)
+                if (playerTarget != null)
                 {
-                    agent.SetDestination(playerTarget.position);
+                    chaseDestinationTimer -= Time.deltaTime;
 
-                    FaceTarget(playerTarget.position);
+                    // Update destination periodically instead
+                    // of recalculating the path every single frame.
+                    if (chaseDestinationTimer <= 0f)
+                    {
+                        agent.SetDestination(playerTarget.position);
+
+                        chaseDestinationTimer =
+                            Mathf.Max(0.05f, chaseRepathInterval);
+                    }
                 }
-
-                break;
-
-
-            case State.GoingToLastKnown:
-
-                agent.speed = chaseSpeed * 0.7f;
-
-                // Keep moving toward the last known position.
-                // Do not update destination using hidden player position.
 
                 break;
         }
 
 
+        // ==========================================
         // ANIMATION
+        // ==========================================
+
         if (animator != null)
         {
             animator.SetBool(
@@ -270,187 +190,279 @@ public class EnemyAI : MonoBehaviour
     }
 
 
+    // ==========================================
+    // ENTER CHASE
+    // ==========================================
+
+    void EnterChase()
+    {
+        currentState = State.Chase;
+
+        agent.isStopped = false;
+        agent.speed = chaseSpeed;
+
+        // Update destination immediately.
+        chaseDestinationTimer = 0f;
+
+        if (playerTarget != null)
+        {
+            agent.SetDestination(playerTarget.position);
+        }
+
+        Debug.Log("[EnemyAI] Player spotted! Chasing.");
+    }
+
+
+    // ==========================================
+    // RETURN TO PATROL
+    // ==========================================
+
+    void ReturnToPatrol()
+    {
+        currentState = State.Patrol;
+
+        agent.isStopped = false;
+        agent.speed = patrolSpeed;
+
+        chaseDestinationTimer = 0f;
+
+        // Stop the chase path.
+        agent.ResetPath();
+
+        Debug.Log("[EnemyAI] Player lost! Returning to patrol.");
+
+        // Resume the waypoint that was interrupted
+        // when the enemy started chasing.
+        if (currentWaypointIndex >= 0 &&
+            currentWaypointIndex < waypoints.Length &&
+            SetWaypointDestination(currentWaypointIndex))
+        {
+            return;
+        }
+
+        GoToNextWaypoint();
+    }
+
+
+    // ==========================================
+    // PLAYER DETECTION
+    // ==========================================
+
     bool CanSeePlayer()
     {
-        Vector3 eyePos =
-            transform.position + Vector3.up * 1.4f;
+        Vector3 eyePosition =
+            transform.position + Vector3.up * eyeHeight;
 
         Vector3 playerChest =
-            playerTarget.position + Vector3.up * 1.0f;
+            playerTarget.position +
+            Vector3.up * playerChestHeight;
 
-        float dist =
-            Vector3.Distance(eyePos, playerChest);
+        Vector3 direction =
+            playerChest - eyePosition;
 
-        if (dist > detectionRadius)
+        float distance = direction.magnitude;
+
+        // Detection radius.
+        if (distance > detectionRadius || distance <= 0.001f)
         {
             if (showDebugRay)
-                Debug.DrawLine(eyePos, playerChest, Color.grey);
+            {
+                Debug.DrawLine(
+                    eyePosition,
+                    playerChest,
+                    Color.grey
+                );
+            }
+
+            return false;
+        }
+
+        direction.Normalize();
+
+
+        // FIELD OF VIEW
+
+        float angle =
+            Vector3.Angle(transform.forward, direction);
+
+        if (angle > fieldOfViewAngle * 0.5f)
+        {
+            if (showDebugRay)
+            {
+                Debug.DrawLine(
+                    eyePosition,
+                    playerChest,
+                    Color.blue
+                );
+            }
 
             return false;
         }
 
 
-        // FIELD OF VIEW
-        if (fieldOfViewAngle < 360f)
+        // LINE OF SIGHT
+        // Find the first object between the enemy and player.
+        // Walls and closed doors block vision.
+
+        RaycastHit[] hits = Physics.RaycastAll(
+            eyePosition,
+            direction,
+            distance,
+            visionMask,
+            QueryTriggerInteraction.Ignore
+        );
+
+        float closestDistance = Mathf.Infinity;
+
+        Transform closestHit = null;
+
+        foreach (RaycastHit hit in hits)
         {
-            Vector3 dir =
-                (playerChest - eyePos).normalized;
-
-            float angle =
-                Vector3.Angle(transform.forward, dir);
-
-            if (angle > fieldOfViewAngle * 0.5f)
+            if (hit.collider == null)
             {
-                if (showDebugRay)
-                    Debug.DrawLine(
-                        eyePos,
-                        playerChest,
-                        Color.blue
-                    );
+                continue;
+            }
 
-                return false;
+            Transform hitTransform =
+                hit.collider.transform;
+
+            // Ignore the enemy's own colliders.
+            if (hitTransform == transform ||
+                hitTransform.IsChildOf(transform))
+            {
+                continue;
+            }
+
+            // Find the nearest object.
+            if (hit.distance < closestDistance)
+            {
+                closestDistance = hit.distance;
+                closestHit = hitTransform;
             }
         }
 
 
-        // TEMPORARILY DISABLE OWN COLLIDERS
-        // AND PLAYER COLLIDERS
+        bool canSee = false;
 
-        for (int i = 0; i < _myColliders.Length; i++)
+        if (closestHit != null)
         {
-            if (_myColliders[i] != null)
-                _myColliders[i].enabled = false;
-        }
-
-        for (int i = 0; i < _playerColliders.Length; i++)
-        {
-            if (_playerColliders[i] != null)
-                _playerColliders[i].enabled = false;
-        }
-
-
-        bool blocked =
-            Physics.Linecast(eyePos, playerChest);
-
-
-        // RE-ENABLE COLLIDERS
-
-        for (int i = 0; i < _myColliders.Length; i++)
-        {
-            if (_myColliders[i] != null)
-                _myColliders[i].enabled = true;
-        }
-
-        for (int i = 0; i < _playerColliders.Length; i++)
-        {
-            if (_playerColliders[i] != null)
-                _playerColliders[i].enabled = true;
+            // Check whether the first object hit belongs
+            // to the player.
+            canSee =
+                closestHit == playerTarget ||
+                closestHit.IsChildOf(playerTarget) ||
+                playerTarget.IsChildOf(closestHit);
         }
 
 
         if (showDebugRay)
         {
             Debug.DrawLine(
-                eyePos,
+                eyePosition,
                 playerChest,
-                blocked ? Color.red : Color.green
+                canSee ? Color.green : Color.red
             );
         }
 
-        return !blocked;
+        return canSee;
     }
 
+
+    // ==========================================
+    // WAYPOINT PATROL
+    // ==========================================
 
     void GoToNextWaypoint()
     {
         if (waypoints == null ||
             waypoints.Length == 0)
-            return;
-
-        currentWaypointIndex =
-            (currentWaypointIndex + 1) % waypoints.Length;
-
-        Transform wp =
-            waypoints[currentWaypointIndex];
-
-        if (wp == null)
-            return;
-
-
-        if (NavMesh.SamplePosition(
-            wp.position,
-            out NavMeshHit hit,
-            3f,
-            NavMesh.AllAreas))
         {
-            agent.SetDestination(hit.position);
-        }
-        else
-        {
-            agent.SetDestination(wp.position);
+            hasPatrolDestination = false;
+            return;
         }
 
-        _waypointTimer = waypointTimeout;
+        // Try the next waypoint.
+        for (int i = 0; i < waypoints.Length; i++)
+        {
+            currentWaypointIndex =
+                (currentWaypointIndex + 1) % waypoints.Length;
 
-        Debug.Log(
-            $"[EnemyAI] Patrol -> Waypoint {currentWaypointIndex}"
+            if (SetWaypointDestination(currentWaypointIndex))
+            {
+                return;
+            }
+        }
+
+        hasPatrolDestination = false;
+
+        Debug.LogWarning(
+            "[EnemyAI] No valid patrol waypoint found."
         );
     }
 
 
-    void ReturnToPatrol()
+    bool SetWaypointDestination(int index)
     {
-        _state = State.Patrol;
+        if (waypoints == null ||
+            index < 0 ||
+            index >= waypoints.Length)
+        {
+            return false;
+        }
 
-        _lostSightTimer = 0f;
-        _totalChaseTimer = 0f;
+        Transform waypoint = waypoints[index];
 
-        agent.ResetPath();
+        if (waypoint == null)
+        {
+            return false;
+        }
 
-        _waypointTimer = waypointTimeout;
+        // Find a valid NavMesh position near the waypoint.
+        if (NavMesh.SamplePosition(
+            waypoint.position,
+            out NavMeshHit hit,
+            3f,
+            agent.areaMask))
+        {
+            hasPatrolDestination =
+                agent.SetDestination(hit.position);
 
-        GoToNextWaypoint();
+            if (hasPatrolDestination)
+            {
+                Debug.Log(
+                    $"[EnemyAI] Moving to waypoint {index}"
+                );
 
-        Debug.Log("[EnemyAI] Returning to patrol");
+                return true;
+            }
+        }
+
+        Debug.LogWarning(
+            $"[EnemyAI] Could not reach waypoint {index}"
+        );
+
+        return false;
     }
 
 
-    void FaceTarget(Vector3 targetPos)
-    {
-        Vector3 dir =
-            targetPos - transform.position;
-
-        dir.y = 0f;
-
-        if (dir.sqrMagnitude < 0.001f)
-            return;
-
-        Quaternion lookRot =
-            Quaternion.LookRotation(dir);
-
-        transform.rotation =
-            Quaternion.Slerp(
-                transform.rotation,
-                lookRot,
-                Time.deltaTime * 8f
-            );
-    }
-
+    // ==========================================
+    // GIZMOS
+    // ==========================================
 
     void OnDrawGizmosSelected()
     {
-        Color col =
-            _state == State.Chase ? Color.red :
-            _state == State.GoingToLastKnown ? Color.magenta :
-            Color.yellow;
-
-        Gizmos.color = col;
+        Gizmos.color =
+            currentState == State.Chase
+                ? Color.red
+                : Color.yellow;
 
         Gizmos.DrawWireSphere(
             transform.position,
             detectionRadius
         );
 
+
+        // FIELD OF VIEW
 
         if (fieldOfViewAngle < 360f)
         {
@@ -482,6 +494,8 @@ public class EnemyAI : MonoBehaviour
         }
 
 
+        // WAYPOINTS
+
         if (waypoints != null)
         {
             Gizmos.color = Color.green;
@@ -489,7 +503,9 @@ public class EnemyAI : MonoBehaviour
             for (int i = 0; i < waypoints.Length; i++)
             {
                 if (waypoints[i] == null)
+                {
                     continue;
+                }
 
                 Gizmos.DrawSphere(
                     waypoints[i].position,
