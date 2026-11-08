@@ -1,0 +1,28 @@
+GLASSWARE FREE · BLENDER ADDON · Installation
+================================================================
+Requires Blender 5.0 or newer.
+
+VIDEO GUIDE:  https://youtu.be/c13MjpFDsg4
+
+1. Open Blender.
+2. Edit > Preferences > Add-ons.
+3. Top-right drop-down > "Install from Disk..."
+   (or just drag GlassWare_Free_Blender_Addon.zip into the Blender window)
+4. Pick GlassWare_Free_Blender_Addon.zip. It installs and enables itself as
+   an extension. No restart needed.
+
+USING IT
+----------------------------------------------------------------
+- In the 3D Viewport press N > "GlassWare Free" tab.
+- Choose Game Ready or Cinematic, open a category, click Add (or Add Set
+  for every free glass in the category).
+- Select a glass to edit its material, its drink and its effects.
+- Glasses spawn at the 3D cursor. The Glass Spacing slider re-spaces the
+  current selection live.
+
+Glasses, drinks and effects with a padlock are in the full version, and
+"Get Full Version" in the panel opens its store page. Installing the full
+version replaces this one, and your scenes carry over.
+
+GlassWareLibrary.blend here is an optional Asset Browser library holding
+the free glasses. The Addon does not need it.

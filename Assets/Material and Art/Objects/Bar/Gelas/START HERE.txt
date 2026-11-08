@@ -1,0 +1,61 @@
+GLASSWARE FREE · Drinking Glass Library & Editor Toolkit for Games & Film
+================================================================
+by Mark Peters
+
+A free sample of GlassWare: 15 of its 28 drinking glasses, each in a
+low-poly Game Ready and a high-poly Cinematic version, with the Blender
+Addon and raw models for any other tool.
+
+Blender Addon/            One-click Addon (.zip) with the free glasses,
+                          drinks and the editor tool bundled in. Install it
+                          from Blender's Add-ons preferences (or just drag
+                          the .zip in).
++++Raw Models (FBX + OBJ) and Textures/
+                          Plain .fbx / .obj and normal maps of the free
+                          glasses, for any other engine or DCC.
+
+VIDEO INSTALL GUIDE
+----------------------------------------------------------------
+Blender Addon:        https://youtu.be/c13MjpFDsg4
+
+WHAT IS FREE
+----------------------------------------------------------------
+Beer                Pub Pint, Stemmed Pilsner, Wheat Beer
+Wine & Champagne    Cabernet Wine, Classic Champagne, White Wine
+Cocktail            Margarita Saucer, Martini Cocktail, Zombie
+Whiskey & Spirits   Old Fashioned, Rocks Double, Rocks Standard
+Shot & Cordial      Marked Shot, Shooters Single, Timeless Shot
+
+12 drinks, the Carbonation, Ice Cubes, Condensation and Salt Rim
+effects, and the GlassWare editor.
+
+THE FULL VERSION
+----------------------------------------------------------------
+13 more glasses, 88 more drinks and 11 more effects: Foam, Crushed Ice,
+Fingerprints, Scratches, Dust, Lip Prints, Damage, Iridescence, Wine
+Legs, Film and Whipped Cream. Everything it adds already shows in the
+panel with a padlock.
+
+https://superhivemarket.com/products/glassware-drinking-glass-library-and-editor-toolkit
+
+Installing the full version replaces this one in Blender, and scenes made
+with GlassWare Free open in it unchanged.
+
+----------------------------------------------------------------
+- Game Ready = normal-mapped, for real-time / games.
+  Cinematic = modeled detail, for close-up renders.
+- Real-world scale, centimeters.
+- License terms (royalty-free, commercial use allowed) are in LICENSE.txt
+  next to this file.
+
+DISCLAIMER
+----------------------------------------------------------------
+GlassWare Free is provided "as is", without warranty of any kind, express
+or implied. To the maximum extent permitted by law, Mark Peters accepts no
+liability for any damages or losses arising from the use of (or the
+inability to use) this pack, including lost data, lost profits, or
+problems in the projects, engines or tools you use it with. Please keep
+backups and verify the assets meet your production's needs before
+relying on them.
+
+Thanks for trying GlassWare Free!
