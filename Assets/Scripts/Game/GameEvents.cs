@@ -4,6 +4,8 @@ public static class GameEvents
 {
     public static Action<string, string> ShowPopup;
     public static Action<string, string, float> ShowPopupWithDuration;
+    /// <summary>RPG-style dialogue box: (speakerName, body, duration, portraitId).</summary>
+    public static Action<string, string, float, string> ShowDialogueBox;
     public static Action PopupQueueFinished;
 
     public static Action InventoryChanged;

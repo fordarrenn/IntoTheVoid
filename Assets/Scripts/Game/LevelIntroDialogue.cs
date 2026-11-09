@@ -8,10 +8,12 @@ public class LevelIntroDialogue : MonoBehaviour
     [System.Serializable]
     public struct DialogueLine
     {
+        public string speakerName;
         public string title;
         [TextArea(2, 4)]
         public string body;
         public float duration;
+        public string portraitId;
     }
 
     [Header("Settings")]
@@ -21,9 +23,9 @@ public class LevelIntroDialogue : MonoBehaviour
     [Header("Dialogue Sequence")]
     [SerializeField] private DialogueLine[] lines = new DialogueLine[]
     {
-        new DialogueLine { title = "", body = "Ugh... my head...", duration = 2.5f },
-        new DialogueLine { title = "", body = "Where... am I?", duration = 2.5f },
-        new DialogueLine { title = "", body = "Is that a letter?", duration = 2.0f }
+        new DialogueLine { speakerName = "Altair", title = "", body = "Ugh... my head...", duration = 2.5f, portraitId = "altair_portrait" },
+        new DialogueLine { speakerName = "Altair", title = "", body = "Where... am I?", duration = 2.5f, portraitId = "altair_portrait" },
+        new DialogueLine { speakerName = "Altair", title = "", body = "Is that a letter?", duration = 2.0f, portraitId = "altair_portrait" }
     };
 
     private static bool _hasPlayedInSession = false;
@@ -65,7 +67,9 @@ public class LevelIntroDialogue : MonoBehaviour
         {
             foreach (var line in lines)
             {
-                GameEvents.ShowPopupWithDuration?.Invoke(line.title, line.body, line.duration);
+                string speaker = string.IsNullOrWhiteSpace(line.speakerName) ? "Altair" : line.speakerName;
+                string portrait = string.IsNullOrWhiteSpace(line.portraitId) ? "altair_portrait" : line.portraitId;
+                GameEvents.ShowDialogueBox?.Invoke(speaker, line.body, line.duration, portrait);
             }
         }
         else
@@ -86,9 +90,7 @@ public class LevelIntroDialogue : MonoBehaviour
     {
         var activeScene = SceneManager.GetActiveScene();
         if (activeScene.name == "Level_01")
-        {
             EnsureInScene();
-        }
 
         SceneManager.sceneLoaded += (scene, mode) =>
         {

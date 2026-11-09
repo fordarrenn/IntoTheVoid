@@ -10,16 +10,13 @@ public class PopupUI : MonoBehaviour
     public static PopupUI Instance { get; private set; }
     public static bool IsOpen { get; private set; }
 
-    [Header("Inner Dialogue / Subtitle Settings")]
+    [Header("RPG Dialogue Box Settings")]
     [SerializeField] float holdDuration = 2.5f;
     [SerializeField] float gapBetweenSubtitles = 0.15f;
-    [SerializeField] float bottomMargin = 30f;
-    [SerializeField] float horizontalPadding = 48f;
-    [SerializeField] int fontSize = 24;
-    [SerializeField] bool enableTextOutline = true;
-    [SerializeField] float outlineThickness = 2f;
-    [SerializeField] Color outlineColor = Color.black;
-    [SerializeField] bool enableTextShadow = false;
+    [SerializeField] string defaultSpeaker = "Altair";
+    [SerializeField] string defaultPortraitId = "altair_portrait";
+    [SerializeField] int dialogueFontSize = 24;
+    [SerializeField] int speakerNameFontSize = 22;
 
     // ========== Modal (existing dark popup) ==========
     private Canvas _canvas;
@@ -34,11 +31,20 @@ public class PopupUI : MonoBehaviour
     private int _openFrame = -1;
     private float _openTime = 0f;
 
-    // ========== Subtitle (bottom text) ==========
+    // ========== RPG Dialogue Box (bottom screen) ==========
     private string _currentSubtitle = "";
     private bool _showingSubtitle = false;
-    private readonly Queue<(string body, float duration)> _subtitleQueue = new();
+    private readonly Queue<(string speaker, string body, float duration, string portraitId)> _subtitleQueue = new();
     private Coroutine _subtitleCoroutine;
+
+    // Dialogue box UI elements
+    private Canvas _dialogueCanvas;
+    private GameObject _dialogueRoot;
+    private RawImage _portraitImage;
+    private Image _portraitFrame;
+    private TMP_Text _speakerNameText;
+    private TMP_Text _dialogueBodyText;
+    private readonly Dictionary<string, Texture2D> _portraitCache = new();
 
     // ========== Note / Letter UI (parchment) ==========
     private Canvas _noteCanvas;
@@ -86,9 +92,11 @@ public class PopupUI : MonoBehaviour
         GameEvents.ShowPopup += OnShowPopup;
         GameEvents.ShowPopupWithDuration += OnShowPopupWithDuration;
         GameEvents.ShowNote += OnShowNote;
+        GameEvents.ShowDialogueBox += OnShowDialogueBox;
 
         BuildModalUI();
         BuildNoteUI();
+        BuildDialogueBoxUI();
     }
 
     void OnDestroy()
@@ -96,11 +104,13 @@ public class PopupUI : MonoBehaviour
         GameEvents.ShowPopup -= OnShowPopup;
         GameEvents.ShowPopupWithDuration -= OnShowPopupWithDuration;
         GameEvents.ShowNote -= OnShowNote;
+        GameEvents.ShowDialogueBox -= OnShowDialogueBox;
 
         if (IsOpen) CleanupModal();
         if (_noteOpen) CleanupNote();
         if (_canvas != null) Destroy(_canvas.gameObject);
         if (_noteCanvas != null) Destroy(_noteCanvas.gameObject);
+        if (_dialogueCanvas != null) Destroy(_dialogueCanvas.gameObject);
         if (Instance == this) Instance = null;
     }
 
@@ -143,13 +153,13 @@ public class PopupUI : MonoBehaviour
     {
         if (string.IsNullOrWhiteSpace(title) || title.Equals("Locked", System.StringComparison.OrdinalIgnoreCase))
         {
-            EnqueueSubtitle(body, holdDuration);
+            EnqueueSubtitle(defaultSpeaker, body, holdDuration, defaultPortraitId);
         }
         else if (title.IndexOf("key", System.StringComparison.OrdinalIgnoreCase) >= 0 ||
                  (body != null && body.IndexOf("key", System.StringComparison.OrdinalIgnoreCase) >= 0 && title.Equals("Item Acquired", System.StringComparison.OrdinalIgnoreCase)))
         {
-            EnqueueSubtitle("This must be the key", 2.4f);
-            EnqueueSubtitle("I should head back to the elevator.", 2.8f);
+            EnqueueSubtitle(defaultSpeaker, "This must be the key", 2.4f, defaultPortraitId);
+            EnqueueSubtitle(defaultSpeaker, "I should head back to the elevator.", 2.8f, defaultPortraitId);
         }
         else
         {
@@ -160,8 +170,15 @@ public class PopupUI : MonoBehaviour
     void OnShowPopupWithDuration(string title, string body, float duration)
     {
         float dur = duration > 0f ? duration : holdDuration;
-        string text = string.IsNullOrWhiteSpace(title) ? body : title + "\n" + body;
-        EnqueueSubtitle(text, dur);
+        EnqueueSubtitle(defaultSpeaker, body, dur, defaultPortraitId);
+    }
+
+    void OnShowDialogueBox(string speaker, string body, float duration, string portraitId)
+    {
+        float dur = duration > 0f ? duration : holdDuration;
+        string spk = string.IsNullOrWhiteSpace(speaker) ? defaultSpeaker : speaker;
+        string pid = string.IsNullOrWhiteSpace(portraitId) ? defaultPortraitId : portraitId;
+        EnqueueSubtitle(spk, body, dur, pid);
     }
 
     void OnShowNote(string title, string body)
@@ -573,106 +590,256 @@ public class PopupUI : MonoBehaviour
     }
 
     // ================================================================
-    //  SUBTITLES (bottom-screen text, unchanged)
+    //  RPG DIALOGUE BOX (bottom-screen styled dialogue)
     // ================================================================
 
-    void EnqueueSubtitle(string body, float duration)
+    void EnqueueSubtitle(string speaker, string body, float duration, string portraitId)
     {
         if (string.IsNullOrWhiteSpace(body)) return;
 
         if (_showingSubtitle && string.Equals(_currentSubtitle, body, System.StringComparison.Ordinal))
-        {
             return;
-        }
 
         foreach (var item in _subtitleQueue)
         {
             if (string.Equals(item.body, body, System.StringComparison.Ordinal))
-            {
                 return;
-            }
         }
 
-        _subtitleQueue.Enqueue((body, duration));
+        _subtitleQueue.Enqueue((speaker, body, duration, portraitId));
 
         if (!_showingSubtitle && _subtitleCoroutine == null)
-        {
             _subtitleCoroutine = StartCoroutine(ShowNextSubtitleRoutine());
-        }
     }
 
     IEnumerator ShowNextSubtitleRoutine()
     {
         while (_subtitleQueue.Count > 0)
         {
-            var (body, duration) = _subtitleQueue.Dequeue();
+            var (speaker, body, duration, portraitId) = _subtitleQueue.Dequeue();
             _currentSubtitle = body;
             _showingSubtitle = true;
+
+            UpdateDialogueBoxContent(speaker, body, portraitId);
+            if (_dialogueCanvas != null)
+                _dialogueCanvas.gameObject.SetActive(true);
 
             yield return new WaitForSecondsRealtime(duration);
 
             if (_subtitleQueue.Count > 0 && gapBetweenSubtitles > 0f)
             {
                 _showingSubtitle = false;
+                if (_dialogueCanvas != null)
+                    _dialogueCanvas.gameObject.SetActive(false);
                 yield return new WaitForSecondsRealtime(gapBetweenSubtitles);
             }
         }
 
         _currentSubtitle = "";
         _showingSubtitle = false;
+        if (_dialogueCanvas != null)
+            _dialogueCanvas.gameObject.SetActive(false);
         _subtitleCoroutine = null;
 
         GameEvents.PopupQueueFinished?.Invoke();
     }
 
-    void OnGUI()
+    void UpdateDialogueBoxContent(string speaker, string body, string portraitId)
     {
-        if (!_showingSubtitle || string.IsNullOrEmpty(_currentSubtitle)) return;
+        if (_speakerNameText != null)
+            _speakerNameText.text = speaker ?? "";
 
-        GUIStyle style = new GUIStyle(GUI.skin.label);
-        style.fontSize = fontSize;
-        style.normal.textColor = Color.white;
-        style.alignment = TextAnchor.MiddleCenter;
-        style.wordWrap = true;
+        if (_dialogueBodyText != null)
+            _dialogueBodyText.text = body ?? "";
 
-        GUIContent content = new GUIContent(_currentSubtitle);
-        float maxAllowedWidth = Mathf.Max(100f, Screen.width - (horizontalPadding * 2f));
-        Vector2 unconstrained = style.CalcSize(content);
-
-        float textWidth = Mathf.Min(unconstrained.x, maxAllowedWidth);
-        float textHeight = style.CalcHeight(content, textWidth);
-        textHeight = Mathf.Max(textHeight, fontSize + 4f);
-
-        float textX = (Screen.width - textWidth) * 0.5f;
-        float textY = Screen.height - bottomMargin - textHeight;
-        Rect textRect = new Rect(textX, textY, textWidth, textHeight);
-
-        if (enableTextOutline && outlineThickness > 0f)
+        Texture2D portrait = LoadPortrait(portraitId);
+        if (_portraitImage != null)
         {
-            GUIStyle outlineStyle = new GUIStyle(style);
-            outlineStyle.normal.textColor = outlineColor;
-
-            float t = outlineThickness;
-            float diag = t * 0.7071f;
-
-            GUI.Label(new Rect(textRect.x - t, textRect.y, textRect.width, textRect.height), content, outlineStyle);
-            GUI.Label(new Rect(textRect.x + t, textRect.y, textRect.width, textRect.height), content, outlineStyle);
-            GUI.Label(new Rect(textRect.x, textRect.y - t, textRect.width, textRect.height), content, outlineStyle);
-            GUI.Label(new Rect(textRect.x, textRect.y + t, textRect.width, textRect.height), content, outlineStyle);
-
-            GUI.Label(new Rect(textRect.x - diag, textRect.y - diag, textRect.width, textRect.height), content, outlineStyle);
-            GUI.Label(new Rect(textRect.x + diag, textRect.y - diag, textRect.width, textRect.height), content, outlineStyle);
-            GUI.Label(new Rect(textRect.x - diag, textRect.y + diag, textRect.width, textRect.height), content, outlineStyle);
-            GUI.Label(new Rect(textRect.x + diag, textRect.y + diag, textRect.width, textRect.height), content, outlineStyle);
+            if (portrait != null)
+            {
+                _portraitImage.texture = portrait;
+                _portraitImage.color = Color.white;
+            }
+            else
+            {
+                _portraitImage.texture = null;
+                _portraitImage.color = new Color(0.12f, 0.14f, 0.20f, 0.6f);
+            }
         }
-        else if (enableTextShadow)
-        {
-            GUIStyle shadowStyle = new GUIStyle(style);
-            shadowStyle.normal.textColor = new Color(0f, 0f, 0f, 0.85f);
-            Rect shadowRect = new Rect(textRect.x + 1.5f, textRect.y + 1.5f, textRect.width, textRect.height);
-            GUI.Label(shadowRect, content, shadowStyle);
-        }
+    }
 
-        GUI.Label(textRect, content, style);
+    Texture2D LoadPortrait(string portraitId)
+    {
+        if (string.IsNullOrWhiteSpace(portraitId)) return null;
+
+        if (_portraitCache.TryGetValue(portraitId, out var cached))
+            return cached;
+
+        var tex = Resources.Load<Texture2D>("Portraits/" + portraitId);
+        _portraitCache[portraitId] = tex;
+        return tex;
+    }
+
+    // ================================================================
+    //  BUILD UI — RPG Dialogue Box
+    // ================================================================
+
+    void BuildDialogueBoxUI()
+    {
+        _dialogueCanvas = HorrorUI.Overlay("DialogueBoxCanvas", 115);
+        _dialogueCanvas.transform.SetParent(transform, false);
+
+        // Root container — anchored to bottom, ~80% screen width, 160px tall
+        _dialogueRoot = new GameObject("DialogueRoot", typeof(RectTransform));
+        var rootRt = _dialogueRoot.GetComponent<RectTransform>();
+        rootRt.SetParent(_dialogueCanvas.transform, false);
+        rootRt.anchorMin = new Vector2(0.10f, 0f);
+        rootRt.anchorMax = new Vector2(0.90f, 0f);
+        rootRt.pivot = new Vector2(0.5f, 0f);
+        rootRt.anchoredPosition = new Vector2(0f, 28f);
+        rootRt.sizeDelta = new Vector2(0f, 160f);
+        rootRt.localScale = Vector3.one;
+
+        // --- Border (behind panel, 2px bigger on each side) ---
+        var borderGo = new GameObject("Border",
+            typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        var borderImg = borderGo.GetComponent<Image>();
+        borderImg.sprite = HorrorUI.WhiteSprite;
+        borderImg.color = new Color(0.30f, 0.42f, 0.52f, 0.55f);
+        borderImg.raycastTarget = false;
+        var borderRt = borderGo.GetComponent<RectTransform>();
+        borderRt.SetParent(rootRt, false);
+        borderRt.anchorMin = Vector2.zero;
+        borderRt.anchorMax = Vector2.one;
+        borderRt.offsetMin = new Vector2(-2f, -2f);
+        borderRt.offsetMax = new Vector2(2f, 2f);
+        borderRt.localScale = Vector3.one;
+
+        // --- Main panel background ---
+        var panelGo = new GameObject("Panel",
+            typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        var panelImg = panelGo.GetComponent<Image>();
+        panelImg.sprite = HorrorUI.WhiteSprite;
+        panelImg.color = new Color(0.03f, 0.05f, 0.09f, 0.88f);
+        panelImg.raycastTarget = false;
+        var panelRt = panelGo.GetComponent<RectTransform>();
+        panelRt.SetParent(rootRt, false);
+        panelRt.anchorMin = Vector2.zero;
+        panelRt.anchorMax = Vector2.one;
+        panelRt.offsetMin = Vector2.zero;
+        panelRt.offsetMax = Vector2.zero;
+        panelRt.localScale = Vector3.one;
+
+        // --- Portrait frame (border) — 128x128, left-center ---
+        var portraitFrameGo = new GameObject("PortraitFrame",
+            typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        _portraitFrame = portraitFrameGo.GetComponent<Image>();
+        _portraitFrame.sprite = HorrorUI.WhiteSprite;
+        _portraitFrame.color = new Color(0.30f, 0.42f, 0.52f, 0.55f);
+        _portraitFrame.raycastTarget = false;
+        var portraitFrameRt = portraitFrameGo.GetComponent<RectTransform>();
+        portraitFrameRt.SetParent(panelRt, false);
+        portraitFrameRt.anchorMin = new Vector2(0f, 0.5f);
+        portraitFrameRt.anchorMax = new Vector2(0f, 0.5f);
+        portraitFrameRt.pivot = new Vector2(0f, 0.5f);
+        portraitFrameRt.anchoredPosition = new Vector2(14f, 0f);
+        portraitFrameRt.sizeDelta = new Vector2(128f, 128f);
+        portraitFrameRt.localScale = Vector3.one;
+
+        // --- Portrait image (inside frame, 3px inset) ---
+        var portraitGo = new GameObject("PortraitImage",
+            typeof(RectTransform), typeof(CanvasRenderer), typeof(RawImage));
+        _portraitImage = portraitGo.GetComponent<RawImage>();
+        _portraitImage.color = new Color(0.12f, 0.14f, 0.20f, 0.6f);
+        _portraitImage.raycastTarget = false;
+        var portraitRt = portraitGo.GetComponent<RectTransform>();
+        portraitRt.SetParent(portraitFrameRt, false);
+        portraitRt.anchorMin = Vector2.zero;
+        portraitRt.anchorMax = Vector2.one;
+        portraitRt.offsetMin = new Vector2(3f, 3f);
+        portraitRt.offsetMax = new Vector2(-3f, -3f);
+        portraitRt.localScale = Vector3.one;
+
+        // --- Body text (right of portrait) ---
+        var bodyGo = new GameObject("BodyText",
+            typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+        bodyGo.transform.SetParent(panelRt, false);
+        _dialogueBodyText = bodyGo.GetComponent<TextMeshProUGUI>();
+        if (HorrorUI.Font != null) _dialogueBodyText.font = HorrorUI.Font;
+        _dialogueBodyText.fontSize = dialogueFontSize;
+        _dialogueBodyText.color = new Color(0.93f, 0.93f, 0.93f, 1f);
+        _dialogueBodyText.fontWeight = FontWeight.Regular;
+        _dialogueBodyText.alignment = TextAlignmentOptions.MidlineLeft;
+        _dialogueBodyText.textWrappingMode = TextWrappingModes.Normal;
+        _dialogueBodyText.raycastTarget = false;
+        _dialogueBodyText.lineSpacing = 6f;
+        _dialogueBodyText.characterSpacing = 1f;
+        var bodyRt = bodyGo.GetComponent<RectTransform>();
+        bodyRt.SetParent(panelRt, false);
+        bodyRt.anchorMin = Vector2.zero;
+        bodyRt.anchorMax = Vector2.one;
+        bodyRt.offsetMin = new Vector2(158f, 16f);
+        bodyRt.offsetMax = new Vector2(-24f, -16f);
+        bodyRt.localScale = Vector3.one;
+
+        // --- Speaker name container (above panel, auto-sized) ---
+        var nameContainerGo = new GameObject("NameContainer",
+            typeof(RectTransform), typeof(CanvasRenderer), typeof(Image),
+            typeof(HorizontalLayoutGroup), typeof(ContentSizeFitter));
+        var nameContainerImg = nameContainerGo.GetComponent<Image>();
+        nameContainerImg.sprite = HorrorUI.WhiteSprite;
+        nameContainerImg.color = new Color(0.05f, 0.08f, 0.13f, 0.95f);
+        nameContainerImg.raycastTarget = false;
+        var nameContainerRt = nameContainerGo.GetComponent<RectTransform>();
+        nameContainerRt.SetParent(rootRt, false);
+        nameContainerRt.anchorMin = new Vector2(0f, 1f);
+        nameContainerRt.anchorMax = new Vector2(0f, 1f);
+        nameContainerRt.pivot = new Vector2(0f, 0f);
+        nameContainerRt.anchoredPosition = new Vector2(14f, 4f);
+        nameContainerRt.localScale = Vector3.one;
+
+        var nameHlg = nameContainerGo.GetComponent<HorizontalLayoutGroup>();
+        nameHlg.padding = new RectOffset(16, 16, 6, 6);
+        nameHlg.childAlignment = TextAnchor.MiddleCenter;
+        nameHlg.childForceExpandWidth = false;
+        nameHlg.childForceExpandHeight = false;
+
+        var nameCSF = nameContainerGo.GetComponent<ContentSizeFitter>();
+        nameCSF.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+        nameCSF.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+        // Name container border (behind name bg)
+        var nameBorderGo = new GameObject("NameBorder",
+            typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
+        var nameBorderImg = nameBorderGo.GetComponent<Image>();
+        nameBorderImg.sprite = HorrorUI.WhiteSprite;
+        nameBorderImg.color = new Color(0.30f, 0.42f, 0.52f, 0.55f);
+        nameBorderImg.raycastTarget = false;
+        var nameBorderRt = nameBorderGo.GetComponent<RectTransform>();
+        nameBorderRt.SetParent(nameContainerRt, false);
+        nameBorderRt.anchorMin = Vector2.zero;
+        nameBorderRt.anchorMax = Vector2.one;
+        nameBorderRt.offsetMin = new Vector2(-2f, -2f);
+        nameBorderRt.offsetMax = new Vector2(2f, 2f);
+        nameBorderRt.localScale = Vector3.one;
+        nameBorderGo.transform.SetAsFirstSibling();
+        var nameBorderLE = nameBorderGo.AddComponent<LayoutElement>();
+        nameBorderLE.ignoreLayout = true;
+
+        // Name text
+        var nameTextGo = new GameObject("NameText",
+            typeof(RectTransform), typeof(CanvasRenderer), typeof(TextMeshProUGUI));
+        nameTextGo.transform.SetParent(nameContainerGo.transform, false);
+        _speakerNameText = nameTextGo.GetComponent<TextMeshProUGUI>();
+        if (HorrorUI.Font != null) _speakerNameText.font = HorrorUI.Font;
+        _speakerNameText.fontSize = speakerNameFontSize;
+        _speakerNameText.color = new Color(0.95f, 0.97f, 1f, 1f);
+        _speakerNameText.fontWeight = FontWeight.Bold;
+        _speakerNameText.alignment = TextAlignmentOptions.Center;
+        _speakerNameText.textWrappingMode = TextWrappingModes.NoWrap;
+        _speakerNameText.raycastTarget = false;
+        _speakerNameText.characterSpacing = 3f;
+
+        _dialogueCanvas.gameObject.SetActive(false);
     }
 }
