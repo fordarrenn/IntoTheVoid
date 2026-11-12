@@ -11971,6 +11971,25 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 100315905}
   m_Mesh: {fileID: 0}
+--- !u!1 &103747995 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2203130528771347432, guid: 20986120528edf8489f3d1c9af3d4aed, type: 3}
+  m_PrefabInstance: {fileID: 1416337373}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &103748003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 103747995}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 10b26136ee37f4344a0283db60db5281, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::EnemyKillZone
+  playerTag: Player
+  freezeOnKill: 1
 --- !u!1 &105494291
 GameObject:
   m_ObjectHideFlags: 0
@@ -149507,6 +149526,77 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 744197286}
   m_Mesh: {fileID: 0}
+--- !u!1001 &744535613
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1330699968}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: 8a8f645a64a948145b3fb635e4d60b85, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.3
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 8a8f645a64a948145b3fb635e4d60b85, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.3
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 8a8f645a64a948145b3fb635e4d60b85, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 4.4179244
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 8a8f645a64a948145b3fb635e4d60b85, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -2.0974598
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 8a8f645a64a948145b3fb635e4d60b85, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 1.2392502
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 8a8f645a64a948145b3fb635e4d60b85, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 8a8f645a64a948145b3fb635e4d60b85, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 8a8f645a64a948145b3fb635e4d60b85, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 8a8f645a64a948145b3fb635e4d60b85, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 8a8f645a64a948145b3fb635e4d60b85, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 8a8f645a64a948145b3fb635e4d60b85, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 8a8f645a64a948145b3fb635e4d60b85, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: 8a8f645a64a948145b3fb635e4d60b85, type: 3}
+      propertyPath: m_Name
+      value: Coin_Circle
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 8a8f645a64a948145b3fb635e4d60b85, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 805117288}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 8a8f645a64a948145b3fb635e4d60b85, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 805117287}
+  m_SourcePrefab: {fileID: 100100000, guid: 8a8f645a64a948145b3fb635e4d60b85, type: 3}
 --- !u!1 &744540383
 GameObject:
   m_ObjectHideFlags: 0
@@ -155994,6 +156084,58 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: a3d03ee94258bde428c00402c0f52590, type: 3}
   m_PrefabInstance: {fileID: 805070791}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &805117283 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: 8a8f645a64a948145b3fb635e4d60b85, type: 3}
+  m_PrefabInstance: {fileID: 744535613}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &805117284 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 8a8f645a64a948145b3fb635e4d60b85, type: 3}
+  m_PrefabInstance: {fileID: 744535613}
+  m_PrefabAsset: {fileID: 0}
+--- !u!65 &805117287
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 805117283}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 7.5587144, y: 4.472185, z: 1.6357223}
+  m_Center: {x: 0.85514385, y: 0.8291288, z: 0.19677114}
+--- !u!114 &805117288
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 805117283}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 77a5d2a144ae0594286252b30833749b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ItemPickup
+  itemId: ElevatorCoin_02
+  displayName: Coin
+  amount: 1
+  showPopup: 1
+  pickupSound: {fileID: 0}
+  isElevatorKeyItem: 1
+  pickupHint: This must be the key.
+  elevatorHint: I should head back to the elevator.
+  triggersSave: 0
 --- !u!1 &805851331
 GameObject:
   m_ObjectHideFlags: 0
@@ -157781,9 +157923,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1e683fb3ddb4d9e4daa4d5ec425bbad4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ElevatorInteractable
-  requiredKeyId: Key_01
+  requiredKeyId: ElevatorCoin_02
   elevatorDoors: {fileID: 901117298}
-  lockedText: The elevator won't budge. I need a key.
+  lockedText: The elevator won't budge. I need a coin.
   promptText: Open Elevator
   elevatorDing: {fileID: 8300000, guid: 5266968a18bd3ee46a9167fb1e97b3e3, type: 3}
   chainNoise: {fileID: 8300000, guid: b97aeb27476ad5b469ca3a1ea5d2bfec, type: 3}
@@ -170269,6 +170411,11 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1408705431}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &944443401 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7793954241266878022, guid: cae88c15a15a3204694101f89b7f8e82, type: 3}
+  m_PrefabInstance: {fileID: 2658097805687048045}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &944814436 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 57c49e8a190293e4ea29367556994e9e, type: 3}
@@ -217847,6 +217994,7 @@ Transform:
   - {fileID: 1548877699}
   - {fileID: 522894674}
   - {fileID: 969052803}
+  - {fileID: 805117284}
   m_Father: {fileID: 359624826}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!4 &1331646737 stripped
@@ -229261,10 +229409,17 @@ PrefabInstance:
       propertyPath: 'waypoints.Array.data[15]'
       value: 
       objectReference: {fileID: 1009448691}
+    - target: {fileID: 4432048546625132914, guid: 20986120528edf8489f3d1c9af3d4aed, type: 3}
+      propertyPath: m_IsTrigger
+      value: 1
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 2203130528771347432, guid: 20986120528edf8489f3d1c9af3d4aed, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 103748003}
   m_SourcePrefab: {fileID: 100100000, guid: 20986120528edf8489f3d1c9af3d4aed, type: 3}
 --- !u!1001 &1416769968
 PrefabInstance:
@@ -245534,6 +245689,23 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7449623085619928316, guid: cae88c15a15a3204694101f89b7f8e82, type: 3}
   m_PrefabInstance: {fileID: 2658097805687048045}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1582756080
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 944443401}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cf28ba952ce9d564c862320c51aba3bf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerDeath
+  deathMessage: YOU'RE DEAD
+  fadeDuration: 1.2
+  holdDuration: 2.5
+  reloadScene: Level_01
+  deathSfx: {fileID: 0}
 --- !u!1 &1585023427
 GameObject:
   m_ObjectHideFlags: 0
@@ -336306,7 +336478,10 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 7793954241266878022, guid: cae88c15a15a3204694101f89b7f8e82, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1582756080}
   m_SourcePrefab: {fileID: 100100000, guid: cae88c15a15a3204694101f89b7f8e82, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
