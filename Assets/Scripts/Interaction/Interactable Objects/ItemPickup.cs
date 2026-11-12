@@ -11,6 +11,12 @@ public class ItemPickup : MonoBehaviour, IInteractable
     [SerializeField] bool showPopup = true;
     [SerializeField] AudioSource pickupSound;
 
+    [Header("Elevator Key Item")]
+    [Tooltip("When true, picking up this item shows the 'head to the elevator' hint, even if the name doesn't contain 'key'.")]
+    [SerializeField] bool isElevatorKeyItem = false;
+    [SerializeField] string pickupHint   = "This must be the key.";
+    [SerializeField] string elevatorHint = "I should head back to the elevator.";
+
     [Header("Saving")]
     [SerializeField] bool triggersSave = false;
 
@@ -27,13 +33,14 @@ public class ItemPickup : MonoBehaviour, IInteractable
         if (PlayerInventory.Instance != null)
             PlayerInventory.Instance.Add(itemId, amount);
 
-        bool isKeyItem = (itemId != null && itemId.IndexOf("key", System.StringComparison.OrdinalIgnoreCase) >= 0) ||
+        bool isKeyItem = isElevatorKeyItem ||
+                         (itemId != null && itemId.IndexOf("key", System.StringComparison.OrdinalIgnoreCase) >= 0) ||
                          (displayName != null && displayName.IndexOf("key", System.StringComparison.OrdinalIgnoreCase) >= 0);
 
         if (isKeyItem)
         {
-            GameEvents.ShowPopupWithDuration?.Invoke("", "This must be the key", 2.4f);
-            GameEvents.ShowPopupWithDuration?.Invoke("", "I should head back to the elevator.", 2.8f);
+            GameEvents.ShowPopupWithDuration?.Invoke("", pickupHint, 2.4f);
+            GameEvents.ShowPopupWithDuration?.Invoke("", elevatorHint, 2.8f);
         }
         else if (showPopup)
         {
