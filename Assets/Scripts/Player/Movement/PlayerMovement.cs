@@ -34,6 +34,8 @@ public class PlayerMovement : MonoBehaviour
     int _currentStepIndex = 0;
     float _stepTimer = 0f;
     float _idleTime = 0f;
+    float _groundedTimer = 0f;
+    bool _wasIdle = true;
 
     private bool _uiBlocking = false;
 
@@ -145,7 +147,7 @@ public class PlayerMovement : MonoBehaviour
         {
             moveInput = Vector2.zero;
             animator.SetBool(walkBoolHash, false);
-            _stepTimer = 0.08f;
+            _wasIdle = true;
             return;
         }
 
@@ -153,7 +155,7 @@ public class PlayerMovement : MonoBehaviour
         {
             moveInput = Vector2.zero;
             animator.SetBool(walkBoolHash, false);
-            _stepTimer = 0.08f;
+            _wasIdle = true;
             return;
         }
 
@@ -179,10 +181,23 @@ public class PlayerMovement : MonoBehaviour
 
     void UpdateFootsteps(bool isWalking)
     {
-        bool isMovingGrounded = isWalking && controller.isGrounded;
+        // Buffer grounded state to avoid micro-airborne flicker on mesh seams/slopes
+        if (controller.isGrounded)
+            _groundedTimer = 0.15f;
+        else
+            _groundedTimer -= Time.deltaTime;
+
+        bool isMovingGrounded = isWalking && (_groundedTimer > 0f);
 
         if (isMovingGrounded)
         {
+            if (_wasIdle)
+            {
+                // Initial step delay to match animation before first foot lands
+                _stepTimer = stepInterval * 0.45f;
+                _wasIdle = false;
+            }
+
             _idleTime = 0f;
             _stepTimer -= Time.deltaTime;
             if (_stepTimer <= 0f)
@@ -193,13 +208,14 @@ public class PlayerMovement : MonoBehaviour
         else
         {
             _idleTime += Time.deltaTime;
+            if (_idleTime > 0.2f)
+            {
+                _wasIdle = true;
+            }
             if (_idleTime > 1.5f)
             {
                 _currentStepIndex = 0;
             }
-
-            if (_stepTimer > 0.08f)
-                _stepTimer = 0.08f;
         }
     }
 
