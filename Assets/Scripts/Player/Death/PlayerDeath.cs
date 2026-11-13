@@ -26,11 +26,17 @@ public class PlayerDeath : MonoBehaviour
     [SerializeField] AudioClip deathSfx;
 
     private bool _isDead = false;
+    private bool _isInvulnerable = false;
     private Canvas _deathCanvas;
     private Image _black;
     private TextMeshProUGUI _text;
 
     public bool IsDead => _isDead;
+    public bool IsInvulnerable
+    {
+        get => _isInvulnerable;
+        set => _isInvulnerable = value;
+    }
 
     void Awake()
     {
@@ -62,7 +68,7 @@ public class PlayerDeath : MonoBehaviour
     /// </summary>
     public void Die()
     {
-        if (_isDead) return;
+        if (_isDead || _isInvulnerable) return;
         _isDead = true;
 
         StartCoroutine(DeathSequence());
