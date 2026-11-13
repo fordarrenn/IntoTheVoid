@@ -40,6 +40,14 @@ public class PlayerDeath : MonoBehaviour
             return;
         }
         Instance = this;
+
+        if (deathSfx == null)
+            deathSfx = Resources.Load<AudioClip>("Audio/SFX/death_sfx") ?? Resources.Load<AudioClip>("Audio/death_sfx");
+#if UNITY_EDITOR
+        if (deathSfx == null)
+            deathSfx = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/SFX/death_sfx.mp3")
+                      ?? UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/death_sfx.mp3");
+#endif
     }
 
     void OnDestroy()
