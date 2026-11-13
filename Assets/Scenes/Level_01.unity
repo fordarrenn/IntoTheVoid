@@ -53825,7 +53825,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: caed8b4b8becea542a12a9c9e5cd149d, type: 2}
+  - {fileID: 2100000, guid: 391e8a2d38bd170448ca7c80d62a0f4c, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -89126,7 +89126,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  - {fileID: 2100000, guid: 391e8a2d38bd170448ca7c80d62a0f4c, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -90079,7 +90079,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DoorInteract
   targetDoor: {fileID: 1880257571}
-  promptText: Open the door
+  openPromptText: Open the door
+  closePromptText: Close the door
   doorSfx: {fileID: 0}
 --- !u!65 &1155851527
 BoxCollider:
@@ -116002,6 +116003,9 @@ MonoBehaviour:
   amount: 1
   showPopup: 1
   pickupSound: {fileID: 0}
+  isElevatorKeyItem: 0
+  pickupHint: This must be the key.
+  elevatorHint: I should head back to the elevator.
   triggersSave: 0
 --- !u!65 &1584219612
 BoxCollider:
@@ -155048,7 +155052,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 31321ba15b8f8eb4c954353edc038b1d, type: 2}
+  - {fileID: 2100000, guid: 391e8a2d38bd170448ca7c80d62a0f4c, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
