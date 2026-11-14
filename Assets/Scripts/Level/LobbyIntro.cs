@@ -14,9 +14,12 @@ public class LobbyIntro : MonoBehaviour
     [SerializeField] private float fadeInDuration = 2f;
     [SerializeField] private float extraTitleDuration = 2f;
 
+    private static LobbyIntro _instance;
+
     private Canvas _stingCanvas;
     private Image _black;
     private TextMeshProUGUI _title;
+    private bool _started = false;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void AutoInit()
@@ -41,8 +44,30 @@ public class LobbyIntro : MonoBehaviour
         }
     }
 
+    private void Awake()
+    {
+        if (_instance != null && _instance != this)
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        _instance = this;
+        EnsureStingUi();
+        if (_black != null)
+            _black.color = HorrorUI.Bg;
+    }
+
+    private void OnDestroy()
+    {
+        if (_instance == this)
+            _instance = null;
+    }
+
     private void Start()
     {
+        if (_instance != this || _started) return;
+        _started = true;
         StartCoroutine(IntroRoutine());
     }
 

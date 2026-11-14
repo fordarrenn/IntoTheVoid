@@ -28,6 +28,8 @@ public class ElevatorInteractable : MonoBehaviour, IInteractable
 
     public static bool AcceptsMenuReturn { get; private set; }
 
+    private static bool _sequenceRunning = false;
+
     private bool _unlocked = false;
     private bool _returnReady;
     private float _lastLockedPromptTime = -999f;
@@ -38,6 +40,9 @@ public class ElevatorInteractable : MonoBehaviour, IInteractable
 
     void Awake()
     {
+        _sequenceRunning = false;
+        AcceptsMenuReturn = false;
+
         if (elevatorDoors == null)
             elevatorDoors = GetComponent<ElevatorDoors>() ?? GetComponentInParent<ElevatorDoors>() ?? GetComponentInChildren<ElevatorDoors>();
 
@@ -52,13 +57,22 @@ public class ElevatorInteractable : MonoBehaviour, IInteractable
         }
     }
 
-    public string GetPrompt() => _unlocked ? "" : promptText;
+    void OnDestroy()
+    {
+        if (_unlocked)
+        {
+            _sequenceRunning = false;
+            AcceptsMenuReturn = false;
+        }
+    }
 
-    public bool CanInteract(GameObject _) => !_unlocked;
+    public string GetPrompt() => (_unlocked || _sequenceRunning) ? "" : promptText;
+
+    public bool CanInteract(GameObject _) => !_unlocked && !_sequenceRunning;
 
     public void Interact(GameObject interactor)
     {
-        if (_unlocked) return;
+        if (_unlocked || _sequenceRunning) return;
 
         if (PlayerInventory.Instance != null && PlayerInventory.Instance.Has(requiredKeyId))
             BeginSequence(true);
@@ -73,13 +87,27 @@ public class ElevatorInteractable : MonoBehaviour, IInteractable
     void Update()
     {
         // Shortcut to trigger transition (works in Editor and standalone play)
-        if (!_unlocked && (Input.GetKeyDown(KeyCode.F8) || (Keyboard.current != null && Keyboard.current.f8Key.wasPressedThisFrame)))
+        if (!_unlocked && !_sequenceRunning && (Input.GetKeyDown(KeyCode.F8) || (Keyboard.current != null && Keyboard.current.f8Key.wasPressedThisFrame)) && ShouldHandleF8Shortcut())
         {
             BeginSequence(false);
         }
 
         if (!_returnReady || !EscapePressed()) return;
         ReturnToMenu();
+    }
+
+    bool ShouldHandleF8Shortcut()
+    {
+        if (SceneManager.GetActiveScene().name != "Level_02" || requiredKeyId == "ElevatorCoin_02")
+            return true;
+
+        var elevators = Object.FindObjectsByType<ElevatorInteractable>(FindObjectsSortMode.None);
+        for (int i = 0; i < elevators.Length; i++)
+        {
+            if (elevators[i] != null && elevators[i].isActiveAndEnabled && elevators[i].requiredKeyId == "ElevatorCoin_02")
+                return false;
+        }
+        return true;
     }
 
     static bool EscapePressed()
@@ -106,8 +134,9 @@ public class ElevatorInteractable : MonoBehaviour, IInteractable
 
     void BeginSequence(bool consumeKey)
     {
-        if (_unlocked) return;
+        if (_unlocked || _sequenceRunning) return;
         _unlocked = true;
+        _sequenceRunning = true;
 
         if (consumeKey && PlayerInventory.Instance != null)
             PlayerInventory.Instance.Remove(requiredKeyId);
@@ -131,18 +160,33 @@ public class ElevatorInteractable : MonoBehaviour, IInteractable
         for (int i = 0; i < triggers.Length; i++)
             triggers[i].enabled = false;
 
+        string currentScene = SceneManager.GetActiveScene().name;
+        string next = string.IsNullOrEmpty(targetScene)
+            ? (currentScene == "Level_02" ? "Lobby" : "Level_02")
+            : targetScene;
+
         ResolveClips();
         EnsureListener();
         yield return LoadClip(elevatorDing);
         yield return PlayThrough(elevatorDing, 1f);
 
-        // Fade to black (end of Level 1)
+        // Fade to black
         yield return FadeBlack(fadeDuration);
+
+        // For Level 2 -> Lobby, hand off directly to LobbyIntro so title UI & transition SFX play once in Lobby
+        if (next == "Lobby" || currentScene == "Level_02")
+        {
+            Debug.Log($"[ElevatorInteractable] Transitioning from {currentScene} to scene: '{next}'");
+            _sequenceRunning = false;
+            AcceptsMenuReturn = false;
+            SceneManager.LoadScene(next);
+            yield break;
+        }
 
         // Show UI overlay (full screen) at end of Level
         yield return ShowTitle(0.45f);
 
-        // Play transition SFX while UI is visible (e.g. custom transition SFX for Lobby, or chain noise for Level 2)
+        // Play transition SFX while UI is visible (e.g. chain noise for Level 2)
         AudioClip sfxToPlay = transitionSfx;
         if (sfxToPlay == null && playChainNoise)
             sfxToPlay = chainNoise;
@@ -156,14 +200,9 @@ public class ElevatorInteractable : MonoBehaviour, IInteractable
         // Keep UI for 3 seconds
         yield return new WaitForSecondsRealtime(3f);
 
-        // Load target scene (defaults to Level_02 for Level_01, or configured next scene like Lobby for Level_02)
-        string next = targetScene;
-        if (string.IsNullOrEmpty(next))
-        {
-            string currentScene = SceneManager.GetActiveScene().name;
-            next = currentScene == "Level_02" ? "Lobby" : "Level_02";
-        }
-        Debug.Log($"[ElevatorInteractable] Transitioning from {SceneManager.GetActiveScene().name} to scene: '{next}'");
+        Debug.Log($"[ElevatorInteractable] Transitioning from {currentScene} to scene: '{next}'");
+        _sequenceRunning = false;
+        AcceptsMenuReturn = false;
         SceneManager.LoadScene(next);
     }
 
@@ -209,8 +248,6 @@ public class ElevatorInteractable : MonoBehaviour, IInteractable
             elevatorDing = Resources.Load<AudioClip>("Audio/SFX/elevator_ding") ?? Resources.Load<AudioClip>("Audio/elevator_ding");
         if (playChainNoise && chainNoise == null)
             chainNoise = Resources.Load<AudioClip>("Audio/SFX/chain_noise") ?? Resources.Load<AudioClip>("Audio/chain_noise");
-        if (transitionSfx == null)
-            transitionSfx = Resources.Load<AudioClip>("Audio/SFX/lobby_transition_sfx") ?? Resources.Load<AudioClip>("Audio/lobby_transition_sfx");
 
 #if UNITY_EDITOR
         if (elevatorDing == null)
@@ -219,9 +256,6 @@ public class ElevatorInteractable : MonoBehaviour, IInteractable
         if (playChainNoise && chainNoise == null)
             chainNoise = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/SFX/chain_noise.MP3")
                          ?? UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/chain_noise.MP3");
-        if (transitionSfx == null)
-            transitionSfx = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/SFX/lobby_transition_sfx.mp3")
-                            ?? UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Resources/Audio/SFX/lobby_transition_sfx.mp3");
 #endif
     }
 
