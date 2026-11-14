@@ -2933,7 +2933,7 @@ MonoBehaviour:
   elevatorDing: {fileID: 8300000, guid: 5266968a18bd3ee46a9167fb1e97b3e3, type: 3}
   chainNoise: {fileID: 8300000, guid: b97aeb27476ad5b469ca3a1ea5d2bfec, type: 3}
   fadeDuration: 1.5
-  transitionSfx: {fileID: 8300000, guid: 863d73ea5f1647bf9d039bfd5a60388e, type: 3}
+  transitionSfx: {fileID: 0}
   levelTitle: LOBBY
   playChainNoise: 0
   targetScene: Lobby
@@ -161311,7 +161311,7 @@ MonoBehaviour:
   elevatorDing: {fileID: 8300000, guid: 5266968a18bd3ee46a9167fb1e97b3e3, type: 3}
   chainNoise: {fileID: 8300000, guid: b97aeb27476ad5b469ca3a1ea5d2bfec, type: 3}
   fadeDuration: 1.5
-  transitionSfx: {fileID: 8300000, guid: 863d73ea5f1647bf9d039bfd5a60388e, type: 3}
+  transitionSfx: {fileID: 0}
   levelTitle: LOBBY
   playChainNoise: 0
   targetScene: Lobby

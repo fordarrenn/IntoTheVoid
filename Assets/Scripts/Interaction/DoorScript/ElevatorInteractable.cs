@@ -48,6 +48,7 @@ public class ElevatorInteractable : MonoBehaviour, IInteractable
             if (string.IsNullOrEmpty(levelTitle) || levelTitle.Contains("LEVEL 2"))
                 levelTitle = "LOBBY";
             playChainNoise = false;
+            transitionSfx = null; // In Level 2 -> Lobby, audio plays in LobbyIntro (Option A)
         }
     }
 
