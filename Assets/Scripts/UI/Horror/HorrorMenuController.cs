@@ -176,7 +176,7 @@ public class HorrorMenuController : MonoBehaviour
         _title = HorrorUI.Label(mark.transform, "Title", "", 18, HorrorUI.Active, TextAlignmentOptions.Center, 22f);
         var titleRt = _title.rectTransform;
         titleRt.anchorMin = new Vector2(0f, 0f);
-        titleRt.anchorMax = new Vector2(1f, 0.28f);
+        titleRt.anchorMax = new Vector2(1f, 1f);
         titleRt.offsetMin = titleRt.offsetMax = Vector2.zero;
 
         var navGo = new GameObject("Nav", typeof(RectTransform), typeof(VerticalLayoutGroup));
@@ -225,15 +225,11 @@ public class HorrorMenuController : MonoBehaviour
             return;
         }
 
-        bool showTitle = screen == Screen.Settings;
+        bool showTitle = false;
         if (_title != null)
-        {
-            _title.gameObject.SetActive(showTitle);
-            if (showTitle)
-                _title.text = "SETTINGS";
-        }
+            _title.gameObject.SetActive(false);
 
-        bool showLogo = mode == Mode.MainMenu && screen != Screen.Play;
+        bool showLogo = mode == Mode.MainMenu && screen == Screen.Main;
 
         float markH = 0f;
         if (_sigil != null)
@@ -322,8 +318,7 @@ public class HorrorMenuController : MonoBehaviour
             },
             Screen.Settings => new List<Item>
             {
-                new() { Id = "controls", Label = "Controls", Activate = () => Show(Screen.Controls) },
-                new() { Id = "back", Label = "Back", Activate = () => Show(mode == Mode.Pause ? Screen.Pause : Screen.Main) }
+                new() { Id = "controls", Label = "Controls", Activate = () => Show(Screen.Controls) }
             },
             Screen.Controls => new List<Item>(),
             _ => new List<Item>
