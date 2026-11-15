@@ -26,6 +26,7 @@ public static class HorrorUI
     static Sprite _sigil;
     static Sprite _white;
     static Sprite _needle;
+    static Sprite _arrow;
 
     public static Vector2 PointerScreen()
     {
@@ -78,6 +79,51 @@ public static class HorrorUI
             _needle = Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 100f);
             return _needle;
         }
+    }
+
+    public static Sprite ArrowSprite
+    {
+        get
+        {
+            if (_arrow != null) return _arrow;
+            const int size = 48;
+            const float radius = 1.35f;
+            var tex = new Texture2D(size, size, TextureFormat.RGBA32, false);
+            tex.filterMode = FilterMode.Bilinear;
+            tex.wrapMode = TextureWrapMode.Clamp;
+
+            var pixels = new Color[size * size];
+            var tip = new Vector2(23.5f, 37f);
+            var bottom = new Vector2(23.5f, 10f);
+            var left = new Vector2(15f, 28.5f);
+            var right = new Vector2(32f, 28.5f);
+
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    var p = new Vector2(x, y);
+                    float d = Mathf.Min(
+                        DistToSegment(p, bottom, tip),
+                        Mathf.Min(DistToSegment(p, tip, left), DistToSegment(p, tip, right)));
+                    float a = Mathf.Clamp01(radius + 0.5f - d);
+                    pixels[y * size + x] = new Color(1f, 1f, 1f, a);
+                }
+            }
+
+            tex.SetPixels(pixels);
+            tex.Apply();
+            _arrow = Sprite.Create(tex, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f), 100f);
+            return _arrow;
+        }
+    }
+
+    static float DistToSegment(Vector2 p, Vector2 a, Vector2 b)
+    {
+        Vector2 ab = b - a;
+        float lenSq = ab.sqrMagnitude;
+        float t = lenSq > 0.0001f ? Mathf.Clamp01(Vector2.Dot(p - a, ab) / lenSq) : 0f;
+        return Vector2.Distance(p, a + t * ab);
     }
 
     public static RectTransform Stretch(GameObject go, Transform parent)
