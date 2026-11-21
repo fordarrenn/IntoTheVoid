@@ -249,7 +249,7 @@ public sealed class TwoSidedWallMaterial : MonoBehaviour
         mesh.RecalculateBounds();
 
         renderer.sharedMaterial = material;
-        renderer.enabled = material != null;
+        renderer.enabled = true;
         renderer.shadowCastingMode = ShadowCastingMode.Off;
         renderer.receiveShadows = true;
     }
