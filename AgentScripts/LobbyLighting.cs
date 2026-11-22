@@ -173,4 +173,19 @@ public static class LobbyLighting
         Save(scene);
         return 3 + practicals;
     }
+
+    public static int ApplyTicket08()
+    {
+        var scene = OpenLobby();
+        var warm = new Color(1f, 0.72f, 0.42f, 1f);
+
+        PlaceFill(scene, "FillPoint_KoridorPeghubung_01", new Vector3(-40.4f, 2.8f, -33.4f), warm, 0.45f, 5f, 0.85f, 1f, 1.5f, 61);
+        PlaceFill(scene, "FillPoint_RuangStaff_01", new Vector3(-40.4f, 2.8f, -23.1f), warm, 0.45f, 5f, 0.85f, 1f, 1.5f, 62);
+        PlaceFill(scene, "FillPoint_Janitor_01", new Vector3(-29.35f, 2.4f, -32.9f), warm, 0.35f, 3.5f, 0.9f, 1f, 1.6f, 63);
+        PlaceFill(scene, "FillPoint_Lift_01", new Vector3(-30.95f, 2.4f, -29.83f), warm, 0.3f, 2.5f, 0.9f, 1f, 1.6f, 64);
+        PlaceFill(scene, "FillPoint_Tangga_01", new Vector3(-30.5f, 2.4f, -24.5f), warm, 0.35f, 4f, 0.9f, 1f, 1.6f, 65);
+
+        Save(scene);
+        return 5;
+    }
 }

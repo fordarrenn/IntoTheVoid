@@ -4,10 +4,10 @@
 
 **Blocked by:** 01 — Dark Lobby baseline and one flickering fill
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Each listed space has exactly one tight shadowless point.
-- [ ] The spaces stay dim enough to feel threatening; none is pitch black or washed out.
-- [ ] The Lift buttons keep flickering and are not washed out by the Lift point.
-- [ ] No shadow casters are added.
-- [ ] Each space reads from its fixed camera(s) without wall bleed beyond intended doorways.
+- [x] Each listed space has exactly one tight shadowless point.
+- [x] The spaces stay dim enough to feel threatening; none is pitch black or washed out.
+- [x] The Lift buttons keep flickering and are not washed out by the Lift point.
+- [x] No shadow casters are added.
+- [x] Each space reads from its fixed camera(s) without wall bleed beyond intended doorways.
