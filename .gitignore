@@ -13,3 +13,4 @@
 *.pidb
 *.booproj
 *.svd
+test-results.xml

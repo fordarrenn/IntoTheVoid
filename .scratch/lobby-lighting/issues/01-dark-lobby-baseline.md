@@ -4,10 +4,10 @@
 
 **Blocked by:** None (can start immediately)
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] The Lobby renders dark under flat near-black ambient; fog and post-processing stay off; the directional is disabled but still present.
-- [ ] One warm fill light creates a visible local pool and flickers subtly; it adds no shadows.
-- [ ] The flicker evaluator has EditMode tests proving determinism, declared bounds, and steady-versus-flicker behaviour; the suite passes.
-- [ ] The fill is placed at an intended fixture point and is reusable as a lighting type.
-- [ ] No baked lighting is introduced and no shared material is modified.
+- [x] The Lobby renders dark under flat near-black ambient; fog and post-processing stay off; the directional is disabled but still present.
+- [x] One warm fill light creates a visible local pool and flickers subtly; it adds no shadows.
+- [x] The flicker evaluator has EditMode tests proving determinism, declared bounds, and steady-versus-flicker behaviour; the suite passes.
+- [x] The fill is placed at an intended fixture point and is reusable as a lighting type.
+- [x] No baked lighting is introduced and no shared material is modified.

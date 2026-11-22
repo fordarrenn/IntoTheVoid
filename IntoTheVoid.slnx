@@ -1,4 +1,6 @@
 ﻿<Solution>
   <Project Path="Assembly-CSharp.csproj" />
+  <Project Path="IntoTheVoid.Lighting.Tests.csproj" />
+  <Project Path="IntoTheVoid.Lighting.csproj" />
   <Project Path="Assembly-CSharp-Editor.csproj" />
 </Solution>
