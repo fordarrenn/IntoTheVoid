@@ -121,4 +121,56 @@ public static class LobbyLighting
         Save(scene);
         return 3;
     }
+
+    static int ApplyPractical(string materialPathFragment, int seed, float minMultiplier, float maxMultiplier, float speed)
+    {
+        int applied = 0;
+
+        foreach (var renderer in Object.FindObjectsByType<Renderer>(FindObjectsInactive.Include))
+        {
+            var materials = renderer.sharedMaterials;
+            for (int i = 0; i < materials.Length; i++)
+            {
+                var material = materials[i];
+                if (material == null)
+                    continue;
+
+                if (!AssetDatabase.GetAssetPath(material).Contains(materialPathFragment))
+                    continue;
+
+                if (renderer.GetComponent<LightFlicker>() != null)
+                    continue;
+
+                var flicker = renderer.gameObject.AddComponent<LightFlicker>();
+                var so = new SerializedObject(flicker);
+                so.FindProperty("emissionTarget").objectReferenceValue = renderer;
+                so.FindProperty("emissionMaterialIndex").intValue = i;
+                so.FindProperty("settings.mode").enumValueIndex = (int)LightFlicker.Mode.Flicker;
+                so.FindProperty("settings.minMultiplier").floatValue = minMultiplier;
+                so.FindProperty("settings.maxMultiplier").floatValue = maxMultiplier;
+                so.FindProperty("settings.speed").floatValue = speed;
+                so.FindProperty("settings.seed").intValue = seed;
+                so.ApplyModifiedPropertiesWithoutUndo();
+                applied++;
+                break;
+            }
+        }
+
+        return applied;
+    }
+
+    public static int ApplyTicket07()
+    {
+        var scene = OpenLobby();
+
+        PlaceHero(scene, "HeroSpot_Restaurant_01", new Vector3(-28.5f, 2.4f, -21f), 2f, 10f, 70f);
+        PlaceHero(scene, "HeroSpot_Restaurant_02", new Vector3(-20f, 2.4f, -20f), 2f, 10f, 70f);
+        PlaceFill(scene, "FillPoint_Restaurant_01", new Vector3(-24f, 2.2f, -22.5f),
+            new Color(1f, 0.72f, 0.42f, 1f), 0.5f, 4f, 0.8f, 1f, 1.8f, 53);
+
+        int practicals = ApplyPractical("JukeBox", 71, 0.7f, 1f, 1.2f);
+
+        Save(scene);
+        return 3 + practicals;
+    }
 }

@@ -4,10 +4,10 @@
 
 **Blocked by:** 01 — Dark Lobby baseline and one flickering fill; 02 — Lobby hero lighting and warm chandeliers; 04 — Emissive practicals flicker safely
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Two hero spots create table pools; one warm fill softens the room.
-- [ ] Aisles stay dark.
-- [ ] The jukebox screen flickers through the safe per-renderer practical path; shared materials are untouched.
-- [ ] No additional shadow casters are added beyond the two hero spots.
-- [ ] The room reads from its fixed camera(s) without wall bleed.
+- [x] Two hero spots create table pools; one warm fill softens the room.
+- [x] Aisles stay dark.
+- [x] The jukebox screen flickers through the safe per-renderer practical path; shared materials are untouched.
+- [x] No additional shadow casters are added beyond the two hero spots.
+- [x] The room reads from its fixed camera(s) without wall bleed.
