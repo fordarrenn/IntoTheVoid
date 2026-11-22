@@ -188,4 +188,68 @@ public static class LobbyLighting
         Save(scene);
         return 5;
     }
+
+    static readonly string[] Areas =
+    {
+        "Lobby", "Ballroom", "Restaurant & Bar", "Toilet", "Koridor",
+        "Koridor Penghubung", "Ruang Staff", "Janitor", "Lift", "Tangga", "Global"
+    };
+
+    static string AreaFor(string name)
+    {
+        if (name == "Directional Light") return "Global";
+        if (name.Contains("KoridorPeghubung")) return "Koridor Penghubung";
+        if (name.Contains("Lobby")) return "Lobby";
+        if (name.Contains("Ballroom")) return "Ballroom";
+        if (name.Contains("Restaurant")) return "Restaurant & Bar";
+        if (name.Contains("Toilet")) return "Toilet";
+        if (name.Contains("Koridor")) return "Koridor";
+        if (name.Contains("RuangStaff")) return "Ruang Staff";
+        if (name.Contains("Janitor")) return "Janitor";
+        if (name.Contains("Lift")) return "Lift";
+        if (name.Contains("Tangga")) return "Tangga";
+        return null;
+    }
+
+    public static string OrganizeLighting()
+    {
+        var scene = OpenLobby();
+
+        var root = GameObject.Find("Lighting");
+        if (root == null)
+            root = new GameObject("Lighting");
+        root.transform.SetParent(null, true);
+
+        var parents = new System.Collections.Generic.Dictionary<string, Transform>();
+        foreach (var area in Areas)
+        {
+            var existing = root.transform.Find(area);
+            var go = existing != null ? existing.gameObject : new GameObject(area);
+            go.transform.SetParent(root.transform, false);
+            parents[area] = go.transform;
+        }
+
+        var counts = new System.Collections.Generic.Dictionary<string, int>();
+
+        foreach (var light in Object.FindObjectsByType<Light>(FindObjectsInactive.Include))
+        {
+            var area = AreaFor(light.gameObject.name);
+            if (area == null)
+                continue;
+
+            light.transform.SetParent(parents[area], true);
+            counts.TryGetValue(area, out int count);
+            counts[area] = count + 1;
+        }
+
+        Save(scene);
+
+        string result = "Lighting organized:";
+        foreach (var area in Areas)
+        {
+            counts.TryGetValue(area, out int count);
+            result += "\n" + area + "=" + count;
+        }
+        return result;
+    }
 }
