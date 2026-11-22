@@ -89,9 +89,36 @@ public static class LobbyLighting
         var scene = OpenLobby();
 
         PlaceFill(scene, "FillPoint_Toilet_01", new Vector3(-21f, 2.4f, -29.8f),
-            new Color(0.55f, 0.7f, 0.75f, 1f), 0.7f, 6f, 0.55f, 1f, 5f, 23);
+            new Color(0.55f, 0.7f, 0.75f, 1f), 0.7f, 4f, 0.55f, 1f, 5f, 23);
 
         Save(scene);
         return 1;
+    }
+
+    static GameObject PlaceHero(Scene scene, string name, Vector3 position, float intensity, float range, float angle)
+    {
+        var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(HeroPrefabPath);
+        var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, scene);
+        go.name = name;
+        go.transform.SetPositionAndRotation(position, Quaternion.Euler(90f, 0f, 0f));
+
+        var light = go.GetComponent<Light>();
+        light.intensity = intensity;
+        light.range = range;
+        light.spotAngle = angle;
+        return go;
+    }
+
+    public static int ApplyTicket06()
+    {
+        var scene = OpenLobby();
+
+        PlaceHero(scene, "HeroSpot_Koridor_01", new Vector3(-34.4f, 2.4f, -34f), 2f, 12f, 65f);
+        PlaceHero(scene, "HeroSpot_Koridor_02", new Vector3(-34.4f, 2.4f, -21f), 2f, 12f, 65f);
+        PlaceFill(scene, "FillPoint_Koridor_01", new Vector3(-34.4f, 2f, -27.5f),
+            new Color(1f, 0.72f, 0.42f, 1f), 0.5f, 2.8f, 0.8f, 1f, 2.2f, 41);
+
+        Save(scene);
+        return 3;
     }
 }

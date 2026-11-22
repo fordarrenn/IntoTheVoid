@@ -4,9 +4,9 @@
 
 **Blocked by:** 01 — Dark Lobby baseline and one flickering fill; 02 — Lobby hero lighting and warm chandeliers
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] Two shadowed hero spots create warm pools; one fill flickers.
-- [ ] Long stretches stay dark; the palette is low warm.
-- [ ] No additional shadow casters are added beyond the two hero spots.
-- [ ] The room reads from its fixed camera(s) without wall bleed.
+- [x] Two shadowed hero spots create warm pools; one fill flickers.
+- [x] Long stretches stay dark; the palette is low warm.
+- [x] No additional shadow casters are added beyond the two hero spots.
+- [x] The room reads from its fixed camera(s) without wall bleed.
