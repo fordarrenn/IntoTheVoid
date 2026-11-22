@@ -20,7 +20,11 @@ public sealed class LightFlicker : MonoBehaviour
         public int seed;
     }
 
+    static readonly int EmissionColorId = Shader.PropertyToID("_EmissionColor");
+
     [SerializeField] Light targetLight;
+    [SerializeField] Renderer emissionTarget;
+    [SerializeField] int emissionMaterialIndex;
     [SerializeField] Settings settings = new Settings
     {
         mode = Mode.Flicker,
@@ -31,6 +35,8 @@ public sealed class LightFlicker : MonoBehaviour
     };
 
     float baseIntensity;
+    Color baseEmission;
+    MaterialPropertyBlock emissionBlock;
 
     void Awake()
     {
@@ -39,14 +45,31 @@ public sealed class LightFlicker : MonoBehaviour
 
         if (targetLight != null)
             baseIntensity = targetLight.intensity;
+
+        if (emissionTarget != null)
+        {
+            var materials = emissionTarget.sharedMaterials;
+            if (emissionMaterialIndex >= 0 && emissionMaterialIndex < materials.Length && materials[emissionMaterialIndex] != null)
+                baseEmission = materials[emissionMaterialIndex].GetColor(EmissionColorId);
+        }
     }
 
     void Update()
     {
-        if (targetLight == null)
-            return;
+        float multiplier = Evaluate(settings, Time.time);
 
-        targetLight.intensity = baseIntensity * Evaluate(settings, Time.time);
+        if (targetLight != null)
+            targetLight.intensity = baseIntensity * multiplier;
+
+        if (emissionTarget != null)
+        {
+            if (emissionBlock == null)
+                emissionBlock = new MaterialPropertyBlock();
+
+            emissionTarget.GetPropertyBlock(emissionBlock, emissionMaterialIndex);
+            emissionBlock.SetColor(EmissionColorId, baseEmission * multiplier);
+            emissionTarget.SetPropertyBlock(emissionBlock, emissionMaterialIndex);
+        }
     }
 
     public static float Evaluate(Settings settings, float time)

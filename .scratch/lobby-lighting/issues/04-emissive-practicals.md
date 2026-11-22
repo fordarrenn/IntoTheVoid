@@ -4,9 +4,9 @@
 
 **Blocked by:** 01 — Dark Lobby baseline and one flickering fill
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] The Lift buttons flicker through a per-renderer property block or a clone; the shared material asset is unchanged.
-- [ ] Level_01 and Level_02 are visually unchanged before and after the Lift-button animation.
-- [ ] The practical type is reusable for the jukebox in ticket 07.
-- [ ] The existing evaluator tests still pass.
+- [x] The Lift buttons flicker through a per-renderer property block or a clone; the shared material asset is unchanged.
+- [x] Level_01 and Level_02 are visually unchanged before and after the Lift-button animation.
+- [x] The practical type is reusable for the jukebox in ticket 07.
+- [x] The existing evaluator tests still pass.
