@@ -4,9 +4,9 @@
 
 **Blocked by:** 01 — Dark Lobby baseline and one flickering fill
 
-**Status:** ready-for-agent
+**Status:** resolved
 
-- [ ] One tight shadowless cold point lights the Toilet; no shadows are added.
-- [ ] The flicker is the strongest in the scene but still reads as atmospheric, not strobing.
-- [ ] Light does not bleed beyond intended doorways into adjacent spaces.
-- [ ] The room reads from its fixed camera(s).
+- [x] One tight shadowless cold point lights the Toilet; no shadows are added.
+- [x] The flicker is the strongest in the scene but still reads as atmospheric, not strobing.
+- [x] Light does not bleed beyond intended doorways into adjacent spaces.
+- [x] The room reads from its fixed camera(s).
