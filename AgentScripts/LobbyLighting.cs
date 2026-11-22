@@ -252,4 +252,55 @@ public static class LobbyLighting
         }
         return result;
     }
+
+    public static string VerifyTicket09()
+    {
+        var scene = EditorSceneManager.GetActiveScene();
+        string result = "scene=" + scene.name +
+            "\nambientMode=" + RenderSettings.ambientMode +
+            " ambient=" + RenderSettings.ambientLight +
+            " fog=" + RenderSettings.fog;
+
+        bool directionalInactive = false;
+        int activeLights = 0;
+        int shadowed = 0;
+
+        foreach (var light in Object.FindObjectsByType<Light>(FindObjectsInactive.Include))
+        {
+            if (light.gameObject.name == "Directional Light")
+                directionalInactive = !light.gameObject.activeInHierarchy;
+
+            if (!light.isActiveAndEnabled)
+                continue;
+
+            activeLights++;
+            if (light.shadows != LightShadows.None)
+                shadowed++;
+        }
+
+        var rp = AssetDatabase.LoadAssetAtPath<UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset>("Assets/Settings/PC_RPAsset.asset");
+        var shadowAtlas = new SerializedObject(rp).FindProperty("m_AdditionalLightsShadowmapResolution").intValue;
+
+        int ppOn = 0;
+        foreach (var camera in Object.FindObjectsByType<Camera>(FindObjectsInactive.Include))
+        {
+            var data = camera.GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>();
+            if (data != null && data.renderPostProcessing)
+                ppOn++;
+        }
+
+        var emissionMat = AssetDatabase.LoadAssetAtPath<Material>("Assets/Material and Art/Objects/Low Poly Bedroom Asset Pack/Kyle Fuji/Materials/M_emission.mat");
+        var glowMat = AssetDatabase.LoadAssetAtPath<Material>("Assets/Material and Art/Objects/Pegasus Studios/Elegant Interior Decor 3D Models Pack/Resources/Materials/Glow Red.mat");
+
+        result += "\ndirectionalInactive=" + directionalInactive +
+            " activeLights=" + activeLights +
+            " shadowed=" + shadowed +
+            " shadowAtlas=" + shadowAtlas +
+            " camerasWithPostProcessing=" + ppOn;
+        result += "\nM_emission=" + (emissionMat != null ? emissionMat.GetColor("_EmissionColor").ToString() : "missing") +
+            " glowRed=" + (glowMat != null ? glowMat.GetColor("_EmissionColor").ToString() : "missing");
+        result += "\nframe=" + Time.frameCount + " time=" + Time.time.ToString("F2");
+
+        return result;
+    }
 }

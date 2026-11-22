@@ -179,10 +179,12 @@ Shader "IntoTheVoid/World Space Tiled Lit"
 
                 InputData lightingInput = (InputData)0;
                 lightingInput.positionWS = input.positionWS;
+                lightingInput.positionCS = input.positionCS;
                 lightingInput.normalWS = normalWS;
                 lightingInput.viewDirectionWS = GetWorldSpaceNormalizeViewDir(input.positionWS);
                 lightingInput.shadowCoord = TransformWorldToShadowCoord(input.positionWS);
                 lightingInput.fogCoord = input.fogFactor;
+                lightingInput.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(input.positionCS);
 #if defined(LIGHTMAP_ON)
                 lightingInput.bakedGI = SAMPLE_GI(input.staticLightmapUV, input.vertexSH, normalWS);
                 lightingInput.shadowMask = SAMPLE_SHADOWMASK(input.staticLightmapUV);
