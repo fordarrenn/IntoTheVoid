@@ -85,6 +85,16 @@ public class EndingScreenSequence : MonoBehaviour
             PlayEnding(previewTitle, previewParagraphs);
     }
 
+    public void PlayEnding(EndingDataSO data, Action onComplete = null)
+    {
+        if (data == null) return;
+        if (!string.IsNullOrWhiteSpace(data.finalEndCardText))
+            finalEndCardText = data.finalEndCardText;
+        if (data.finalEndCardDuration > 0f)
+            finalEndCardDuration = data.finalEndCardDuration;
+        PlayEnding(data.endingTitle, data.paragraphs, onComplete);
+    }
+
     public void PlayEnding(string endingTitle, string[] paragraphs, Action onComplete = null)
     {
         if (_activeRoutine != null)
@@ -103,7 +113,7 @@ public class EndingScreenSequence : MonoBehaviour
             PlayerDeath.Instance.IsInvulnerable = true;
 
         ResolveTackClip();
-        EnsureListener();
+        AudioUtility.EnsureActiveListener();
         EnsureAudioSource();
         EnsureUI();
 
@@ -382,40 +392,5 @@ public class EndingScreenSequence : MonoBehaviour
         var clip = AudioClip.Create("ProceduralTack", length, 1, sampleRate, false);
         clip.SetData(samples, 0);
         return clip;
-    }
-
-    private static void EnsureListener()
-    {
-        Camera cam = CameraSwitcher.Current;
-        if (cam == null || !cam.isActiveAndEnabled)
-            cam = Camera.main;
-
-        if (cam == null || !cam.isActiveAndEnabled)
-        {
-            var cams = FindObjectsByType<Camera>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
-            for (int i = 0; i < cams.Length; i++)
-            {
-                if (cams[i] != null && cams[i].enabled)
-                {
-                    cam = cams[i];
-                    break;
-                }
-            }
-        }
-
-        if (cam == null) return;
-
-        var listeners = FindObjectsByType<AudioListener>(FindObjectsInactive.Include, FindObjectsSortMode.None);
-        var keep = cam.GetComponent<AudioListener>();
-        if (keep == null)
-            keep = cam.gameObject.AddComponent<AudioListener>();
-
-        for (int i = 0; i < listeners.Length; i++)
-        {
-            if (listeners[i] != null && listeners[i] != keep)
-                listeners[i].enabled = false;
-        }
-
-        keep.enabled = true;
     }
 }

@@ -50880,6 +50880,8 @@ MonoBehaviour:
   choicePrompt: MAKE YOUR CHOICE
   optionALabel: HOLD ARCHITECT'S HAND
   optionBLabel: JUMP
+  badEndingData: {fileID: 11400000, guid: 41fb6cf4a9ac0ae429f8475cc18070ef, type: 2}
+  goodEndingData: {fileID: 11400000, guid: 30e3c0420b0ec0f409f986521984f71a, type: 2}
   endingATitle: 'BAD ENDING
 
     ECHOES WITHIN THE VOID'

@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: faedcd8a3958f3b4baad68328f35bb97, type: 3}
+  m_Name: Ending_Good_SecondChance
+  m_EditorClassIdentifier: Assembly-CSharp::EndingDataSO
+  endingTitle: 'GOOD ENDING
+
+    A SECOND CHANCE'
+  paragraphs:
+  - Summoning the last of his resolve, Altair shakes his head, rejecting the fate
+    laid out before him, and steps backward off the edge of the platform into the
+    dark abyss below.
+  - The sensation of freefall is abruptly severed by a sharp, gasping breath.
+  - "Altair\u2019s eyelids flutter open, greeted by the stinging scent of antiseptic
+    and the rhythmic beeping of a heart rate monitor inside a quiet hospital room."
+  - "Morning sunlight filters through the gaps in the blinds, illuminating a cold
+    metal coin and a sealed letter resting on the bedside nightstand\u2014tangible
+    proof that he has returned, granted a second chance to truly live."
+  finalEndCardText: THE END.
+  finalEndCardDuration: 3

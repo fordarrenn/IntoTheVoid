@@ -1,0 +1,45 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1a970a985199eba488dc93ca87b7e84a, type: 3}
+  m_Name: ItemDatabase
+  m_EditorClassIdentifier: Assembly-CSharp::ItemDatabase
+  entries:
+  - itemId: Coin
+    displayName: Coin
+    description: An old tarnished coin. Fits into the Lobby vending machine.
+    category: 0
+    icon: {fileID: 0}
+  - itemId: Key_01
+    displayName: Elevator Key
+    description: Opens the elevator on Level 1.
+    category: 0
+    icon: {fileID: 0}
+  - itemId: ElevatorCoin_02
+    displayName: Elevator Coin
+    description: Token used to operate the Level 2 elevator.
+    category: 0
+    icon: {fileID: 0}
+  - itemId: Key_Floor3
+    displayName: Upper Floor Key
+    description: Unlocks the stairwell access to the upper floor.
+    category: 0
+    icon: {fileID: 0}
+  - itemId: Key_RestoBar
+    displayName: Resto & Bar Key
+    description: Unlocks the Restaurant & Bar on the Lobby floor.
+    category: 0
+    icon: {fileID: 0}
+  - itemId: Key_Ballroom
+    displayName: Ballroom Key
+    description: Unlocks the Ballroom.
+    category: 0
+    icon: {fileID: 0}
