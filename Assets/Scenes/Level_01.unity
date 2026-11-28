@@ -1555,10 +1555,13 @@ MonoBehaviour:
   promptText: Open Elevator
   elevatorDing: {fileID: 8300000, guid: 5266968a18bd3ee46a9167fb1e97b3e3, type: 3}
   chainNoise: {fileID: 8300000, guid: b97aeb27476ad5b469ca3a1ea5d2bfec, type: 3}
+  transitionSfx: {fileID: 0}
+  playChainNoise: 1
   fadeDuration: 1.5
   levelTitle: 'LEVEL 2
 
     THE CHAIN'
+  targetScene: Level_02
 --- !u!65 &19079685
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -14346,9 +14349,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f63f2c95f6caab2488f076b24ec582a3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NotePickup
+  noteDatabase: {fileID: 0}
   noteId: Note_01
   noteTitle: 
   noteBody: Up. Find the drop to wake up.
+  collectToInventory: 1
+  destroyOnRead: 1
+  useParchmentUI: 1
+  promptOverride: 
 --- !u!1 &277076606
 GameObject:
   m_ObjectHideFlags: 0
@@ -57668,7 +57676,6 @@ GameObject:
   m_Component:
   - component: {fileID: 624673498}
   - component: {fileID: 624673500}
-  - component: {fileID: 624673499}
   m_Layer: 0
   m_Name: ProximityTrigger
   m_TagString: Untagged
@@ -57691,18 +57698,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1479908805}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &624673499
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 624673497}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 643e2c2d1b2509042b0fcee43aa4ef3f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ElevatorProximityPrompt
 --- !u!65 &624673500
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -90043,7 +90038,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1155851525}
   - component: {fileID: 1155851527}
-  - component: {fileID: 1155851526}
+  - component: {fileID: 1155851528}
   m_Layer: 0
   m_Name: DoorTriggerZone
   m_TagString: Untagged
@@ -90066,22 +90061,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 270372765}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1155851526
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1155851524}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 24cafb606aead014c92fdcead34964ea, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DoorInteract
-  targetDoor: {fileID: 1880257571}
-  openPromptText: Open the door
-  closePromptText: Close the door
-  doorSfx: {fileID: 0}
 --- !u!65 &1155851527
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -90103,6 +90082,35 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1.0608761, y: 2.4870899, z: 1.6757683}
   m_Center: {x: -0.043436132, y: 0.12535302, z: -0.0625689}
+--- !u!114 &1155851528
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1155851524}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd0f444851857d44c927371bc633e9db, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DoorInteractable
+  isLocked: 0
+  requiredItemId: RustyKey
+  consumeKeyOnUnlock: 1
+  doorAnimator: {fileID: 0}
+  openTriggerName: Open
+  closeTriggerName: Close
+  doorPivot: {fileID: 1880257570}
+  openAngle: 90
+  openSpeed: 180
+  disableColliderWhenOpen: 1
+  doorSfx: {fileID: 0}
+  openPrompt: Open the door
+  closePrompt: Close the door
+  openPopupText: 
+  closePopupText: 
+  unlockedPopup: The key turns. The door opens.
+  lockedPopup: It's locked. I need a key.
 --- !u!1 &1157863873
 GameObject:
   m_ObjectHideFlags: 0
@@ -115998,11 +116006,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 77a5d2a144ae0594286252b30833749b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ItemPickup
+  itemDatabase: {fileID: 0}
   itemId: Key_01
   displayName: Lift key
   amount: 1
   showPopup: 1
   pickupSound: {fileID: 0}
+  pickupClip: {fileID: 0}
   isElevatorKeyItem: 0
   pickupHint: This must be the key.
   elevatorHint: I should head back to the elevator.
@@ -153770,7 +153780,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1880257570}
-  - component: {fileID: 1880257571}
   m_Layer: 0
   m_Name: DoorPivot
   m_TagString: Untagged
@@ -153794,20 +153803,6 @@ Transform:
   - {fileID: 349133722}
   m_Father: {fileID: 270372765}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1880257571
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1880257569}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 22121ad48b855784389c2f201f531852, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DoorController
-  openAngle: 90
-  smoothSpeed: 3
 --- !u!1 &1883041553
 GameObject:
   m_ObjectHideFlags: 0

@@ -15,22 +15,10 @@ public class MenuButtonAudio : MonoBehaviour, IPointerEnterHandler, IPointerClic
     public static void LoadAudio()
     {
         if (_selectSfx == null)
-            _selectSfx = Resources.Load<AudioClip>("Audio/SFX/menu_select_sfx")
-                         ?? Resources.Load<AudioClip>("Audio/menu_select_sfx");
+            _selectSfx = AudioUtility.LoadClip("menu_select_sfx");
 
         if (_clickSfx == null)
-            _clickSfx = Resources.Load<AudioClip>("Audio/SFX/menu_click_sfx")
-                        ?? Resources.Load<AudioClip>("Audio/menu_click_sfx");
-
-#if UNITY_EDITOR
-        if (_selectSfx == null)
-            _selectSfx = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/SFX/menu_select_sfx.wav")
-                         ?? UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/menu_select_sfx.wav");
-
-        if (_clickSfx == null)
-            _clickSfx = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/SFX/menu_click_sfx.mp3")
-                        ?? UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/menu_click_sfx.mp3");
-#endif
+            _clickSfx = AudioUtility.LoadClip("menu_click_sfx");
     }
 
     public static void PlaySelect(GameObject source = null)
@@ -53,19 +41,7 @@ public class MenuButtonAudio : MonoBehaviour, IPointerEnterHandler, IPointerClic
         PlayClip(_clickSfx);
     }
 
-    private static void PlayClip(AudioClip clip)
-    {
-        if (clip == null) return;
-
-        if (AudioManager.Instance != null)
-        {
-            AudioManager.Instance.PlaySFX(clip);
-        }
-        else
-        {
-            AudioSource.PlayClipAtPoint(clip, Vector3.zero);
-        }
-    }
+    private static void PlayClip(AudioClip clip) => AudioUtility.PlaySFX(clip, Vector3.zero);
 
     public void OnPointerEnter(PointerEventData eventData)
     {

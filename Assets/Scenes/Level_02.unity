@@ -2301,7 +2301,6 @@ GameObject:
   m_Component:
   - component: {fileID: 16526713}
   - component: {fileID: 16526715}
-  - component: {fileID: 16526714}
   m_Layer: 0
   m_Name: ProximityTrigger
   m_TagString: Untagged
@@ -2324,18 +2323,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 901117297}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &16526714
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 16526712}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 643e2c2d1b2509042b0fcee43aa4ef3f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ElevatorProximityPrompt
 --- !u!65 &16526715
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -12799,7 +12786,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 107550622}
-  - component: {fileID: 107550623}
   m_Layer: 0
   m_Name: DoorPivotRoom4
   m_TagString: Untagged
@@ -12823,20 +12809,6 @@ Transform:
   - {fileID: 967353195}
   m_Father: {fileID: 1011600377}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &107550623
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 107550621}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 22121ad48b855784389c2f201f531852, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DoorController
-  openAngle: 90
-  smoothSpeed: 3
 --- !u!1 &107564585
 GameObject:
   m_ObjectHideFlags: 0
@@ -15245,8 +15217,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 134021870}
-  - component: {fileID: 134021872}
   - component: {fileID: 134021871}
+  - component: {fileID: 134021872}
   m_Layer: 0
   m_Name: DoorTriggerRoom3
   m_TagString: Untagged
@@ -15299,13 +15271,26 @@ MonoBehaviour:
   m_GameObject: {fileID: 134021869}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 24cafb606aead014c92fdcead34964ea, type: 3}
+  m_Script: {fileID: 11500000, guid: dd0f444851857d44c927371bc633e9db, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DoorInteract
-  targetDoor: {fileID: 2096498110}
-  openPromptText: Open the door
-  closePromptText: Close the door
+  m_EditorClassIdentifier: Assembly-CSharp::DoorInteractable
+  isLocked: 0
+  requiredItemId: RustyKey
+  consumeKeyOnUnlock: 1
+  doorAnimator: {fileID: 0}
+  openTriggerName: Open
+  closeTriggerName: Close
+  doorPivot: {fileID: 2096498109}
+  openAngle: 90
+  openSpeed: 180
+  disableColliderWhenOpen: 1
   doorSfx: {fileID: 0}
+  openPrompt: Open the door
+  closePrompt: Close the door
+  openPopupText: 
+  closePopupText: 
+  unlockedPopup: The key turns. The door opens.
+  lockedPopup: It's locked. I need a key.
 --- !u!1 &134482726
 GameObject:
   m_ObjectHideFlags: 0
@@ -68018,7 +68003,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 389244489}
-  - component: {fileID: 389244490}
   m_Layer: 0
   m_Name: DoorPivot
   m_TagString: Untagged
@@ -68042,20 +68026,6 @@ Transform:
   - {fileID: 1694896038}
   m_Father: {fileID: 1011600377}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &389244490
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 389244488}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 22121ad48b855784389c2f201f531852, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DoorController
-  openAngle: 90
-  smoothSpeed: 3
 --- !u!1001 &392623243
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -102025,7 +101995,7 @@ GameObject:
   m_Component:
   - component: {fileID: 496843050}
   - component: {fileID: 496843052}
-  - component: {fileID: 496843051}
+  - component: {fileID: 496843053}
   m_Layer: 0
   m_Name: DoorTriggerZone
   m_TagString: Untagged
@@ -102048,22 +102018,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1011600377}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &496843051
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 496843049}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 24cafb606aead014c92fdcead34964ea, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DoorInteract
-  targetDoor: {fileID: 389244490}
-  openPromptText: Open the door
-  closePromptText: Close the door
-  doorSfx: {fileID: 0}
 --- !u!65 &496843052
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -102085,6 +102039,35 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1.0608761, y: 2.4870899, z: 1.6757683}
   m_Center: {x: -0.043436132, y: 0.12535302, z: -0.0625689}
+--- !u!114 &496843053
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 496843049}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd0f444851857d44c927371bc633e9db, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DoorInteractable
+  isLocked: 0
+  requiredItemId: RustyKey
+  consumeKeyOnUnlock: 1
+  doorAnimator: {fileID: 0}
+  openTriggerName: Open
+  closeTriggerName: Close
+  doorPivot: {fileID: 389244489}
+  openAngle: 90
+  openSpeed: 180
+  disableColliderWhenOpen: 1
+  doorSfx: {fileID: 0}
+  openPrompt: Open the door
+  closePrompt: Close the door
+  openPopupText: 
+  closePopupText: 
+  unlockedPopup: The key turns. The door opens.
+  lockedPopup: It's locked. I need a key.
 --- !u!1 &497157903
 GameObject:
   m_ObjectHideFlags: 0
@@ -128120,7 +128103,7 @@ GameObject:
   m_Component:
   - component: {fileID: 522894674}
   - component: {fileID: 522894676}
-  - component: {fileID: 522894675}
+  - component: {fileID: 522894677}
   m_Layer: 0
   m_Name: DoorTriggerZoneRoom1
   m_TagString: Untagged
@@ -128143,22 +128126,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1330699968}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &522894675
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 522894673}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 24cafb606aead014c92fdcead34964ea, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DoorInteract
-  targetDoor: {fileID: 969052804}
-  openPromptText: Open the door
-  closePromptText: Close the door
-  doorSfx: {fileID: 0}
 --- !u!65 &522894676
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -128180,6 +128147,35 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 19.897018, y: 1, z: 10.073443}
   m_Center: {x: -3.1571496, y: 0, z: -1.1011167}
+--- !u!114 &522894677
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 522894673}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd0f444851857d44c927371bc633e9db, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DoorInteractable
+  isLocked: 0
+  requiredItemId: RustyKey
+  consumeKeyOnUnlock: 1
+  doorAnimator: {fileID: 0}
+  openTriggerName: Open
+  closeTriggerName: Close
+  doorPivot: {fileID: 969052803}
+  openAngle: 90
+  openSpeed: 180
+  disableColliderWhenOpen: 1
+  doorSfx: {fileID: 0}
+  openPrompt: Open the door
+  closePrompt: Close the door
+  openPopupText: 
+  closePopupText: 
+  unlockedPopup: The key turns. The door opens.
+  lockedPopup: It's locked. I need a key.
 --- !u!1 &522904478
 GameObject:
   m_ObjectHideFlags: 0
@@ -139119,7 +139115,7 @@ GameObject:
   m_Component:
   - component: {fileID: 609778644}
   - component: {fileID: 609778646}
-  - component: {fileID: 609778645}
+  - component: {fileID: 609778647}
   m_Layer: 0
   m_Name: DoorTriggerZoneRoom1
   m_TagString: Untagged
@@ -139142,22 +139138,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1360933639}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &609778645
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 609778643}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 24cafb606aead014c92fdcead34964ea, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DoorInteract
-  targetDoor: {fileID: 2025199742}
-  openPromptText: Open the door
-  closePromptText: Close the door
-  doorSfx: {fileID: 0}
 --- !u!65 &609778646
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -139179,6 +139159,35 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 19.897018, y: 1, z: 10.073443}
   m_Center: {x: -3.1571496, y: 0, z: -1.1011167}
+--- !u!114 &609778647
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 609778643}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd0f444851857d44c927371bc633e9db, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DoorInteractable
+  isLocked: 0
+  requiredItemId: RustyKey
+  consumeKeyOnUnlock: 1
+  doorAnimator: {fileID: 0}
+  openTriggerName: Open
+  closeTriggerName: Close
+  doorPivot: {fileID: 2025199741}
+  openAngle: 90
+  openSpeed: 180
+  disableColliderWhenOpen: 1
+  doorSfx: {fileID: 0}
+  openPrompt: Open the door
+  closePrompt: Close the door
+  openPopupText: 
+  closePopupText: 
+  unlockedPopup: The key turns. The door opens.
+  lockedPopup: It's locked. I need a key.
 --- !u!1 &610488360
 GameObject:
   m_ObjectHideFlags: 0
@@ -140727,7 +140736,6 @@ GameObject:
   m_Component:
   - component: {fileID: 624673498}
   - component: {fileID: 624673500}
-  - component: {fileID: 624673499}
   m_Layer: 0
   m_Name: ProximityTrigger
   m_TagString: Untagged
@@ -140750,18 +140758,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1479908805}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &624673499
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 624673497}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 643e2c2d1b2509042b0fcee43aa4ef3f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ElevatorProximityPrompt
 --- !u!65 &624673500
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -157956,7 +157952,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 784176670}
-  - component: {fileID: 784176671}
   m_Layer: 0
   m_Name: DoorPivotRoom2
   m_TagString: Untagged
@@ -157980,20 +157975,6 @@ Transform:
   - {fileID: 1646961666}
   m_Father: {fileID: 1011600377}
   m_LocalEulerAnglesHint: {x: 0, y: 90, z: 0}
---- !u!114 &784176671
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 784176669}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 22121ad48b855784389c2f201f531852, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DoorController
-  openAngle: 90
-  smoothSpeed: 3
 --- !u!1001 &786032513
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -159603,6 +159584,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 77a5d2a144ae0594286252b30833749b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ItemPickup
+  itemDatabase: {fileID: 0}
   itemId: ElevatorCoin_02
   displayName: Coin
   amount: 1
@@ -161660,7 +161642,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 825251406}
-  - component: {fileID: 825251407}
   m_Layer: 0
   m_Name: DoorPivotRoom2
   m_TagString: Untagged
@@ -161684,20 +161665,6 @@ Transform:
   - {fileID: 1853048511}
   m_Father: {fileID: 270372765}
   m_LocalEulerAnglesHint: {x: 0, y: 90, z: 0}
---- !u!114 &825251407
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 825251405}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 22121ad48b855784389c2f201f531852, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DoorController
-  openAngle: 90
-  smoothSpeed: 3
 --- !u!1 &826339735
 GameObject:
   m_ObjectHideFlags: 0
@@ -179332,7 +179299,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 969052803}
-  - component: {fileID: 969052804}
   m_Layer: 0
   m_Name: DoorPivotRoom1
   m_TagString: Untagged
@@ -179356,20 +179322,6 @@ Transform:
   - {fileID: 1601456180}
   m_Father: {fileID: 1330699968}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &969052804
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 969052802}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 22121ad48b855784389c2f201f531852, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DoorController
-  openAngle: 90
-  smoothSpeed: 3
 --- !u!1001 &969074616
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -194216,7 +194168,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1094193998}
   - component: {fileID: 1094194000}
-  - component: {fileID: 1094193999}
+  - component: {fileID: 1094194001}
   m_Layer: 0
   m_Name: DoorTriggerRoom2
   m_TagString: Untagged
@@ -194239,22 +194191,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1011600377}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1094193999
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1094193997}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 24cafb606aead014c92fdcead34964ea, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DoorInteract
-  targetDoor: {fileID: 784176671}
-  openPromptText: Open the door
-  closePromptText: Close the door
-  doorSfx: {fileID: 0}
 --- !u!65 &1094194000
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -194276,6 +194212,35 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 2.130738, y: 4.591824, z: 1.5906004}
   m_Center: {x: -0.5653691, y: -0.021113351, z: -0.21011531}
+--- !u!114 &1094194001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1094193997}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd0f444851857d44c927371bc633e9db, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DoorInteractable
+  isLocked: 0
+  requiredItemId: RustyKey
+  consumeKeyOnUnlock: 1
+  doorAnimator: {fileID: 0}
+  openTriggerName: Open
+  closeTriggerName: Close
+  doorPivot: {fileID: 784176670}
+  openAngle: 90
+  openSpeed: 180
+  disableColliderWhenOpen: 1
+  doorSfx: {fileID: 0}
+  openPrompt: Open the door
+  closePrompt: Close the door
+  openPopupText: 
+  closePopupText: 
+  unlockedPopup: The key turns. The door opens.
+  lockedPopup: It's locked. I need a key.
 --- !u!1 &1097642148
 GameObject:
   m_ObjectHideFlags: 0
@@ -202437,7 +202402,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1155851525}
   - component: {fileID: 1155851527}
-  - component: {fileID: 1155851526}
+  - component: {fileID: 1155851528}
   m_Layer: 0
   m_Name: DoorTriggerZone
   m_TagString: Untagged
@@ -202460,22 +202425,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 270372765}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1155851526
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1155851524}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 24cafb606aead014c92fdcead34964ea, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DoorInteract
-  targetDoor: {fileID: 1880257571}
-  openPromptText: Open the door
-  closePromptText: Close the door
-  doorSfx: {fileID: 0}
 --- !u!65 &1155851527
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -202497,6 +202446,35 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1.0608761, y: 2.4870899, z: 1.6757683}
   m_Center: {x: -0.043436132, y: 0.12535302, z: -0.0625689}
+--- !u!114 &1155851528
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1155851524}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd0f444851857d44c927371bc633e9db, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DoorInteractable
+  isLocked: 0
+  requiredItemId: RustyKey
+  consumeKeyOnUnlock: 1
+  doorAnimator: {fileID: 0}
+  openTriggerName: Open
+  closeTriggerName: Close
+  doorPivot: {fileID: 1880257570}
+  openAngle: 90
+  openSpeed: 180
+  disableColliderWhenOpen: 1
+  doorSfx: {fileID: 0}
+  openPrompt: Open the door
+  closePrompt: Close the door
+  openPopupText: 
+  closePopupText: 
+  unlockedPopup: The key turns. The door opens.
+  lockedPopup: It's locked. I need a key.
 --- !u!1001 &1157125222
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -203540,7 +203518,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1163076798}
-  - component: {fileID: 1163076799}
   m_Layer: 0
   m_Name: DoorPivotRoom3
   m_TagString: Untagged
@@ -203564,20 +203541,6 @@ Transform:
   - {fileID: 1642526166}
   m_Father: {fileID: 270372765}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1163076799
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1163076797}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 22121ad48b855784389c2f201f531852, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DoorController
-  openAngle: 90
-  smoothSpeed: 3
 --- !u!1 &1163410291
 GameObject:
   m_ObjectHideFlags: 0
@@ -217259,7 +217222,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1266529348}
   - component: {fileID: 1266529350}
-  - component: {fileID: 1266529349}
+  - component: {fileID: 1266529351}
   m_Layer: 0
   m_Name: DoorTriggerRoom4
   m_TagString: Untagged
@@ -217282,22 +217245,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 270372765}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1266529349
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1266529347}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 24cafb606aead014c92fdcead34964ea, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DoorInteract
-  targetDoor: {fileID: 2027483280}
-  openPromptText: Open the door
-  closePromptText: Close the door
-  doorSfx: {fileID: 0}
 --- !u!65 &1266529350
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -217319,6 +217266,35 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 2.5188057, y: 4.227242, z: 1.9651043}
   m_Center: {x: -0.75940263, y: -0.010722654, z: -0.09879351}
+--- !u!114 &1266529351
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1266529347}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd0f444851857d44c927371bc633e9db, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DoorInteractable
+  isLocked: 0
+  requiredItemId: RustyKey
+  consumeKeyOnUnlock: 1
+  doorAnimator: {fileID: 0}
+  openTriggerName: Open
+  closeTriggerName: Close
+  doorPivot: {fileID: 2027483279}
+  openAngle: 90
+  openSpeed: 180
+  disableColliderWhenOpen: 1
+  doorSfx: {fileID: 0}
+  openPrompt: Open the door
+  closePrompt: Close the door
+  openPopupText: 
+  closePopupText: 
+  unlockedPopup: The key turns. The door opens.
+  lockedPopup: It's locked. I need a key.
 --- !u!1 &1268498229
 GameObject:
   m_ObjectHideFlags: 0
@@ -221218,7 +221194,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1313390061}
   - component: {fileID: 1313390063}
-  - component: {fileID: 1313390062}
+  - component: {fileID: 1313390064}
   m_Layer: 0
   m_Name: DoorTriggerRoom2
   m_TagString: Untagged
@@ -221241,22 +221217,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 270372765}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1313390062
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1313390060}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 24cafb606aead014c92fdcead34964ea, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DoorInteract
-  targetDoor: {fileID: 825251407}
-  openPromptText: Open the door
-  closePromptText: Close the door
-  doorSfx: {fileID: 0}
 --- !u!65 &1313390063
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -221278,6 +221238,35 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 2.130738, y: 4.591824, z: 1.5906004}
   m_Center: {x: -0.5653691, y: -0.021113351, z: -0.21011531}
+--- !u!114 &1313390064
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1313390060}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd0f444851857d44c927371bc633e9db, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DoorInteractable
+  isLocked: 0
+  requiredItemId: RustyKey
+  consumeKeyOnUnlock: 1
+  doorAnimator: {fileID: 0}
+  openTriggerName: Open
+  closeTriggerName: Close
+  doorPivot: {fileID: 825251406}
+  openAngle: 90
+  openSpeed: 180
+  disableColliderWhenOpen: 1
+  doorSfx: {fileID: 0}
+  openPrompt: Open the door
+  closePrompt: Close the door
+  openPopupText: 
+  closePopupText: 
+  unlockedPopup: The key turns. The door opens.
+  lockedPopup: It's locked. I need a key.
 --- !u!1001 &1313896294
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -222865,8 +222854,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1329777443}
-  - component: {fileID: 1329777445}
   - component: {fileID: 1329777444}
+  - component: {fileID: 1329777445}
   m_Layer: 0
   m_Name: DoorTriggerRoom3
   m_TagString: Untagged
@@ -222919,13 +222908,26 @@ MonoBehaviour:
   m_GameObject: {fileID: 1329777442}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 24cafb606aead014c92fdcead34964ea, type: 3}
+  m_Script: {fileID: 11500000, guid: dd0f444851857d44c927371bc633e9db, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DoorInteract
-  targetDoor: {fileID: 1163076799}
-  openPromptText: Open the door
-  closePromptText: Close the door
+  m_EditorClassIdentifier: Assembly-CSharp::DoorInteractable
+  isLocked: 0
+  requiredItemId: RustyKey
+  consumeKeyOnUnlock: 1
+  doorAnimator: {fileID: 0}
+  openTriggerName: Open
+  closeTriggerName: Close
+  doorPivot: {fileID: 1163076798}
+  openAngle: 90
+  openSpeed: 180
+  disableColliderWhenOpen: 1
   doorSfx: {fileID: 0}
+  openPrompt: Open the door
+  closePrompt: Close the door
+  openPopupText: 
+  closePopupText: 
+  unlockedPopup: The key turns. The door opens.
+  lockedPopup: It's locked. I need a key.
 --- !u!1 &1330430337
 GameObject:
   m_ObjectHideFlags: 0
@@ -234942,7 +234944,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2203130528771347432, guid: 20986120528edf8489f3d1c9af3d4aed, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2437892369452260984, guid: 20986120528edf8489f3d1c9af3d4aed, type: 3}
       propertyPath: chaseSpeed
@@ -235145,7 +235147,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1419742539}
   - component: {fileID: 1419742541}
-  - component: {fileID: 1419742540}
+  - component: {fileID: 1419742542}
   m_Layer: 0
   m_Name: DoorTriggerRoom4
   m_TagString: Untagged
@@ -235168,22 +235170,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 1011600377}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1419742540
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1419742538}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 24cafb606aead014c92fdcead34964ea, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DoorInteract
-  targetDoor: {fileID: 107550623}
-  openPromptText: Open the door
-  closePromptText: Close the door
-  doorSfx: {fileID: 0}
 --- !u!65 &1419742541
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -235205,6 +235191,35 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 2.5188057, y: 4.227242, z: 1.9651043}
   m_Center: {x: -0.75940263, y: -0.010722654, z: -0.09879351}
+--- !u!114 &1419742542
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1419742538}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dd0f444851857d44c927371bc633e9db, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DoorInteractable
+  isLocked: 0
+  requiredItemId: RustyKey
+  consumeKeyOnUnlock: 1
+  doorAnimator: {fileID: 0}
+  openTriggerName: Open
+  closeTriggerName: Close
+  doorPivot: {fileID: 107550622}
+  openAngle: 90
+  openSpeed: 180
+  disableColliderWhenOpen: 1
+  doorSfx: {fileID: 0}
+  openPrompt: Open the door
+  closePrompt: Close the door
+  openPopupText: 
+  closePopupText: 
+  unlockedPopup: The key turns. The door opens.
+  lockedPopup: It's locked. I need a key.
 --- !u!1 &1420183997
 GameObject:
   m_ObjectHideFlags: 0
@@ -310094,7 +310109,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1880257570}
-  - component: {fileID: 1880257571}
   m_Layer: 0
   m_Name: DoorPivot
   m_TagString: Untagged
@@ -310118,20 +310132,6 @@ Transform:
   - {fileID: 349133722}
   m_Father: {fileID: 270372765}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1880257571
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1880257569}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 22121ad48b855784389c2f201f531852, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DoorController
-  openAngle: 90
-  smoothSpeed: 3
 --- !u!1001 &1880422523
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -329052,16 +329052,10 @@ MonoBehaviour:
   m_GameObject: {fileID: 2010828237}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 72e5686e129c90741ac389767eb129b5, type: 3}
+  m_Script: {fileID: 11500000, guid: 65465f91696641e4186f52c0b83cceb6, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Level2Intro
-  chainNoise: {fileID: 8300000, guid: b97aeb27476ad5b469ca3a1ea5d2bfec, type: 3}
-  levelTitle: 'LEVEL 2
-
-    THE CHAIN'
-  titleDisplayDuration: 3
-  fadeInDuration: 2
-  extraTitleDuration: 2
+  m_EditorClassIdentifier: Assembly-CSharp::LevelIntroOverlay
+  config: {fileID: 0}
 --- !u!1 &2011013325
 GameObject:
   m_ObjectHideFlags: 0
@@ -330484,7 +330478,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2025199741}
-  - component: {fileID: 2025199742}
   m_Layer: 0
   m_Name: DoorPivotRoom1
   m_TagString: Untagged
@@ -330508,20 +330501,6 @@ Transform:
   - {fileID: 1976870994}
   m_Father: {fileID: 1360933639}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &2025199742
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2025199740}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 22121ad48b855784389c2f201f531852, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DoorController
-  openAngle: 90
-  smoothSpeed: 3
 --- !u!1001 &2025937095
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -330721,7 +330700,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2027483279}
-  - component: {fileID: 2027483280}
   m_Layer: 0
   m_Name: DoorPivotRoom4
   m_TagString: Untagged
@@ -330745,20 +330723,6 @@ Transform:
   - {fileID: 260345383}
   m_Father: {fileID: 270372765}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &2027483280
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2027483278}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 22121ad48b855784389c2f201f531852, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DoorController
-  openAngle: 90
-  smoothSpeed: 3
 --- !u!1 &2029034565
 GameObject:
   m_ObjectHideFlags: 0
@@ -337435,7 +337399,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 2096498109}
-  - component: {fileID: 2096498110}
   m_Layer: 0
   m_Name: DoorPivotRoom3
   m_TagString: Untagged
@@ -337459,20 +337422,6 @@ Transform:
   - {fileID: 139862511}
   m_Father: {fileID: 1011600377}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &2096498110
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2096498108}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 22121ad48b855784389c2f201f531852, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::DoorController
-  openAngle: 90
-  smoothSpeed: 3
 --- !u!1 &2096554708
 GameObject:
   m_ObjectHideFlags: 0

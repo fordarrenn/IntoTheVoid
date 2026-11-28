@@ -1,9 +1,17 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class CameraSwitcher : MonoBehaviour
 {
     // The currently active camera. Static so any trigger can read/write it.
     public static Camera Current { get; private set; }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void AutoEnsureOnSceneLoad()
+    {
+        EnsureSingleListener();
+        SceneManager.sceneLoaded += (_, __) => EnsureSingleListener();
+    }
 
     void Awake()
     {
@@ -16,7 +24,7 @@ public class CameraSwitcher : MonoBehaviour
         if (cam == null) return;
         if (Current == cam) return;    // already active, do nothing
 
-        foreach (var c in UnityEngine.Object.FindObjectsByType<Camera>(FindObjectsInactive.Include))
+        foreach (var c in Object.FindObjectsByType<Camera>(FindObjectsInactive.Include, FindObjectsSortMode.None))
         {
             c.enabled = false;
             var listener = c.GetComponent<AudioListener>();
@@ -34,25 +42,30 @@ public class CameraSwitcher : MonoBehaviour
 
     public static void EnsureSingleListener()
     {
-        var cams = UnityEngine.Object.FindObjectsByType<Camera>(FindObjectsInactive.Include);
+        var cams = Object.FindObjectsByType<Camera>(FindObjectsInactive.Include, FindObjectsSortMode.None);
         Camera target = Current;
         if (target == null || !target.isActiveAndEnabled)
         {
-            foreach (var c in cams)
+            target = Camera.main != null && Camera.main.isActiveAndEnabled ? Camera.main : null;
+            if (target == null)
             {
-                if (c.isActiveAndEnabled)
+                foreach (var c in cams)
                 {
-                    target = c;
-                    break;
+                    if (c != null && c.isActiveAndEnabled)
+                    {
+                        target = c;
+                        break;
+                    }
                 }
             }
         }
 
-        foreach (var c in cams)
+        var keepListener = target != null ? target.GetComponent<AudioListener>() : null;
+        var listeners = Object.FindObjectsByType<AudioListener>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        foreach (var listener in listeners)
         {
-            var listener = c.GetComponent<AudioListener>();
             if (listener != null)
-                listener.enabled = (c == target);
+                listener.enabled = (keepListener != null && listener == keepListener);
         }
 
         if (target != null)

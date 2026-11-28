@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 32cb139a78f8bef4298723ce72183057, type: 3}
+  m_Name: Dialogue_Level01_Intro
+  m_EditorClassIdentifier: Assembly-CSharp::DialogueSequenceSO
+  initialDelay: 0.4
+  lines:
+  - speakerName: Altair
+    title: 
+    body: Ugh... my head...
+    duration: 2.5
+    portraitId: altair_portrait
+  - speakerName: Altair
+    title: 
+    body: Where... am I?
+    duration: 2.5
+    portraitId: altair_portrait
+  - speakerName: Altair
+    title: 
+    body: Is that a letter?
+    duration: 2
+    portraitId: altair_portrait

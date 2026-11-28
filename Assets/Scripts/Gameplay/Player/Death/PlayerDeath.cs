@@ -48,12 +48,7 @@ public class PlayerDeath : MonoBehaviour
         Instance = this;
 
         if (deathSfx == null)
-            deathSfx = Resources.Load<AudioClip>("Audio/SFX/death_sfx") ?? Resources.Load<AudioClip>("Audio/death_sfx");
-#if UNITY_EDITOR
-        if (deathSfx == null)
-            deathSfx = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/SFX/death_sfx.mp3")
-                      ?? UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/death_sfx.mp3");
-#endif
+            deathSfx = AudioUtility.LoadClip("death_sfx");
     }
 
     void OnDestroy()
@@ -81,13 +76,7 @@ public class PlayerDeath : MonoBehaviour
         GameEvents.IsInputBlocked = true;
 
         // 2. Play death SFX
-        if (deathSfx != null)
-        {
-            if (AudioManager.Instance != null)
-                AudioManager.Instance.PlaySFX(deathSfx);
-            else
-                AudioSource.PlayClipAtPoint(deathSfx, transform.position);
-        }
+        AudioUtility.PlaySFX(deathSfx, transform.position);
 
         // 3. Build the death screen UI
         EnsureDeathUI();

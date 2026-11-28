@@ -75,29 +75,11 @@ public static class DirectPlayBootstrapper
         var elevator = GameObject.Find("Elevator");
         if (elevator != null)
         {
-            var letters = elevator.GetComponentsInChildren<LetterInteractable>(true);
-            for (int i = 0; i < letters.Length; i++)
-            {
-                if (letters[i] != null)
-                {
-                    Object.DestroyImmediate(letters[i]);
-                }
-            }
-
-            var proxs = elevator.GetComponentsInChildren<ElevatorProximityPrompt>(true);
-            for (int i = 0; i < proxs.Length; i++)
-            {
-                if (proxs[i] != null)
-                {
-                    Object.DestroyImmediate(proxs[i]);
-                }
-            }
-
             var rootInteractable = elevator.GetComponent<ElevatorInteractable>();
             var panelInteractable = elevator.GetComponentInChildren<ElevatorInteractable>(true);
             if (rootInteractable == null && panelInteractable != null)
             {
-                rootInteractable = elevator.AddComponent<ElevatorInteractable>();
+                elevator.AddComponent<ElevatorInteractable>();
             }
         }
     }

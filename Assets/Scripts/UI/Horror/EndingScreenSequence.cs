@@ -331,17 +331,9 @@ public class EndingScreenSequence : MonoBehaviour
     {
         if (tackSfx != null) return;
 
-        tackSfx = Resources.Load<AudioClip>("Audio/SFX/ending_tack_sfx")
-                  ?? Resources.Load<AudioClip>("Audio/SFX/click_sfx")
-                  ?? Resources.Load<AudioClip>("Audio/SFX/menu_click_sfx");
-
-#if UNITY_EDITOR
-        if (tackSfx == null)
-            tackSfx = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Resources/Audio/SFX/ending_tack_sfx.wav")
-                      ?? UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/SFX/ending_tack_sfx.wav")
-                      ?? UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/SFX/click_sfx.MP3")
-                      ?? UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/SFX/menu_click_sfx.mp3");
-#endif
+        tackSfx = AudioUtility.LoadClip("ending_tack_sfx")
+                  ?? AudioUtility.LoadClip("click_sfx")
+                  ?? AudioUtility.LoadClip("menu_click_sfx");
 
         if (tackSfx == null)
         {

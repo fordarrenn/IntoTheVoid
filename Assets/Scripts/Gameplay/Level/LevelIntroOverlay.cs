@@ -1,20 +1,75 @@
 using System.Collections;
 using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 /// <summary>
 /// Reusable HorrorUI level intro sting runner (DRY/SRP).
-/// Plays any LevelIntroConfigSO or inline parameters with AudioUtility.
+/// Plays any LevelIntroConfigSO or inline parameters with AudioUtility,
+/// and auto-initializes for Level_02 / Lobby if not placed in the scene.
 /// </summary>
 public class LevelIntroOverlay : MonoBehaviour
 {
     [SerializeField] private LevelIntroConfigSO config;
 
+    private static LevelIntroOverlay _activeInstance;
+    private bool _started = false;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    private static void AutoEnsureOnSceneLoad()
+    {
+        EnsureForScene(SceneManager.GetActiveScene().name);
+        SceneManager.sceneLoaded += (scene, mode) => EnsureForScene(scene.name);
+    }
+
+    private static void EnsureForScene(string sceneName)
+    {
+        string configPath = null;
+        if (sceneName == "Level_02") configPath = "Data/Intro_Level02";
+        else if (sceneName == "Lobby") configPath = "Data/Intro_Lobby";
+        else return;
+
+        if (FindAnyObjectByType<LevelIntroOverlay>() != null) return;
+
+        var cfg = Resources.Load<LevelIntroConfigSO>(configPath);
+        if (cfg == null) return;
+
+        var go = new GameObject($"LevelIntroOverlay_{sceneName}");
+        var overlay = go.AddComponent<LevelIntroOverlay>();
+        overlay.config = cfg;
+    }
+
+    private void Awake()
+    {
+        if (_activeInstance != null && _activeInstance != this)
+        {
+            enabled = false;
+            return;
+        }
+        _activeInstance = this;
+    }
+
+    private void OnDestroy()
+    {
+        if (_activeInstance == this)
+            _activeInstance = null;
+    }
+
     private void Start()
     {
+        if (_started || _activeInstance != this) return;
+        _started = true;
+
+        if (config == null)
+        {
+            string sceneName = SceneManager.GetActiveScene().name;
+            if (sceneName == "Level_02") config = Resources.Load<LevelIntroConfigSO>("Data/Intro_Level02");
+            else if (sceneName == "Lobby") config = Resources.Load<LevelIntroConfigSO>("Data/Intro_Lobby");
+        }
+
         if (config != null)
-            StartCoroutine(PlayRoutine(this, config, "LevelIntroOverlay"));
+            StartCoroutine(PlayRoutine(this, config, $"{SceneManager.GetActiveScene().name}IntroSting"));
     }
 
     public static IEnumerator PlayRoutine(
@@ -23,10 +78,19 @@ public class LevelIntroOverlay : MonoBehaviour
         string canvasName = "LevelIntroSting")
     {
         if (cfg == null) yield break;
+
+        AudioClip sfx = cfg.introSfx;
+        if (sfx == null)
+        {
+            string sceneName = SceneManager.GetActiveScene().name;
+            if (sceneName == "Level_02") sfx = AudioUtility.LoadClip("chain_noise");
+            else if (sceneName == "Lobby") sfx = AudioUtility.LoadClip("lobby_transition_sfx");
+        }
+
         yield return PlayRoutine(
             host,
             cfg.levelTitle,
-            cfg.introSfx,
+            sfx,
             cfg.titleDisplayDuration,
             cfg.fadeInDuration,
             cfg.extraTitleDuration,

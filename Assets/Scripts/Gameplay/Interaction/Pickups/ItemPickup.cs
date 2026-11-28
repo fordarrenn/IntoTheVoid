@@ -3,6 +3,7 @@ using UnityEngine;
 public class ItemPickup : MonoBehaviour, IInteractable
 {
     [Header("Item")]
+    [SerializeField] ItemDatabase itemDatabase;
     [SerializeField] string itemId = "RustyKey";
     [SerializeField] string displayName = "Rusty Key";
     [SerializeField] int amount = 1;
@@ -25,20 +26,27 @@ public class ItemPickup : MonoBehaviour, IInteractable
 
     void Awake()
     {
+        if (itemDatabase == null)
+            itemDatabase = Resources.Load<ItemDatabase>("Data/ItemDatabase");
+
+        var entry = itemDatabase != null ? itemDatabase.Get(itemId) : null;
+        if (entry != null)
+        {
+            if (!string.IsNullOrEmpty(entry.displayName))
+                displayName = entry.displayName;
+            if (pickupClip == null && entry.pickupClip != null)
+                pickupClip = entry.pickupClip;
+            if (entry.isElevatorKeyItem)
+                isElevatorKeyItem = true;
+        }
+
         if (pickupClip == null)
         {
             bool isCoin = (itemId != null && itemId.IndexOf("coin", System.StringComparison.OrdinalIgnoreCase) >= 0) ||
                           (displayName != null && displayName.IndexOf("coin", System.StringComparison.OrdinalIgnoreCase) >= 0);
 
             if (isCoin)
-            {
-                pickupClip = Resources.Load<AudioClip>("Audio/SFX/coin_sfx") ?? Resources.Load<AudioClip>("Audio/coin_sfx");
-#if UNITY_EDITOR
-                if (pickupClip == null)
-                    pickupClip = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/SFX/coin_sfx.mp3")
-                              ?? UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/coin_sfx.mp3");
-#endif
-            }
+                pickupClip = AudioUtility.LoadClip("coin_sfx");
         }
     }
 
@@ -68,13 +76,7 @@ public class ItemPickup : MonoBehaviour, IInteractable
         }
 
         AudioClip clipToPlay = (pickupSound != null && pickupSound.clip != null) ? pickupSound.clip : pickupClip;
-        if (clipToPlay != null)
-        {
-            if (AudioManager.Instance != null)
-                AudioManager.Instance.PlaySFX(clipToPlay);
-            else
-                AudioSource.PlayClipAtPoint(clipToPlay, transform.position);
-        }
+        AudioUtility.PlaySFX(clipToPlay, transform.position);
 
         if (triggersSave)
             GameEvents.SaveRequested?.Invoke();

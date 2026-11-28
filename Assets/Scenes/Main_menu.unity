@@ -302,7 +302,6 @@ GameObject:
   - component: {fileID: 808332660}
   - component: {fileID: 808332659}
   - component: {fileID: 808332658}
-  - component: {fileID: 808332661}
   - component: {fileID: 808332657}
   - component: {fileID: 890020001}
   m_Layer: 5
@@ -395,18 +394,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 0}
---- !u!114 &808332661
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 808332656}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2c1b61111684a0844a3b688212527a97, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MainMenuManager
 --- !u!114 &890020001
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -421,6 +408,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HorrorMenuController
   mode: 0
   menuLogo: {fileID: 2800000, guid: b8147bdaa7e1a0f4f8920b3896695227, type: 3}
+  selectSfx: {fileID: 0}
+  clickSfx: {fileID: 0}
 --- !u!1 &961739749
 GameObject:
   m_ObjectHideFlags: 0

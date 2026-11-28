@@ -30,29 +30,10 @@ public class PlayerInteractor : MonoBehaviour
 
     void LoadAudio()
     {
-        if (clickSfx == null)
-            clickSfx = Resources.Load<AudioClip>("Audio/SFX/click_sfx") ?? Resources.Load<AudioClip>("Audio/click_sfx");
-        if (doorSfx == null)
-            doorSfx = Resources.Load<AudioClip>("Audio/SFX/door_sfx") ?? Resources.Load<AudioClip>("Audio/door_sfx");
-        if (letterSfx == null)
-            letterSfx = Resources.Load<AudioClip>("Audio/SFX/letter_sfx") ?? Resources.Load<AudioClip>("Audio/letter_sfx");
-        if (keySfx == null)
-            keySfx = Resources.Load<AudioClip>("Audio/SFX/key_sfx") ?? Resources.Load<AudioClip>("Audio/key_sfx");
-
-#if UNITY_EDITOR
-        if (clickSfx == null)
-            clickSfx = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/SFX/click_sfx.MP3")
-                      ?? UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/click_sfx.MP3");
-        if (doorSfx == null)
-            doorSfx = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/SFX/door_sfx.MP3")
-                      ?? UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/door_sfx.MP3");
-        if (letterSfx == null)
-            letterSfx = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/SFX/letter_sfx.MP3")
-                        ?? UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/letter_sfx.MP3");
-        if (keySfx == null)
-            keySfx = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/SFX/key_sfx.mp3")
-                      ?? UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/key_sfx.mp3");
-#endif
+        if (clickSfx == null) clickSfx = AudioUtility.LoadClip("click_sfx");
+        if (doorSfx == null) doorSfx = AudioUtility.LoadClip("door_sfx");
+        if (letterSfx == null) letterSfx = AudioUtility.LoadClip("letter_sfx");
+        if (keySfx == null) keySfx = AudioUtility.LoadClip("key_sfx");
     }
 
     void OnEnable()
@@ -125,27 +106,16 @@ public class PlayerInteractor : MonoBehaviour
         }
     }
 
-    void PlayClip(AudioClip clip)
-    {
-        if (clip == null) return;
-        if (AudioManager.Instance != null)
-            AudioManager.Instance.PlaySFX(clip);
-        else
-            AudioSource.PlayClipAtPoint(clip, transform.position);
-    }
+    void PlayClip(AudioClip clip) => AudioUtility.PlaySFX(clip, transform.position);
 
     bool IsDoor(IInteractable target)
     {
         if (target == null) return false;
-        if (target is DoorInteractable || target is LockedDoorInteractable) return true;
+        if (target is DoorInteractable) return true;
 
         var comp = target as Component;
         if (comp != null)
         {
-            if (comp.GetComponent<DoorController>() != null || comp.GetComponentInParent<DoorController>() != null)
-                return true;
-            if (comp.GetComponent<DoorInteract>() != null || comp.GetComponentInParent<DoorInteract>() != null)
-                return true;
             if (comp.name.IndexOf("Door", System.StringComparison.OrdinalIgnoreCase) >= 0 &&
                 comp.name.IndexOf("Elevator", System.StringComparison.OrdinalIgnoreCase) < 0)
                 return true;
@@ -157,13 +127,11 @@ public class PlayerInteractor : MonoBehaviour
     bool IsLetter(IInteractable target)
     {
         if (target == null) return false;
-        if (target is LetterInteractable || target is NotePickup) return true;
+        if (target is NotePickup) return true;
 
         var comp = target as Component;
         if (comp != null)
         {
-            if (comp.GetComponent<LetterInteractable>() != null || comp.GetComponentInParent<LetterInteractable>() != null)
-                return true;
             if (comp.GetComponent<NotePickup>() != null || comp.GetComponentInParent<NotePickup>() != null)
                 return true;
             if (comp.name.IndexOf("Letter", System.StringComparison.OrdinalIgnoreCase) >= 0 ||

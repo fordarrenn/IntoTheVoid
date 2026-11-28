@@ -85,4 +85,75 @@ public static class AudioUtility
         if (src != null)
             Object.Destroy(src.gameObject);
     }
+
+    public static AudioClip LoadClip(string resourceName)
+    {
+        if (string.IsNullOrEmpty(resourceName)) return null;
+
+        AudioClip clip = Resources.Load<AudioClip>("Audio/SFX/" + resourceName)
+                         ?? Resources.Load<AudioClip>("Audio/" + resourceName);
+#if UNITY_EDITOR
+        if (clip == null)
+        {
+            clip = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>($"Assets/Audio/SFX/{resourceName}.MP3")
+                   ?? UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>($"Assets/Audio/SFX/{resourceName}.mp3")
+                   ?? UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>($"Assets/Audio/SFX/{resourceName}.wav")
+                   ?? UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>($"Assets/Audio/SFX/{resourceName}.WAV")
+                   ?? UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>($"Assets/Audio/{resourceName}.MP3")
+                   ?? UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>($"Assets/Audio/{resourceName}.mp3")
+                   ?? UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>($"Assets/Audio/{resourceName}.wav")
+                   ?? UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>($"Assets/Audio/{resourceName}.WAV")
+                   ?? UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>($"Assets/Resources/Audio/SFX/{resourceName}.mp3")
+                   ?? UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>($"Assets/Resources/Audio/SFX/{resourceName}.wav");
+        }
+#endif
+        return clip;
+    }
+
+    public static AudioClip[] LoadClipsByFolder(string resourcesSubfolder, string[] editorFolders, string nameFilter = null)
+    {
+        AudioClip[] clips = null;
+        if (!string.IsNullOrEmpty(resourcesSubfolder))
+        {
+            clips = Resources.LoadAll<AudioClip>("Audio/SFX/" + resourcesSubfolder);
+            if (clips == null || clips.Length == 0)
+                clips = Resources.LoadAll<AudioClip>("Audio/" + resourcesSubfolder);
+        }
+
+#if UNITY_EDITOR
+        if ((clips == null || clips.Length == 0) && editorFolders != null && editorFolders.Length > 0)
+        {
+            var guids = UnityEditor.AssetDatabase.FindAssets("t:AudioClip", editorFolders);
+            if (guids != null && guids.Length > 0)
+            {
+                var list = new System.Collections.Generic.List<AudioClip>();
+                foreach (var g in guids)
+                {
+                    var path = UnityEditor.AssetDatabase.GUIDToAssetPath(g);
+                    if (string.IsNullOrEmpty(nameFilter) ||
+                        path.IndexOf(nameFilter, System.StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        var c = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>(path);
+                        if (c != null) list.Add(c);
+                    }
+                }
+                if (list.Count > 0) clips = list.ToArray();
+            }
+        }
+#endif
+
+        if (clips != null && clips.Length > 1)
+            System.Array.Sort(clips, (a, b) => string.Compare(a.name, b.name, System.StringComparison.OrdinalIgnoreCase));
+
+        return clips;
+    }
+
+    public static void PlaySFX(AudioClip clip, Vector3 fallbackPosition)
+    {
+        if (clip == null) return;
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.PlaySFX(clip);
+        else
+            AudioSource.PlayClipAtPoint(clip, fallbackPosition);
+    }
 }

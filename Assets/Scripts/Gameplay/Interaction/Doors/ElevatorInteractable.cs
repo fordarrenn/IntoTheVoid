@@ -156,10 +156,6 @@ public class ElevatorInteractable : MonoBehaviour, IInteractable
         if (PlayerDeath.Instance != null)
             PlayerDeath.Instance.IsInvulnerable = true;
 
-        var triggers = Object.FindObjectsByType<ElevatorTrigger>(FindObjectsSortMode.None);
-        for (int i = 0; i < triggers.Length; i++)
-            triggers[i].enabled = false;
-
         string currentScene = SceneManager.GetActiveScene().name;
         string next = string.IsNullOrEmpty(targetScene)
             ? (currentScene == "Level_02" ? "Lobby" : "Level_02")
@@ -173,8 +169,8 @@ public class ElevatorInteractable : MonoBehaviour, IInteractable
         // Fade to black
         yield return FadeBlack(fadeDuration);
 
-        // For Level 2 -> Lobby, hand off directly to LobbyIntro so title UI & transition SFX play once in Lobby
-        if (next == "Lobby" || currentScene == "Level_02")
+        // Hand off directly to LevelIntroOverlay in Level_02 / Lobby so title UI & transition SFX play once
+        if (next == "Lobby" || next == "Level_02" || currentScene == "Level_02")
         {
             Debug.Log($"[ElevatorInteractable] Transitioning from {currentScene} to scene: '{next}'");
             _sequenceRunning = false;
@@ -209,18 +205,9 @@ public class ElevatorInteractable : MonoBehaviour, IInteractable
     void ResolveClips()
     {
         if (elevatorDing == null)
-            elevatorDing = Resources.Load<AudioClip>("Audio/SFX/elevator_ding") ?? Resources.Load<AudioClip>("Audio/elevator_ding");
+            elevatorDing = AudioUtility.LoadClip("elevator_ding");
         if (playChainNoise && chainNoise == null)
-            chainNoise = Resources.Load<AudioClip>("Audio/SFX/chain_noise") ?? Resources.Load<AudioClip>("Audio/chain_noise");
-
-#if UNITY_EDITOR
-        if (elevatorDing == null)
-            elevatorDing = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/SFX/elevator_ding.MP3")
-                           ?? UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/elevator_ding.MP3");
-        if (playChainNoise && chainNoise == null)
-            chainNoise = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/SFX/chain_noise.MP3")
-                         ?? UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/chain_noise.MP3");
-#endif
+            chainNoise = AudioUtility.LoadClip("chain_noise");
     }
 
     void EnsureStingUi()

@@ -17,6 +17,7 @@ public class LevelIntroDialogue : MonoBehaviour
     }
 
     [Header("Settings")]
+    [SerializeField] private DialogueSequenceSO sequence;
     [SerializeField] private float initialDelay = 0.4f;
     [SerializeField] private bool onlyOncePerSession = false;
 
@@ -60,10 +61,23 @@ public class LevelIntroDialogue : MonoBehaviour
 
         GameEvents.IsInputBlocked = true;
 
-        if (initialDelay > 0f)
-            yield return new WaitForSecondsRealtime(initialDelay);
+        if (sequence == null)
+            sequence = Resources.Load<DialogueSequenceSO>("Data/Dialogue_Level01_Intro");
 
-        if (lines != null && lines.Length > 0)
+        float delay = sequence != null ? sequence.initialDelay : initialDelay;
+        if (delay > 0f)
+            yield return new WaitForSecondsRealtime(delay);
+
+        if (sequence != null && sequence.lines != null && sequence.lines.Length > 0)
+        {
+            foreach (var line in sequence.lines)
+            {
+                string speaker = string.IsNullOrWhiteSpace(line.speakerName) ? "Altair" : line.speakerName;
+                string portrait = string.IsNullOrWhiteSpace(line.portraitId) ? "altair_portrait" : line.portraitId;
+                GameEvents.ShowDialogueBox?.Invoke(speaker, line.body, line.duration, portrait);
+            }
+        }
+        else if (lines != null && lines.Length > 0)
         {
             foreach (var line in lines)
             {

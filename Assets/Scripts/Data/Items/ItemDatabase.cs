@@ -13,6 +13,8 @@ public class ItemDatabase : ScriptableObject
         [TextArea] public string description = "An old brass key.";
         public ItemCategory category = ItemCategory.Key;
         public Sprite icon;
+        public AudioClip pickupClip;
+        public bool isElevatorKeyItem;
     }
 
     [SerializeField] private List<Entry> entries = new();
