@@ -1,0 +1,421 @@
+using System;
+using System.Collections;
+using TMPro;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+
+/// <summary>
+/// Full-screen HorrorUI epilogue sequence: fades to black, displays one paragraph per screen
+/// with a crisp mechanical "tack" SFX on each screen, shows the ending title card,
+/// then returns to Main_menu.
+/// </summary>
+public class EndingScreenSequence : MonoBehaviour
+{
+    public static bool IsActive { get; private set; }
+
+    [Header("Audio ('Tack' / Keyboard Click)")]
+    [SerializeField] private AudioClip tackSfx;
+    [Range(0f, 1f)][SerializeField] private float tackVolume = 0.9f;
+
+    [Header("Timing")]
+    [SerializeField] private float fadeToBlackDuration = 1.2f;
+    [SerializeField] private float paragraphFadeIn = 0f;
+    [SerializeField] private float paragraphDisplayDuration = 4.0f;
+    [SerializeField] private bool autoScaleDuration = true;
+    [SerializeField] private float baseParagraphSeconds = 2.2f;
+    [SerializeField] private float secondsPerWord = 0.16f;
+    [SerializeField] private float minParagraphSeconds = 3.5f;
+    [SerializeField] private float maxParagraphSeconds = 7.5f;
+    [SerializeField] private float minHoldDuration = 0.55f;
+    [SerializeField] private float paragraphFadeOut = 0f;
+    [SerializeField] private float betweenParagraphDelay = 0.12f;
+    [SerializeField] private float titleHoldDuration = 3.5f;
+
+    [Header("Final End Card")]
+    [SerializeField] private string finalEndCardText = "THE END.";
+    [SerializeField] private float finalEndCardDuration = 3.0f;
+
+    [Header("Navigation")]
+    [SerializeField] private string mainMenuSceneName = "Main_menu";
+
+    [Header("Preview / Standalone Test")]
+    [SerializeField] private bool playOnStart = false;
+    [SerializeField] private string previewTitle = "THE END";
+    [TextArea(2, 4)]
+    [SerializeField] private string[] previewParagraphs = new[]
+    {
+        "You took a step forward, and the cold night air swallowed the sound of your breathing.",
+        "Behind you, the stairwell door clicked shut one last time."
+    };
+
+    private Canvas _canvas;
+    private Image _black;
+    private TextMeshProUGUI _bodyText;
+    private TextMeshProUGUI _titleText;
+    private TextMeshProUGUI _hintText;
+    private AudioSource _sfxSource;
+    private AudioClip _proceduralTack;
+    private Coroutine _activeRoutine;
+
+    private void Start()
+    {
+        if (playOnStart)
+            PlayEnding(previewTitle, previewParagraphs);
+    }
+
+    private void OnDestroy()
+    {
+        if (_activeRoutine != null)
+        {
+            IsActive = false;
+            GameEvents.IsInputBlocked = false;
+            GameEvents.UIBlockingInput?.Invoke(false);
+        }
+
+        if (_proceduralTack != null)
+            Destroy(_proceduralTack);
+    }
+
+    [ContextMenu("Preview Ending Sequence")]
+    public void PreviewFromContextMenu()
+    {
+        if (Application.isPlaying)
+            PlayEnding(previewTitle, previewParagraphs);
+    }
+
+    public void PlayEnding(string endingTitle, string[] paragraphs, Action onComplete = null)
+    {
+        if (_activeRoutine != null)
+            StopCoroutine(_activeRoutine);
+
+        _activeRoutine = StartCoroutine(SequenceRoutine(endingTitle, paragraphs, onComplete));
+    }
+
+    private IEnumerator SequenceRoutine(string endingTitle, string[] paragraphs, Action onComplete)
+    {
+        IsActive = true;
+        GameEvents.IsInputBlocked = true;
+        GameEvents.UIBlockingInput?.Invoke(true);
+
+        if (PlayerDeath.Instance != null)
+            PlayerDeath.Instance.IsInvulnerable = true;
+
+        ResolveTackClip();
+        EnsureListener();
+        EnsureAudioSource();
+        EnsureUI();
+
+        var bg = HorrorUI.Bg;
+        var ink = HorrorUI.Active;
+        var dim = HorrorUI.Dim;
+
+        _black.color = new Color(bg.r, bg.g, bg.b, 0f);
+        _black.raycastTarget = true;
+        _bodyText.color = new Color(ink.r, ink.g, ink.b, 0f);
+        _titleText.color = new Color(ink.r, ink.g, ink.b, 0f);
+        _hintText.color = new Color(dim.r, dim.g, dim.b, 0f);
+
+        // 1. Fade to black
+        yield return FadeImage(_black, 0f, bg.a, fadeToBlackDuration, bg);
+
+        // 2. Show each paragraph on its own screen with a crisp "tack" SFX
+        if (paragraphs != null)
+        {
+            _hintText.color = dim;
+            for (int i = 0; i < paragraphs.Length; i++)
+            {
+                string line = paragraphs[i];
+                if (string.IsNullOrWhiteSpace(line)) continue;
+
+                _bodyText.text = line;
+                PlayTack();
+
+                float holdDur = ComputeParagraphDuration(line);
+                if (paragraphFadeIn <= 0.01f)
+                    _bodyText.color = ink;
+                else
+                    yield return FadeText(_bodyText, 0f, ink.a, paragraphFadeIn, ink);
+
+                yield return WaitForAdvance(holdDur, minHoldDuration);
+                if (paragraphFadeOut <= 0.01f)
+                    _bodyText.color = new Color(ink.r, ink.g, ink.b, 0f);
+                else
+                    yield return FadeText(_bodyText, ink.a, 0f, paragraphFadeOut, ink);
+
+                if (betweenParagraphDelay > 0f)
+                    yield return new WaitForSecondsRealtime(betweenParagraphDelay);
+            }
+        }
+
+        // 3. Ending title card
+        _hintText.color = new Color(dim.r, dim.g, dim.b, 0f);
+        if (!string.IsNullOrWhiteSpace(endingTitle))
+        {
+            _titleText.text = endingTitle;
+            PlayTack();
+            if (paragraphFadeIn <= 0.01f)
+                _titleText.color = ink;
+            else
+                yield return FadeText(_titleText, 0f, ink.a, paragraphFadeIn, ink);
+
+            yield return WaitForAdvance(titleHoldDuration, minHoldDuration);
+            if (paragraphFadeOut <= 0.01f)
+                _titleText.color = new Color(ink.r, ink.g, ink.b, 0f);
+            else
+                yield return FadeText(_titleText, ink.a, 0f, paragraphFadeOut, ink);
+
+            if (betweenParagraphDelay > 0f)
+                yield return new WaitForSecondsRealtime(betweenParagraphDelay);
+        }
+
+        // 4. Final "THE END." card
+        if (!string.IsNullOrWhiteSpace(finalEndCardText))
+        {
+            _titleText.text = finalEndCardText;
+            PlayTack();
+            if (paragraphFadeIn <= 0.01f)
+                _titleText.color = ink;
+            else
+                yield return FadeText(_titleText, 0f, ink.a, paragraphFadeIn, ink);
+
+            yield return WaitForAdvance(finalEndCardDuration, minHoldDuration);
+            if (paragraphFadeOut <= 0.01f)
+                _titleText.color = new Color(ink.r, ink.g, ink.b, 0f);
+            else
+                yield return FadeText(_titleText, ink.a, 0f, 0.55f, ink);
+        }
+
+        // 4. Clean up & return to Main_menu (or invoke callback)
+        IsActive = false;
+        GameEvents.IsInputBlocked = false;
+        GameEvents.UIBlockingInput?.Invoke(false);
+        Time.timeScale = 1f;
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+
+        if (_canvas != null)
+            Destroy(_canvas.gameObject);
+
+        _activeRoutine = null;
+
+        if (onComplete != null)
+            onComplete.Invoke();
+        else if (!string.IsNullOrEmpty(mainMenuSceneName))
+            SceneManager.LoadScene(mainMenuSceneName);
+    }
+
+    private void EnsureUI()
+    {
+        if (_canvas != null) return;
+
+        _canvas = HorrorUI.Overlay("EndingScreenCanvas", 360);
+        var bg = HorrorUI.Bg;
+        _black = HorrorUI.Image(_canvas.transform, "Background", new Color(bg.r, bg.g, bg.b, 0f), true);
+
+        // Wrapped paragraph container (centered, clean reading width)
+        var bodyGo = new GameObject("ParagraphContainer", typeof(RectTransform));
+        var bodyRt = HorrorUI.Sized(bodyGo, _canvas.transform, new Vector2(1160f, 420f));
+        bodyRt.anchorMin = bodyRt.anchorMax = new Vector2(0.5f, 0.5f);
+        bodyRt.anchoredPosition = new Vector2(0f, 16f);
+
+        _bodyText = HorrorUI.Label(
+            bodyGo.transform,
+            "Paragraph",
+            "",
+            28f,
+            new Color(HorrorUI.Active.r, HorrorUI.Active.g, HorrorUI.Active.b, 0f),
+            TextAlignmentOptions.Center,
+            3f);
+        _bodyText.enableWordWrapping = true;
+        _bodyText.lineSpacing = 14f;
+
+        _titleText = HorrorUI.Label(
+            _canvas.transform,
+            "EndingTitle",
+            "",
+            34f,
+            new Color(HorrorUI.Active.r, HorrorUI.Active.g, HorrorUI.Active.b, 0f),
+            TextAlignmentOptions.Center,
+            12f);
+
+        _hintText = HorrorUI.Label(
+            _canvas.transform,
+            "AdvanceHint",
+            "SPACE / CLICK",
+            14f,
+            new Color(HorrorUI.Dim.r, HorrorUI.Dim.g, HorrorUI.Dim.b, 0f),
+            TextAlignmentOptions.Center,
+            6f,
+            stretch: false);
+        var hintRt = _hintText.rectTransform;
+        hintRt.anchorMin = hintRt.anchorMax = new Vector2(0.5f, 0.08f);
+        hintRt.sizeDelta = new Vector2(420f, 36f);
+        hintRt.anchoredPosition = Vector2.zero;
+    }
+
+    private float ComputeParagraphDuration(string line)
+    {
+        if (!autoScaleDuration || string.IsNullOrWhiteSpace(line))
+            return paragraphDisplayDuration;
+
+        int words = line.Split(new[] { ' ', '\n', '\r', '\t' }, StringSplitOptions.RemoveEmptyEntries).Length;
+        return Mathf.Clamp(baseParagraphSeconds + words * secondsPerWord, minParagraphSeconds, maxParagraphSeconds);
+    }
+
+    private IEnumerator WaitForAdvance(float maxDuration, float minHold)
+    {
+        float elapsed = 0f;
+        while (elapsed < maxDuration)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            if (elapsed >= minHold && AdvancePressed())
+                yield break;
+            yield return null;
+        }
+    }
+
+    private static bool AdvancePressed()
+    {
+        var kb = Keyboard.current;
+        if (kb != null && (kb.spaceKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame))
+            return true;
+
+        var mouse = Mouse.current;
+        if (mouse != null && mouse.leftButton.wasPressedThisFrame)
+            return true;
+
+        return Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return) || Input.GetMouseButtonDown(0);
+    }
+
+    private static IEnumerator FadeImage(Image img, float from, float to, float duration, Color baseColor)
+    {
+        float t = 0f;
+        float safe = Mathf.Max(0.01f, duration);
+        while (t < safe)
+        {
+            t += Time.unscaledDeltaTime;
+            float a = Mathf.Lerp(from, to, Mathf.Clamp01(t / safe));
+            img.color = new Color(baseColor.r, baseColor.g, baseColor.b, a);
+            yield return null;
+        }
+        img.color = new Color(baseColor.r, baseColor.g, baseColor.b, to);
+    }
+
+    private static IEnumerator FadeText(TextMeshProUGUI tmp, float from, float to, float duration, Color baseColor)
+    {
+        float t = 0f;
+        float safe = Mathf.Max(0.01f, duration);
+        while (t < safe)
+        {
+            t += Time.unscaledDeltaTime;
+            float a = Mathf.Lerp(from, to, Mathf.Clamp01(t / safe));
+            tmp.color = new Color(baseColor.r, baseColor.g, baseColor.b, a);
+            yield return null;
+        }
+        tmp.color = new Color(baseColor.r, baseColor.g, baseColor.b, to);
+    }
+
+    private void ResolveTackClip()
+    {
+        if (tackSfx != null) return;
+
+        tackSfx = Resources.Load<AudioClip>("Audio/SFX/ending_tack_sfx")
+                  ?? Resources.Load<AudioClip>("Audio/SFX/click_sfx")
+                  ?? Resources.Load<AudioClip>("Audio/SFX/menu_click_sfx");
+
+#if UNITY_EDITOR
+        if (tackSfx == null)
+            tackSfx = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Resources/Audio/SFX/ending_tack_sfx.wav")
+                      ?? UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/SFX/ending_tack_sfx.wav")
+                      ?? UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/SFX/click_sfx.MP3")
+                      ?? UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/SFX/menu_click_sfx.mp3");
+#endif
+
+        if (tackSfx == null)
+        {
+            _proceduralTack = CreateProceduralTackClip();
+            tackSfx = _proceduralTack;
+        }
+        else if (tackSfx.loadState != AudioDataLoadState.Loaded)
+        {
+            tackSfx.LoadAudioData();
+        }
+    }
+
+    private void EnsureAudioSource()
+    {
+        if (_sfxSource != null) return;
+
+        var go = new GameObject("EndingTackAudio");
+        go.transform.SetParent(transform, false);
+        _sfxSource = go.AddComponent<AudioSource>();
+        _sfxSource.playOnAwake = false;
+        _sfxSource.ignoreListenerPause = true;
+        _sfxSource.loop = false;
+        _sfxSource.spatialBlend = 0f;
+        _sfxSource.dopplerLevel = 0f;
+    }
+
+    private void PlayTack()
+    {
+        if (tackSfx == null || _sfxSource == null) return;
+        _sfxSource.pitch = UnityEngine.Random.Range(0.96f, 1.04f);
+        _sfxSource.PlayOneShot(tackSfx, tackVolume);
+    }
+
+    private static AudioClip CreateProceduralTackClip()
+    {
+        const int sampleRate = 44100;
+        const int length = 1100; // ~25ms crisp mechanical click
+        var samples = new float[length];
+        for (int i = 0; i < length; i++)
+        {
+            float t = i / (float)sampleRate;
+            float env = Mathf.Exp(-t * 210f);
+            float body = Mathf.Sin(2f * Mathf.PI * 1350f * t) * 0.55f;
+            float snap = Mathf.Sin(2f * Mathf.PI * 3100f * t) * 0.45f;
+            samples[i] = (body + snap) * env;
+        }
+
+        var clip = AudioClip.Create("ProceduralTack", length, 1, sampleRate, false);
+        clip.SetData(samples, 0);
+        return clip;
+    }
+
+    private static void EnsureListener()
+    {
+        Camera cam = CameraSwitcher.Current;
+        if (cam == null || !cam.isActiveAndEnabled)
+            cam = Camera.main;
+
+        if (cam == null || !cam.isActiveAndEnabled)
+        {
+            var cams = FindObjectsByType<Camera>(FindObjectsInactive.Exclude, FindObjectsSortMode.None);
+            for (int i = 0; i < cams.Length; i++)
+            {
+                if (cams[i] != null && cams[i].enabled)
+                {
+                    cam = cams[i];
+                    break;
+                }
+            }
+        }
+
+        if (cam == null) return;
+
+        var listeners = FindObjectsByType<AudioListener>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        var keep = cam.GetComponent<AudioListener>();
+        if (keep == null)
+            keep = cam.gameObject.AddComponent<AudioListener>();
+
+        for (int i = 0; i < listeners.Length; i++)
+        {
+            if (listeners[i] != null && listeners[i] != keep)
+                listeners[i].enabled = false;
+        }
+
+        keep.enabled = true;
+    }
+}
