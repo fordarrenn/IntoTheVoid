@@ -1,0 +1,344 @@
+{
+  "Camera/CameraArea.cs": {
+    "mtime": 1790837289.95738,
+    "seen": 1795257916.9666016,
+    "ast_hash": "4f33f215193cb2878b29e2c4607e4100",
+    "semantic_hash": "4f33f215193cb2878b29e2c4607e4100"
+  },
+  "Camera/CameraMovement.cs": {
+    "mtime": 1790166933.605797,
+    "seen": 1795257916.9666016,
+    "ast_hash": "709791d76a780c91e3bd54d529d9c0e7",
+    "semantic_hash": "709791d76a780c91e3bd54d529d9c0e7"
+  },
+  "Camera/CameraSwitcher.cs": {
+    "mtime": 1794590684.3910453,
+    "seen": 1795257916.9666016,
+    "ast_hash": "f6f64aa1c5ebc0737d49032bd84dccf0",
+    "semantic_hash": "f6f64aa1c5ebc0737d49032bd84dccf0"
+  },
+  "Camera/ClampAndYaw.cs": {
+    "mtime": 1793530234.7190454,
+    "seen": 1795257916.9666016,
+    "ast_hash": "84890db85c3a6fcafdcb4120b4a63b3c",
+    "semantic_hash": "84890db85c3a6fcafdcb4120b4a63b3c"
+  },
+  "Camera/FixedFollowCamera.cs": {
+    "mtime": 1793529894.3367069,
+    "seen": 1795257916.9666016,
+    "ast_hash": "8b80fffa538ba8546f73ed5a149564f5",
+    "semantic_hash": "8b80fffa538ba8546f73ed5a149564f5"
+  },
+  "Camera/Test_Camera.cs": {
+    "mtime": 1790166933.6077957,
+    "seen": 1795257916.9666016,
+    "ast_hash": "68263569c27aed12e6cd9594875d546d",
+    "semantic_hash": "68263569c27aed12e6cd9594875d546d"
+  },
+  "Door/DoorController.cs": {
+    "mtime": 1791112388.5138476,
+    "seen": 1795257916.9666016,
+    "ast_hash": "15cd946792cb817f37ea9c67b5372631",
+    "semantic_hash": "15cd946792cb817f37ea9c67b5372631"
+  },
+  "Door/DoorInteract.cs": {
+    "mtime": 1793975654.0521376,
+    "seen": 1795257916.9666016,
+    "ast_hash": "6c0c23ec3c67f4688c819e48b28b7a53",
+    "semantic_hash": "6c0c23ec3c67f4688c819e48b28b7a53"
+  },
+  "Door/DoorScript.cs": {
+    "mtime": 1791112388.5163572,
+    "seen": 1795257916.9666016,
+    "ast_hash": "69aaeb2193bbab3166769ab098f03b45",
+    "semantic_hash": "69aaeb2193bbab3166769ab098f03b45"
+  },
+  "Enemy/EnemyAI.cs": {
+    "mtime": 1794154079.3458934,
+    "seen": 1795257916.9666016,
+    "ast_hash": "aa15e820fd6ed447d592fa7d2f5036c6",
+    "semantic_hash": "aa15e820fd6ed447d592fa7d2f5036c6"
+  },
+  "Enemy/EnemyKillZone.cs": {
+    "mtime": 1794591870.0634093,
+    "seen": 1795257916.9666016,
+    "ast_hash": "c90e736ef353703fc614dcc4acc385c8",
+    "semantic_hash": "c90e736ef353703fc614dcc4acc385c8"
+  },
+  "Enemy/Test Scene/CameraFollowEnemy.cs": {
+    "mtime": 1793506576.4927888,
+    "seen": 1795257916.9666016,
+    "ast_hash": "c96e06c009570bd2d8ecf0ef75bb7be2",
+    "semantic_hash": "c96e06c009570bd2d8ecf0ef75bb7be2"
+  },
+  "Environment/TwoSidedWallMaterial.cs": {
+    "mtime": 1793529879.8887239,
+    "seen": 1795257916.9666016,
+    "ast_hash": "d31534d7b386b3927482b4ee89ff5e93",
+    "semantic_hash": "d31534d7b386b3927482b4ee89ff5e93"
+  },
+  "Game/DirectPlayBootstrapper.cs": {
+    "mtime": 1793529858.90664,
+    "seen": 1795257916.9666016,
+    "ast_hash": "c7f68006ea543d8a0b36711c687c119a",
+    "semantic_hash": "c7f68006ea543d8a0b36711c687c119a"
+  },
+  "Game/ElevatorProximityPrompt.cs": {
+    "mtime": 1793530166.5239234,
+    "seen": 1795257916.9666016,
+    "ast_hash": "485a3eee46a99043db86037cd3161cd3",
+    "semantic_hash": "485a3eee46a99043db86037cd3161cd3"
+  },
+  "Game/ElevatorTrigger.cs": {
+    "mtime": 1790924112.979509,
+    "seen": 1795257916.9666016,
+    "ast_hash": "9c3480793bea864dcd5d242653921113",
+    "semantic_hash": "9c3480793bea864dcd5d242653921113"
+  },
+  "Game/GameEvents.cs": {
+    "mtime": 1794584857.359918,
+    "seen": 1795257916.9666016,
+    "ast_hash": "990ea329c1ac86324dc8409049d5c811",
+    "semantic_hash": "990ea329c1ac86324dc8409049d5c811"
+  },
+  "Game/LevelIntroDialogue.cs": {
+    "mtime": 1794584857.360916,
+    "seen": 1795257916.9666016,
+    "ast_hash": "b1dd8f501894e2240bd2943b93a6b7b1",
+    "semantic_hash": "b1dd8f501894e2240bd2943b93a6b7b1"
+  },
+  "Game/Managers/AudioManager.cs": {
+    "mtime": 1793523900.1776943,
+    "seen": 1795257916.9666016,
+    "ast_hash": "5fbac9a5706da2b321061365ec761d8b",
+    "semantic_hash": "5fbac9a5706da2b321061365ec761d8b"
+  },
+  "Game/Managers/GameFlow.cs": {
+    "mtime": 1793523900.1787777,
+    "seen": 1795257916.9666016,
+    "ast_hash": "f6c26c5107d99780062dfcae88ba2a4a",
+    "semantic_hash": "f6c26c5107d99780062dfcae88ba2a4a"
+  },
+  "Game/Managers/LevelUIManager.cs": {
+    "mtime": 1791384926.88705,
+    "seen": 1795257916.9666016,
+    "ast_hash": "47b4acece4430c3eef4c17fec485b07f",
+    "semantic_hash": "47b4acece4430c3eef4c17fec485b07f"
+  },
+  "Game/Managers/MainMenuManager.cs": {
+    "mtime": 1791163247.6391487,
+    "seen": 1795257916.9666016,
+    "ast_hash": "7e4d6f4586e32add27407bcbf79e9696",
+    "semantic_hash": "7e4d6f4586e32add27407bcbf79e9696"
+  },
+  "Game/Managers/PauseManager.cs": {
+    "mtime": 1793530207.1956682,
+    "seen": 1795257916.9666016,
+    "ast_hash": "560555c931b5697a92f41a34f80a67c5",
+    "semantic_hash": "560555c931b5697a92f41a34f80a67c5"
+  },
+  "Game/Managers/SaveManager.cs": {
+    "mtime": 1793523900.1815088,
+    "seen": 1795257916.9666016,
+    "ast_hash": "abb6ebf3f6acbffd983e5d696fa41233",
+    "semantic_hash": "abb6ebf3f6acbffd983e5d696fa41233"
+  },
+  "Game/Managers/SceneController.cs": {
+    "mtime": 1793523900.1830263,
+    "seen": 1795257916.9666016,
+    "ast_hash": "a4e4a2638fc91289b1b863e0f75a3fdb",
+    "semantic_hash": "a4e4a2638fc91289b1b863e0f75a3fdb"
+  },
+  "Game/MusicPlayer.cs": {
+    "mtime": 1792224317.4112694,
+    "seen": 1795257916.9666016,
+    "ast_hash": "ee037dbce10b29bbfc384b242bdcf3f4",
+    "semantic_hash": "ee037dbce10b29bbfc384b242bdcf3f4"
+  },
+  "Game/Save/ISaveable.cs": {
+    "mtime": 1793530249.3607452,
+    "seen": 1795257916.9666016,
+    "ast_hash": "4fb9b0b56139e70cfc69304f2a90dd8a",
+    "semantic_hash": "4fb9b0b56139e70cfc69304f2a90dd8a"
+  },
+  "Game/Save/SaveData.cs": {
+    "mtime": 1791112388.5305572,
+    "seen": 1795257916.9666016,
+    "ast_hash": "ce9a1f998eb9dfaaae770082bd30a597",
+    "semantic_hash": "ce9a1f998eb9dfaaae770082bd30a597"
+  },
+  "Game/Save/SaveableObject.cs": {
+    "mtime": 1791112388.5305572,
+    "seen": 1795257916.9666016,
+    "ast_hash": "d3d13d65bc560a46a1be3d9c0a4504a4",
+    "semantic_hash": "d3d13d65bc560a46a1be3d9c0a4504a4"
+  },
+  "Interaction/DoorScript/DoorInteractable.cs": {
+    "mtime": 1793975654.0536692,
+    "seen": 1795257916.9666016,
+    "ast_hash": "0bca9eb4eb6afc6c4343fa9b9dec5f3b",
+    "semantic_hash": "0bca9eb4eb6afc6c4343fa9b9dec5f3b"
+  },
+  "Interaction/DoorScript/ElevatorDoors.cs": {
+    "mtime": 1793530170.90103,
+    "seen": 1795257916.9666016,
+    "ast_hash": "4ae79f2db77b87d446b7202a460fe0dd",
+    "semantic_hash": "4ae79f2db77b87d446b7202a460fe0dd"
+  },
+  "Interaction/DoorScript/ElevatorInteractable.cs": {
+    "mtime": 1794658049.1332695,
+    "seen": 1795257916.9666016,
+    "ast_hash": "34afd537d2d181a08a378a63a45d849c",
+    "semantic_hash": "34afd537d2d181a08a378a63a45d849c"
+  },
+  "Interaction/DoorScript/LockedDoorInteractable.cs": {
+    "mtime": 1793530002.1790535,
+    "seen": 1795257916.9666016,
+    "ast_hash": "9cd498c9989ae99c1c936d1e082440f4",
+    "semantic_hash": "9cd498c9989ae99c1c936d1e082440f4"
+  },
+  "Interaction/IInteractable.cs": {
+    "mtime": 1793530244.560748,
+    "seen": 1795257916.9666016,
+    "ast_hash": "c85a84a24a34f9219f31576f1a9c746c",
+    "semantic_hash": "c85a84a24a34f9219f31576f1a9c746c"
+  },
+  "Interaction/Interactable Objects/ChestInteractable.cs": {
+    "mtime": 1791112388.5373724,
+    "seen": 1795257916.9666016,
+    "ast_hash": "e5755b5c421e2b68e01c84c5d9ddd4e0",
+    "semantic_hash": "e5755b5c421e2b68e01c84c5d9ddd4e0"
+  },
+  "Interaction/Interactable Objects/ItemPickup.cs": {
+    "mtime": 1794590015.0112352,
+    "seen": 1795257916.9666016,
+    "ast_hash": "1a61305fbca0edf8b4c0274dd2e4a98b",
+    "semantic_hash": "1a61305fbca0edf8b4c0274dd2e4a98b"
+  },
+  "Interaction/Interactable Objects/LetterInteractable.cs": {
+    "mtime": 1793530060.0229995,
+    "seen": 1795257916.9666016,
+    "ast_hash": "c30ca5879c1df892327860940b9018b4",
+    "semantic_hash": "c30ca5879c1df892327860940b9018b4"
+  },
+  "Interaction/Interactable Objects/NotePickup.cs": {
+    "mtime": 1793860430.6616445,
+    "seen": 1795257916.9666016,
+    "ast_hash": "cdbaa935d6bc9e1ec86543c64af78355",
+    "semantic_hash": "cdbaa935d6bc9e1ec86543c64af78355"
+  },
+  "Interaction/Interactable Objects/VendingMachineInteractable.cs": {
+    "mtime": 1791112388.5429764,
+    "seen": 1795257916.9666016,
+    "ast_hash": "6d2a19dcf7db7865524158e7fdef6a0c",
+    "semantic_hash": "6d2a19dcf7db7865524158e7fdef6a0c"
+  },
+  "Level/Level2Intro.cs": {
+    "mtime": 1794591891.16756,
+    "seen": 1795257916.9666016,
+    "ast_hash": "9636e5996418e7d575009d716400f6fe",
+    "semantic_hash": "9636e5996418e7d575009d716400f6fe"
+  },
+  "Level/LobbyIntro.cs": {
+    "mtime": 1794658039.5442243,
+    "seen": 1795257916.9666016,
+    "ast_hash": "315b95a7e2a72c5b1195f64135a08ba8",
+    "semantic_hash": "315b95a7e2a72c5b1195f64135a08ba8"
+  },
+  "Player/Death/PlayerDeath.cs": {
+    "mtime": 1794591866.7919493,
+    "seen": 1795257916.9666016,
+    "ast_hash": "f7d3362660d1d83cbe92ec07a3b5555e",
+    "semantic_hash": "f7d3362660d1d83cbe92ec07a3b5555e"
+  },
+  "Player/Interaction/PlayerInteractor.cs": {
+    "mtime": 1793529979.7238305,
+    "seen": 1795257916.9666016,
+    "ast_hash": "e2d0598e9127370d4284365ffe7e0351",
+    "semantic_hash": "e2d0598e9127370d4284365ffe7e0351"
+  },
+  "Player/Inventory/InventoryItem.cs": {
+    "mtime": 1791112388.5495725,
+    "seen": 1795257916.9666016,
+    "ast_hash": "e26c20510e3d227f26e37d1fe1464b6c",
+    "semantic_hash": "e26c20510e3d227f26e37d1fe1464b6c"
+  },
+  "Player/Inventory/ItemCategory.cs": {
+    "mtime": 1791112388.5519464,
+    "seen": 1795257916.9666016,
+    "ast_hash": "d53a34bad8128a503509fc576a2c35dc",
+    "semantic_hash": "d53a34bad8128a503509fc576a2c35dc"
+  },
+  "Player/Inventory/ItemDatabase.cs": {
+    "mtime": 1791112388.5524783,
+    "seen": 1795257916.9666016,
+    "ast_hash": "8d035178904af020773270221edd6759",
+    "semantic_hash": "8d035178904af020773270221edd6759"
+  },
+  "Player/Inventory/NoteDatabase.cs": {
+    "mtime": 1791112388.554491,
+    "seen": 1795257916.9666016,
+    "ast_hash": "84873190004d3d29f9ffa98974dca8a6",
+    "semantic_hash": "84873190004d3d29f9ffa98974dca8a6"
+  },
+  "Player/Inventory/PlayerInventory.cs": {
+    "mtime": 1793523900.1915069,
+    "seen": 1795257916.9666016,
+    "ast_hash": "ad0a2fe1c5df9d14c456cc76187ff147",
+    "semantic_hash": "ad0a2fe1c5df9d14c456cc76187ff147"
+  },
+  "Player/Movement/PlayerMovement.cs": {
+    "mtime": 1794590669.3926227,
+    "seen": 1795257916.9666016,
+    "ast_hash": "0c7359d6bc94b2df53dc8a11772330ee",
+    "semantic_hash": "0c7359d6bc94b2df53dc8a11772330ee"
+  },
+  "Player/Movement/Test_Movements.cs": {
+    "mtime": 1790166933.7603915,
+    "seen": 1795257916.9666016,
+    "ast_hash": "b0bfcbeecbe54a67ecb0ed153f0e583a",
+    "semantic_hash": "b0bfcbeecbe54a67ecb0ed153f0e583a"
+  },
+  "UI/Horror/HorrorGameplayHUD.cs": {
+    "mtime": 1793530081.9971125,
+    "seen": 1795257916.9666016,
+    "ast_hash": "7d689fae5537c4fdb33e9a2ec1aeaef3",
+    "semantic_hash": "7d689fae5537c4fdb33e9a2ec1aeaef3"
+  },
+  "UI/Horror/HorrorInventoryUI.cs": {
+    "mtime": 1793530105.486645,
+    "seen": 1795257916.9666016,
+    "ast_hash": "6ddf8f7d689fc30a9d2800fb8a7277b1",
+    "semantic_hash": "6ddf8f7d689fc30a9d2800fb8a7277b1"
+  },
+  "UI/Horror/HorrorLoadingUI.cs": {
+    "mtime": 1791394615.1355407,
+    "seen": 1795257916.9666016,
+    "ast_hash": "783ab49321287c3c6c0aeb93837b6c20",
+    "semantic_hash": "783ab49321287c3c6c0aeb93837b6c20"
+  },
+  "UI/Horror/HorrorMenuController.cs": {
+    "mtime": 1794732107.3406818,
+    "seen": 1795257916.9666016,
+    "ast_hash": "71748aef4d112bfc951c704031db7b70",
+    "semantic_hash": "71748aef4d112bfc951c704031db7b70"
+  },
+  "UI/Horror/HorrorUI.cs": {
+    "mtime": 1794730331.733487,
+    "seen": 1795257916.9666016,
+    "ast_hash": "22b73578a58ec10610832ab197664448",
+    "semantic_hash": "22b73578a58ec10610832ab197664448"
+  },
+  "UI/MenuButtonAudio.cs": {
+    "mtime": 1793530125.8513873,
+    "seen": 1795257916.9666016,
+    "ast_hash": "8aad0e4601dbc34770f1fb97a4db42a9",
+    "semantic_hash": "8aad0e4601dbc34770f1fb97a4db42a9"
+  },
+  "UI/PopupUI.cs": {
+    "mtime": 1794584857.3649163,
+    "seen": 1795257916.9666016,
+    "ast_hash": "3868198119a9ec635144898ffe10db26",
+    "semantic_hash": "3868198119a9ec635144898ffe10db26"
+  }
+}

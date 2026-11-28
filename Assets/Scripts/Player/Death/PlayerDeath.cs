@@ -26,11 +26,17 @@ public class PlayerDeath : MonoBehaviour
     [SerializeField] AudioClip deathSfx;
 
     private bool _isDead = false;
+    private bool _isInvulnerable = false;
     private Canvas _deathCanvas;
     private Image _black;
     private TextMeshProUGUI _text;
 
     public bool IsDead => _isDead;
+    public bool IsInvulnerable
+    {
+        get => _isInvulnerable;
+        set => _isInvulnerable = value;
+    }
 
     void Awake()
     {
@@ -40,6 +46,14 @@ public class PlayerDeath : MonoBehaviour
             return;
         }
         Instance = this;
+
+        if (deathSfx == null)
+            deathSfx = Resources.Load<AudioClip>("Audio/SFX/death_sfx") ?? Resources.Load<AudioClip>("Audio/death_sfx");
+#if UNITY_EDITOR
+        if (deathSfx == null)
+            deathSfx = UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/SFX/death_sfx.mp3")
+                      ?? UnityEditor.AssetDatabase.LoadAssetAtPath<AudioClip>("Assets/Audio/death_sfx.mp3");
+#endif
     }
 
     void OnDestroy()
@@ -54,7 +68,7 @@ public class PlayerDeath : MonoBehaviour
     /// </summary>
     public void Die()
     {
-        if (_isDead) return;
+        if (_isDead || _isInvulnerable) return;
         _isDead = true;
 
         StartCoroutine(DeathSequence());

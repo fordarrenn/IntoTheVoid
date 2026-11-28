@@ -25,6 +25,9 @@ public class Level2Intro : MonoBehaviour
     private IEnumerator IntroRoutine()
     {
         GameEvents.UIBlockingInput?.Invoke(true);
+        if (PlayerDeath.Instance != null)
+            PlayerDeath.Instance.IsInvulnerable = true;
+
         ResolveClips();
         EnsureListener();
 
@@ -69,6 +72,8 @@ public class Level2Intro : MonoBehaviour
 
         // Unblock player input once the black screen has faded out
         GameEvents.UIBlockingInput?.Invoke(false);
+        if (PlayerDeath.Instance != null)
+            PlayerDeath.Instance.IsInvulnerable = false;
 
         // Keep the level title text visible for extraTitleDuration (2 seconds) longer
         yield return new WaitForSecondsRealtime(extraTitleDuration);

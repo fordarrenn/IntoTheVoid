@@ -41,7 +41,7 @@ public class EnemyKillZone : MonoBehaviour
         if (death == null)
             death = playerCollider.GetComponentInParent<PlayerDeath>();
 
-        if (death != null && !death.IsDead)
+        if (death != null && !death.IsDead && !death.IsInvulnerable)
         {
             death.Die();
 
