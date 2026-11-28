@@ -83,6 +83,9 @@ public sealed class LightFlicker : MonoBehaviour
         float smooth = fraction * fraction * (3f - 2f * fraction);
         float noise = Mathf.Lerp(Hash01(settings.seed, index), Hash01(settings.seed, index + 1), smooth);
 
+        if (settings.minMultiplier <= 0.1f)
+            noise = noise < 0.38f ? 0f : (noise > 0.62f ? 1f : (noise - 0.38f) / 0.24f);
+
         return Mathf.Lerp(settings.minMultiplier, settings.maxMultiplier, noise);
     }
 
