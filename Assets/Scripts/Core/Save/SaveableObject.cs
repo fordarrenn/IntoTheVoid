@@ -16,6 +16,9 @@ public class SaveableObject : MonoBehaviour
     public int FlagInt   { get => flagInt;   set => flagInt   = value; }
     public string FlagString { get => flagString; set => flagString = value; }
 
+    public event System.Action<SaveableObject> StateRestored;
+    public void NotifyStateRestored() => StateRestored?.Invoke(this);
+
     void Awake()
     {
         if (string.IsNullOrEmpty(objectId))

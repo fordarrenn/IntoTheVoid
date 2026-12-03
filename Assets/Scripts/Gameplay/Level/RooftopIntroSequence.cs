@@ -170,24 +170,21 @@ public class RooftopIntroSequence : MonoBehaviour
             t += Time.unscaledDeltaTime;
             float a = 1f - Mathf.Clamp01(t / fadeOut);
             black.color = new Color(bg.r, bg.g, bg.b, bg.a * a);
+            title.color = new Color(ink.r, ink.g, ink.b, ink.a * a);
             yield return null;
         }
 
         black.color = new Color(bg.r, bg.g, bg.b, 0f);
+        title.color = new Color(ink.r, ink.g, ink.b, 0f);
         black.raycastTarget = false;
+
+        if (canvas != null)
+            Destroy(canvas.gameObject);
 
         GameEvents.IsInputBlocked = false;
         GameEvents.UIBlockingInput?.Invoke(false);
         if (PlayerDeath.Instance != null)
             PlayerDeath.Instance.IsInvulnerable = false;
-
-        if (extraTextDuration > 0f)
-            yield return new WaitForSecondsRealtime(extraTextDuration);
-
-        yield return FadeText(title, ink, ink.a, 0f, textFadeOutDuration);
-
-        if (canvas != null)
-            Destroy(canvas.gameObject);
 
         IsIntroPlaying = false;
         HasCompletedInCurrentScene = true;

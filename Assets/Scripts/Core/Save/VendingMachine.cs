@@ -1,9 +1,10 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 
-public class VendingMachine : MonoBehaviour
+public class VendingMachine : MonoBehaviour, IInteractable
 {
     [Header("Requirements")]
-    [SerializeField] private string requiredItemId = "coin";
+    [SerializeField] private string requiredItemId = "Coin";
     [SerializeField] private int requiredAmount = 1;
 
     [Header("Save Link")]
@@ -18,6 +19,7 @@ public class VendingMachine : MonoBehaviour
 
     void Reset() { saveable = GetComponent<SaveableObject>(); }
     void Awake() { if (saveable == null) saveable = GetComponent<SaveableObject>(); }
+
     void Start()
     {
         var p = GameObject.FindGameObjectWithTag(playerTag);
@@ -26,28 +28,58 @@ public class VendingMachine : MonoBehaviour
 
     void Update()
     {
-        if (_player == null) return;
+        if (GameEvents.IsInputBlocked || SaveSlotOverlayUI.IsOpen) return;
+        if (_player == null)
+        {
+            var p = GameObject.FindGameObjectWithTag(playerTag);
+            if (p != null) _player = p.transform;
+            if (_player == null) return;
+        }
         if (Vector3.Distance(_player.position, transform.position) > interactRange) return;
-        if (Input.GetKeyDown(interactKey)) TryInteract();
+
+        bool pressed = (Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame)
+                       || Input.GetKeyDown(interactKey);
+        if (pressed) TryInteract();
     }
+
+    public string GetPrompt() => "Insert Coin (Save)";
+    public bool CanInteract(GameObject _) => !SaveSlotOverlayUI.IsOpen;
+    public void Interact(GameObject _) => TryInteract();
 
     public void TryInteract()
     {
-        if (saveable == null) { Debug.LogWarning("[VendingMachine] No SaveableObject linked."); return; }
-        if (saveable.FlagBool) { Debug.Log("[VendingMachine] Already used."); return; }
+        if (SaveSlotOverlayUI.IsOpen) return;
 
-        if (PlayerInventory.Instance == null ||
-            !PlayerInventory.Instance.Has(requiredItemId, requiredAmount))
+        string matchedCoinId = FindCoinId();
+        if (string.IsNullOrEmpty(matchedCoinId))
         {
-            Debug.Log($"[VendingMachine] Need {requiredAmount}x {requiredItemId}.");
+            GameEvents.ShowPopup?.Invoke("", $"It needs {requiredAmount}x Coin.");
             return;
         }
 
-        PlayerInventory.Instance.Remove(requiredItemId, requiredAmount);
-        saveable.FlagBool = true;
-        saveable.FlagInt += 1;
+        SaveSlotOverlayUI.OpenSaveOverlay(slot =>
+        {
+            string coinToConsume = FindCoinId();
+            if (string.IsNullOrEmpty(coinToConsume)) return;
 
-        Debug.Log("[VendingMachine] Used. Requesting save...");
-        GameEvents.SaveRequested?.Invoke();   // ← your existing event
+            PlayerInventory.Instance.Remove(coinToConsume, requiredAmount);
+            if (saveable != null)
+            {
+                saveable.FlagBool = true;
+                saveable.FlagInt += 1;
+            }
+
+            SaveManager.EnsureInstance().Save(slot);
+            GameEvents.ShowPopup?.Invoke("Vending Machine", $"Game Saved to {slot}.");
+        });
+    }
+
+    private string FindCoinId()
+    {
+        if (PlayerInventory.Instance == null) return null;
+        if (PlayerInventory.Instance.Has(requiredItemId, requiredAmount)) return requiredItemId;
+        if (PlayerInventory.Instance.Has("Coin", requiredAmount)) return "Coin";
+        if (PlayerInventory.Instance.Has("coin", requiredAmount)) return "coin";
+        return null;
     }
 }

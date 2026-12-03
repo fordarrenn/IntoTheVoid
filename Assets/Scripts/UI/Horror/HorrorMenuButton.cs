@@ -16,10 +16,13 @@ public class HorrorMenuButton : MonoBehaviour, IPointerEnterHandler, IPointerCli
 
     string _text;
     TextMeshProUGUI _label;
+    Image _hit;
     Action _onClick;
     HorrorMenuController _menu;
     float _want;
     float _shown;
+
+    public bool IsInteractable { get; private set; } = true;
 
     public static HorrorMenuButton Create(Transform parent, string text, Action onClick, HorrorMenuController menu)
     {
@@ -41,6 +44,7 @@ public class HorrorMenuButton : MonoBehaviour, IPointerEnterHandler, IPointerCli
 
         var button = go.GetComponent<HorrorMenuButton>();
         button._menu = menu;
+        button._hit = hit;
         button._onClick = onClick;
         button._text = text;
         button._label = HorrorUI.Label(go.transform, "Label", text, FontSize, HorrorUI.Idle, TextAlignmentOptions.Center, 10f, false);
@@ -62,9 +66,22 @@ public class HorrorMenuButton : MonoBehaviour, IPointerEnterHandler, IPointerCli
         ApplyVisual();
     }
 
+    public void SetInteractable(bool interactable)
+    {
+        IsInteractable = interactable;
+        if (_hit != null)
+            _hit.raycastTarget = interactable;
+        if (!interactable)
+        {
+            _want = 0f;
+            _shown = 0f;
+        }
+        ApplyVisual();
+    }
+
     public void SetCurrent(bool current)
     {
-        _want = current ? 1f : 0f;
+        _want = (current && IsInteractable) ? 1f : 0f;
         if (!Application.isPlaying)
         {
             _shown = _want;
@@ -75,6 +92,23 @@ public class HorrorMenuButton : MonoBehaviour, IPointerEnterHandler, IPointerCli
     void ApplyVisual()
     {
         if (_label == null) return;
+
+        if (!IsInteractable)
+        {
+            _label.text = _text;
+            _label.fontSize = FontSize;
+            _label.textWrappingMode = TextWrappingModes.NoWrap;
+            _label.raycastTarget = false;
+            _label.color = new Color(0.55f, 0.57f, 0.60f, 0.25f);
+            _label.ForceMeshUpdate();
+            var disabledRt = _label.rectTransform;
+            disabledRt.anchorMin = disabledRt.anchorMax = new Vector2(0.5f, 0.5f);
+            disabledRt.pivot = new Vector2(0.5f, 0.5f);
+            disabledRt.anchoredPosition = Vector2.zero;
+            disabledRt.sizeDelta = new Vector2(Mathf.Max(220f, _label.preferredWidth + 16f), ButtonHeight);
+            transform.localScale = Vector3.one;
+            return;
+        }
 
         int dashAlpha = Mathf.RoundToInt(90f * _shown);
         string dash = $"<color=#FFFFFF{dashAlpha:X2}>-</color>";
@@ -97,6 +131,7 @@ public class HorrorMenuButton : MonoBehaviour, IPointerEnterHandler, IPointerCli
 
     public bool ContainsScreen(Vector2 screen)
     {
+        if (!IsInteractable) return false;
         var canvas = GetComponentInParent<Canvas>();
         Camera cam = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay
             ? canvas.worldCamera
@@ -108,11 +143,20 @@ public class HorrorMenuButton : MonoBehaviour, IPointerEnterHandler, IPointerCli
 
     public void Activate()
     {
+        if (!IsInteractable) return;
         _menu?.PlayClick();
         _onClick?.Invoke();
     }
 
-    public void OnPointerEnter(PointerEventData eventData) => _menu?.Hover(this);
+    public void OnPointerEnter(PointerEventData eventData)
+    {
+        if (!IsInteractable) return;
+        _menu?.Hover(this);
+    }
 
-    public void OnPointerClick(PointerEventData eventData) => Activate();
+    public void OnPointerClick(PointerEventData eventData)
+    {
+        if (!IsInteractable) return;
+        Activate();
+    }
 }

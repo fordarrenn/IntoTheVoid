@@ -46,6 +46,8 @@ public class AudioManager : MonoBehaviour
         sfxSource.volume = sfxVolume;
     }
 
+    public AudioClip CurrentMusic => musicSource != null ? musicSource.clip : null;
+
     public void PlayMusic(AudioClip clip, bool fadeIfSame = true)
     {
         if (clip == null) return;
@@ -61,7 +63,9 @@ public class AudioManager : MonoBehaviour
 
     public void StopMusic()
     {
+        if (musicSource == null) return;
         musicSource.Stop();
+        musicSource.clip = null;
     }
 
     public void PlaySFX(AudioClip clip)

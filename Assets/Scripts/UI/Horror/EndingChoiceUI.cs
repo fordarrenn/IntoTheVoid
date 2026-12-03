@@ -8,7 +8,7 @@ using UnityEngine.UI;
 
 /// <summary>
 /// Two-option HorrorUI decision overlay for the Rooftop finale ("Hold Architect's Hand" vs "Jump").
-/// Supports both mouse hover/click and keyboard (W/S/Up/Down + Enter/Space).
+/// Matches HorrorMenuButton styling with a transparent background so the RooftopNight scene remains visible.
 /// </summary>
 public class EndingChoiceUI : MonoBehaviour
 {
@@ -16,21 +16,58 @@ public class EndingChoiceUI : MonoBehaviour
 
     private sealed class ChoiceButton : MonoBehaviour, IPointerEnterHandler, IPointerClickHandler
     {
+        private const float ButtonHeight = 60f;
+        private const float FontSize = 30f;
+        private const float HoverScale = 1.08f;
+        private const float HoverSpeed = 12f;
+
         public int Index;
+        public string Text;
         public TextMeshProUGUI Label;
-        public Image LeftLine;
-        public Image RightLine;
         public EndingChoiceUI Owner;
+
+        private float _want;
+        private float _shown;
 
         public void SetSelected(bool selected)
         {
-            if (Label != null)
+            _want = selected ? 1f : 0f;
+            if (!Application.isPlaying)
             {
-                Label.color = selected ? HorrorUI.Active : HorrorUI.Idle;
-                Label.characterSpacing = selected ? 14f : 8f;
+                _shown = _want;
+                ApplyVisual();
             }
-            if (LeftLine != null) LeftLine.enabled = selected;
-            if (RightLine != null) RightLine.enabled = selected;
+        }
+
+        private void Update()
+        {
+            if (!Application.isPlaying) return;
+            _shown = Mathf.Lerp(_shown, _want, 1f - Mathf.Exp(-HoverSpeed * Time.unscaledDeltaTime));
+            if (Mathf.Abs(_shown - _want) < 0.002f) _shown = _want;
+            ApplyVisual();
+        }
+
+        public void ApplyVisual()
+        {
+            if (Label == null) return;
+
+            int dashAlpha = Mathf.RoundToInt(90f * _shown);
+            string dash = $"<color=#FFFFFF{dashAlpha:X2}>-</color>";
+            Label.text = $"{dash}   {Text}   {dash}";
+            Label.fontSize = FontSize;
+            Label.textWrappingMode = TextWrappingModes.NoWrap;
+            Label.raycastTarget = false;
+            Label.color = Color.Lerp(HorrorUI.Idle, Color.white, _shown);
+            Label.ForceMeshUpdate();
+
+            var rt = Label.rectTransform;
+            rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+            rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = Vector2.zero;
+            rt.sizeDelta = new Vector2(Mathf.Max(220f, Label.preferredWidth + 16f), ButtonHeight);
+
+            float s = Mathf.Lerp(1f, HoverScale, _shown);
+            transform.localScale = new Vector3(s, s, 1f);
         }
 
         public void OnPointerEnter(PointerEventData eventData) => Owner?.Select(Index, playSound: true);
@@ -93,71 +130,78 @@ public class EndingChoiceUI : MonoBehaviour
         _rootPanel = new GameObject("ChoicePanel", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
         var bg = _rootPanel.GetComponent<Image>();
         bg.sprite = HorrorUI.WhiteSprite;
-        bg.color = HorrorUI.Panel;
+        bg.color = new Color(0f, 0f, 0f, 0.2f);
         bg.raycastTarget = true;
         HorrorUI.Stretch(_rootPanel, _canvas.transform);
 
         var stack = new GameObject("Stack", typeof(RectTransform), typeof(VerticalLayoutGroup));
-        var stackRt = HorrorUI.Sized(stack, _rootPanel.transform, new Vector2(760f, 360f));
+        var stackRt = HorrorUI.Sized(stack, _rootPanel.transform, new Vector2(860f, 320f));
         stackRt.anchorMin = stackRt.anchorMax = new Vector2(0.5f, 0.5f);
         stackRt.anchoredPosition = Vector2.zero;
 
         var layout = stack.GetComponent<VerticalLayoutGroup>();
         layout.childAlignment = TextAnchor.MiddleCenter;
-        layout.spacing = 28f;
-        layout.childControlWidth = true;
+        layout.spacing = 16f;
+        layout.childControlWidth = false;
         layout.childControlHeight = false;
-        layout.childForceExpandWidth = true;
+        layout.childForceExpandWidth = false;
         layout.childForceExpandHeight = false;
 
         if (!string.IsNullOrWhiteSpace(promptTitle))
         {
             var titleGo = new GameObject("PromptTitle", typeof(RectTransform), typeof(LayoutElement));
             titleGo.transform.SetParent(stack.transform, false);
-            titleGo.GetComponent<LayoutElement>().preferredHeight = 64f;
-            var titleTmp = HorrorUI.Label(titleGo.transform, "Title", promptTitle, 24f, HorrorUI.Muted, TextAlignmentOptions.Center, 10f);
+            var titleRt = titleGo.GetComponent<RectTransform>();
+            titleRt.sizeDelta = new Vector2(860f, 48f);
+            var le = titleGo.GetComponent<LayoutElement>();
+            le.preferredWidth = 860f;
+            le.preferredHeight = 48f;
+
+            var titleTmp = HorrorUI.Label(titleGo.transform, "Title", promptTitle, 18f, HorrorUI.Muted, TextAlignmentOptions.Center, 14f);
+            titleTmp.raycastTarget = false;
             titleTmp.enableWordWrapping = true;
         }
 
         _buttons.Add(CreateOptionButton(stack.transform, 0, optionALabel));
         _buttons.Add(CreateOptionButton(stack.transform, 1, optionBLabel));
+
+        LayoutRebuilder.ForceRebuildLayoutImmediate(stackRt);
     }
 
     private ChoiceButton CreateOptionButton(Transform parent, int index, string labelText)
     {
         var row = new GameObject($"Choice_{index}", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image), typeof(LayoutElement));
-        row.transform.SetParent(parent, false);
-        row.GetComponent<LayoutElement>().preferredHeight = 64f;
+        var rt = row.GetComponent<RectTransform>();
+        rt.SetParent(parent, false);
+        rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
+        rt.pivot = new Vector2(0.5f, 0.5f);
+        rt.sizeDelta = new Vector2(720f, 60f);
+
+        var le = row.GetComponent<LayoutElement>();
+        le.minHeight = 60f;
+        le.preferredHeight = 60f;
+        le.preferredWidth = 720f;
 
         var hit = row.GetComponent<Image>();
         hit.sprite = HorrorUI.WhiteSprite;
-        hit.color = new Color(1f, 1f, 1f, 0f);
+        hit.color = new Color(1f, 1f, 1f, 0.001f);
         hit.raycastTarget = true;
 
-        var label = HorrorUI.Label(row.transform, "Label", labelText, 24f, HorrorUI.Idle, TextAlignmentOptions.Center, 8f);
-        var left = CreateNeedle(row.transform, "LeftLine", -260f);
-        var right = CreateNeedle(row.transform, "RightLine", 260f);
+        var label = HorrorUI.Label(row.transform, "Label", labelText, 30f, HorrorUI.Idle, TextAlignmentOptions.Center, 10f, false);
+        label.richText = true;
+        var labelRt = label.rectTransform;
+        labelRt.anchorMin = labelRt.anchorMax = new Vector2(0.5f, 0.5f);
+        labelRt.pivot = new Vector2(0.5f, 0.5f);
+        labelRt.anchoredPosition = Vector2.zero;
+        labelRt.sizeDelta = new Vector2(720f, 60f);
 
         var btn = row.AddComponent<ChoiceButton>();
         btn.Index = index;
+        btn.Text = labelText;
         btn.Label = label;
-        btn.LeftLine = left;
-        btn.RightLine = right;
         btn.Owner = this;
+        btn.ApplyVisual();
         return btn;
-    }
-
-    private static Image CreateNeedle(Transform parent, string name, float offsetX)
-    {
-        var go = new GameObject(name, typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-        var img = go.GetComponent<Image>();
-        img.sprite = HorrorUI.NeedleSprite;
-        img.color = HorrorUI.Line;
-        img.raycastTarget = false;
-        var rt = HorrorUI.Sized(go, parent, new Vector2(88f, 10f));
-        rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.5f);
-        rt.anchoredPosition = new Vector2(offsetX, 0f);
-        return img;
     }
 
     private void Select(int index, bool playSound)

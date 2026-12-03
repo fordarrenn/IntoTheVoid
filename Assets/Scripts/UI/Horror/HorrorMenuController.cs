@@ -17,13 +17,14 @@ public class HorrorMenuController : MonoBehaviour
     [SerializeField] AudioClip selectSfx;
     [SerializeField] AudioClip clickSfx;
 
-    enum Screen { Main, Play, Settings, Controls, Pause }
+    enum Screen { Main, Play, LevelSelect, ConfirmNewGame, LoadGame, Settings, Controls, Pause }
 
     struct Item
     {
         public string Id;
         public string Label;
         public Action Activate;
+        public bool Disabled;
     }
 
     Canvas _canvas;
@@ -43,6 +44,7 @@ public class HorrorMenuController : MonoBehaviour
     int _index;
     int _lastBackFrame = -1;
     PauseManager _pause;
+    bool _unlockAllOnLevelSelect;
 
     public GameObject Panel => _panel;
 
@@ -174,6 +176,7 @@ public class HorrorMenuController : MonoBehaviour
         _stackRt.sizeDelta = new Vector2(720, logoH + 84f + 220f);
 
         _title = HorrorUI.Label(mark.transform, "Title", "", 18, HorrorUI.Active, TextAlignmentOptions.Center, 22f);
+        _title.raycastTarget = false;
         var titleRt = _title.rectTransform;
         titleRt.anchorMin = new Vector2(0f, 0f);
         titleRt.anchorMax = new Vector2(1f, 1f);
@@ -225,9 +228,20 @@ public class HorrorMenuController : MonoBehaviour
             return;
         }
 
-        bool showTitle = false;
+        bool showTitle = screen == Screen.LoadGame || screen == Screen.ConfirmNewGame;
         if (_title != null)
-            _title.gameObject.SetActive(false);
+        {
+            _title.gameObject.SetActive(showTitle);
+            if (showTitle)
+            {
+                _title.text = screen == Screen.LoadGame
+                    ? "LOAD GAME"
+                    : "ERASE ALL PROGRESS?";
+                _title.fontSize = 30f;
+                _title.characterSpacing = 12f;
+                _title.color = HorrorUI.Active;
+            }
+        }
 
         bool showLogo = mode == Mode.MainMenu && screen == Screen.Main;
 
@@ -253,14 +267,18 @@ public class HorrorMenuController : MonoBehaviour
         foreach (var item in Items(screen))
         {
             var button = HorrorMenuButton.Create(_nav, item.Label, item.Activate, this);
+            button.SetInteractable(!item.Disabled);
             _buttons.Add(button);
         }
 
+        _index = FirstInteractableIndex();
+
+        float stackWidth = screen == Screen.LoadGame ? 920f : 720f;
         float navH = Mathf.Max(180f, _buttons.Count * 64f);
         if (_navLayout != null)
             _navLayout.preferredHeight = navH;
         if (_nav != null)
-            _nav.sizeDelta = new Vector2(720, navH);
+            _nav.sizeDelta = new Vector2(stackWidth, navH);
 
         if (_markLayout != null)
             markH = _markLayout.preferredHeight;
@@ -268,10 +286,16 @@ public class HorrorMenuController : MonoBehaviour
         if (_stackLayout != null)
             _stackLayout.spacing = gap;
         if (_stackRt != null)
-            _stackRt.sizeDelta = new Vector2(720, markH + gap + navH);
+            _stackRt.sizeDelta = new Vector2(stackWidth, markH + gap + navH);
 
         if (_backHint != null)
-            _backHint.SetActive(screen == Screen.Play || screen == Screen.Settings);
+            _backHint.SetActive(screen == Screen.Play || screen == Screen.LoadGame || screen == Screen.LevelSelect || screen == Screen.ConfirmNewGame || screen == Screen.Settings);
+
+        if (_nav != null)
+            LayoutRebuilder.ForceRebuildLayoutImmediate(_nav);
+        if (_stackRt != null)
+            LayoutRebuilder.ForceRebuildLayoutImmediate(_stackRt);
+
         Refresh();
     }
 
@@ -280,6 +304,8 @@ public class HorrorMenuController : MonoBehaviour
         for (int i = 0; i < _buttons.Count; i++)
         {
             if (_buttons[i] == null) continue;
+            _buttons[i].gameObject.SetActive(false);
+            _buttons[i].transform.SetParent(null, false);
             Destroy(_buttons[i].gameObject);
         }
         _buttons.Clear();
@@ -290,7 +316,7 @@ public class HorrorMenuController : MonoBehaviour
         int hit = -1;
         for (int i = 0; i < _buttons.Count; i++)
         {
-            if (_buttons[i] != null && _buttons[i].ContainsScreen(screenPos))
+            if (_buttons[i] != null && _buttons[i].IsInteractable && _buttons[i].ContainsScreen(screenPos))
                 hit = i;
         }
         if (hit >= 0 && hit != _index)
@@ -313,9 +339,16 @@ public class HorrorMenuController : MonoBehaviour
             },
             Screen.Play => new List<Item>
             {
-                new() { Id = "new", Label = "New Game", Activate = StartNewGame },
-                new() { Id = "continue", Label = "Continue", Activate = ContinueGame }
+                new() { Id = "continue", Label = "Continue", Activate = () => { _unlockAllOnLevelSelect = true; Show(Screen.LevelSelect); } },
+                new() { Id = "new", Label = "New Game", Activate = () => Show(Screen.ConfirmNewGame) }
             },
+            Screen.ConfirmNewGame => new List<Item>
+            {
+                new() { Id = "yes", Label = "Yes", Activate = ConfirmEraseAndStartNewGame },
+                new() { Id = "no", Label = "No", Activate = () => Show(Screen.Play) }
+            },
+            Screen.LoadGame => BuildLoadGameItems(),
+            Screen.LevelSelect => BuildLevelSelectItems(),
             Screen.Settings => new List<Item>
             {
                 new() { Id = "controls", Label = "Controls", Activate = () => Show(Screen.Controls) }
@@ -324,6 +357,7 @@ public class HorrorMenuController : MonoBehaviour
             _ => new List<Item>
             {
                 new() { Id = "resume", Label = "Resume", Activate = () => _pause?.ResumeGame() },
+                new() { Id = "load", Label = "Load Game", Activate = () => Show(Screen.LoadGame) },
                 new() { Id = "restart", Label = "Restart", Activate = RestartCheckpoint },
                 new() { Id = "settings", Label = "Settings", Activate = () => Show(Screen.Settings) },
                 new() { Id = "exit", Label = "Exit", Activate = () => _pause?.GoToMainMenu() }
@@ -352,14 +386,36 @@ public class HorrorMenuController : MonoBehaviour
     void Move(int dir)
     {
         if (_buttons.Count == 0) return;
-        _index = (_index + dir + _buttons.Count) % _buttons.Count;
-        PlaySelect();
-        Refresh();
+        int next = _index;
+        for (int step = 0; step < _buttons.Count; step++)
+        {
+            next = (next + dir + _buttons.Count) % _buttons.Count;
+            if (_buttons[next] != null && _buttons[next].IsInteractable)
+            {
+                if (next != _index)
+                {
+                    _index = next;
+                    PlaySelect();
+                    Refresh();
+                }
+                return;
+            }
+        }
+    }
+
+    int FirstInteractableIndex()
+    {
+        for (int i = 0; i < _buttons.Count; i++)
+        {
+            if (_buttons[i] != null && _buttons[i].IsInteractable)
+                return i;
+        }
+        return -1;
     }
 
     void Activate()
     {
-        if (_index >= 0 && _index < _buttons.Count && _buttons[_index] != null)
+        if (_index >= 0 && _index < _buttons.Count && _buttons[_index] != null && _buttons[_index].IsInteractable)
             _buttons[_index].Activate();
     }
 
@@ -371,6 +427,18 @@ public class HorrorMenuController : MonoBehaviour
             PlayClick();
             Show(Screen.Settings);
         }
+        else if (_screen == Screen.ConfirmNewGame || _screen == Screen.LevelSelect)
+        {
+            _lastBackFrame = Time.frameCount;
+            PlayClick();
+            Show(Screen.Play);
+        }
+        else if (_screen == Screen.LoadGame)
+        {
+            _lastBackFrame = Time.frameCount;
+            PlayClick();
+            Show(mode == Mode.Pause ? Screen.Pause : Screen.Play);
+        }
         else if (_screen == Screen.Play || _screen == Screen.Settings)
         {
             _lastBackFrame = Time.frameCount;
@@ -381,6 +449,7 @@ public class HorrorMenuController : MonoBehaviour
 
     public void Hover(HorrorMenuButton button)
     {
+        if (button == null || !button.IsInteractable) return;
         int i = _buttons.IndexOf(button);
         if (i < 0 || i == _index) return;
         _index = i;
@@ -397,14 +466,85 @@ public class HorrorMenuController : MonoBehaviour
         }
     }
 
-    void StartNewGame()
+    List<Item> BuildLevelSelectItems()
     {
-        SceneManager.LoadScene("LoadingScene");
+        var saveMgr = SaveManager.EnsureInstance();
+        return new List<Item>
+        {
+            MakeLevelItem("lvl1", "Level 1", "Level_01", saveMgr),
+            MakeLevelItem("lvl2", "Level 2", "Level_02", saveMgr),
+            MakeLevelItem("lobby", "Lobby", "Lobby", saveMgr),
+            MakeLevelItem("rooftop", "Rooftop Night", "RooftopNight", saveMgr)
+        };
     }
 
-    void ContinueGame()
+    Item MakeLevelItem(string id, string label, string sceneName, SaveManager saveMgr)
     {
-        SceneManager.LoadScene("Level_01");
+        bool unlocked = _unlockAllOnLevelSelect || saveMgr.IsLevelUnlocked(sceneName);
+        return new Item
+        {
+            Id = id,
+            Label = label,
+            Disabled = !unlocked,
+            Activate = () => EnterLevel(sceneName)
+        };
+    }
+
+    void ConfirmEraseAndStartNewGame()
+    {
+        SaveManager.EnsureInstance().DeleteAllSavesAndResetProgress();
+        if (PlayerInventory.Instance != null)
+            PlayerInventory.Instance.Clear();
+        _unlockAllOnLevelSelect = false;
+        Show(Screen.LevelSelect);
+    }
+
+    void EnterLevel(string sceneName)
+    {
+        Time.timeScale = 1f;
+        GameEvents.IsInputBlocked = false;
+        AudioManager.Instance?.StopMusic();
+        var saveMgr = SaveManager.EnsureInstance();
+        string slot = saveMgr.GetLatestSlotForScene(sceneName);
+        if (!string.IsNullOrEmpty(slot))
+            saveMgr.Load(slot);
+        else
+            SceneManager.LoadScene(sceneName);
+    }
+
+    List<Item> BuildLoadGameItems()
+    {
+        var list = new List<Item>();
+        var saveMgr = SaveManager.EnsureInstance();
+        string[] slots = SaveManager.DefaultSlots;
+        for (int i = 0; i < slots.Length; i++)
+        {
+            string slot = slots[i];
+            var info = saveMgr.GetSlotInfo(slot);
+            string label = info.exists
+                ? $"Slot {i + 1} — {SaveManager.FormatSceneDisplayName(info.sceneName)} ({info.saveTimestamp})"
+                : $"Slot {i + 1} — Empty";
+            bool exists = info.exists;
+            list.Add(new Item
+            {
+                Id = $"load_{slot}",
+                Label = label,
+                Disabled = !exists,
+                Activate = () => LoadSlot(slot, exists)
+            });
+        }
+        return list;
+    }
+
+    void LoadSlot(string slot, bool exists)
+    {
+        if (!exists) return;
+        Time.timeScale = 1f;
+        GameEvents.IsInputBlocked = false;
+        AudioManager.Instance?.StopMusic();
+        if (_pause != null && _pause.IsPaused)
+            _pause.ResumeGame();
+        SaveManager.EnsureInstance().Load(slot);
     }
 
     void RestartCheckpoint()

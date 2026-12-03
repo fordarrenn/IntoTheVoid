@@ -115,6 +115,9 @@ public class PlayerDeath : MonoBehaviour
 
         Time.timeScale = 1f;
 
+        if (SaveManager.EnsureInstance().LoadLatest())
+            yield break;
+
         string target = string.IsNullOrEmpty(reloadScene)
             ? SceneManager.GetActiveScene().name
             : reloadScene;
