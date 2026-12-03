@@ -3,17 +3,12 @@ using UnityEngine;
 public class SaveableObject : MonoBehaviour
 {
     [Header("Identity")]
-    [Tooltip("Unique across the entire game. Must never change after shipping.")]
     [SerializeField] private string objectId;
 
     [Header("State")]
-    [Tooltip("Generic boolean like 'opened', 'consumed', 'activated', etc.")]
+    [Tooltip("Boolean")]
     [SerializeField] private bool flagBool = false;
-
-    [Tooltip("Generic integer — counters, puzzle progress.")]
     [SerializeField] private int flagInt = 0;
-
-    [Tooltip("Generic string — rarely used, but available.")]
     [SerializeField] private string flagString = "";
 
     public string ObjectId => objectId;
@@ -23,15 +18,15 @@ public class SaveableObject : MonoBehaviour
 
     void Awake()
     {
-        // Auto-generate ID if left blank (helps during prototyping)
         if (string.IsNullOrEmpty(objectId))
         {
-            objectId = System.Guid.NewGuid().ToString();
-            Debug.LogWarning($"[SaveableObject] Auto-generated ID for {name}: {objectId}. " +
-                             "Assign a stable ID for shipping builds.");
+            // Deterministic fallback: scene + name. Do NOT use GUID here
+            // it changes every scene reload and breaks save matching.
+            objectId = $"{gameObject.scene.name}_{name}";
+            Debug.LogWarning($"[SaveableObject] No ID assigned for '{name}'. " +
+                             $"Using fallback: {objectId}. Assign a stable ID in the inspector!");
         }
 
-        // Register with the SaveManager
         SaveManager.Register(this);
     }
 
@@ -40,6 +35,7 @@ public class SaveableObject : MonoBehaviour
         SaveManager.Unregister(this);
     }
 
+// UNITY EDITOR ZONE - DO NOT TOUCH THIS UNLESS YOU KNOW WHAT YOU'RE DOING
 #if UNITY_EDITOR
     [ContextMenu("Generate New Stable ID")]
     void GenerateNewId()

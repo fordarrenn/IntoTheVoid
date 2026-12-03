@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using UnityEngine;
@@ -6,17 +7,11 @@ using UnityEngine.SceneManagement;
 
 public class SaveManager : MonoBehaviour
 {
-    public static SaveManager Instance { 
-        get; 
-        private set; 
-    }
+    public static SaveManager Instance { get; private set; }
 
     [Header("Config")]
-    [Tooltip("Subfolder under Application.persistentDataPath for save files.")]
     [SerializeField] private string saveFolderName = "Saves";
-
-    [Tooltip("If true, also saves automatically when a level is loaded.")]
-    [SerializeField] private bool autoSaveOnSceneLoad = false;
+    [SerializeField] private string bootstrapSceneName = "Bootstrap";
 
     [Header("Debug")]
     [SerializeField] private bool logSaveOperations = true;
@@ -26,20 +21,12 @@ public class SaveManager : MonoBehaviour
     private string SaveFolderPath =>
         Path.Combine(Application.persistentDataPath, saveFolderName);
 
-    private string GetSavePath(string slot) => 
+    private string GetSavePath(string slot) =>
         Path.Combine(SaveFolderPath, $"{slot}.json");
 
-    // == LIFECYCLE ==
     void Awake()
     {
-        if (Instance != null && Instance != this)
-        {
-            if (GetComponents<MonoBehaviour>().Length > 1)
-                Destroy(this);
-            else
-                Destroy(gameObject);
-            return;
-        }
+        if (Instance != null && Instance != this) { Destroy(gameObject); return; }
         Instance = this;
         DontDestroyOnLoad(gameObject);
     }
@@ -56,7 +43,7 @@ public class SaveManager : MonoBehaviour
         SceneManager.sceneLoaded -= OnSceneLoaded;
     }
 
-    // Regist
+    // == REGISTRY ==
     public static void Register(SaveableObject obj)
     {
         if (Instance == null || obj == null) return;
@@ -64,29 +51,25 @@ public class SaveManager : MonoBehaviour
 
         if (Instance._registry.ContainsKey(obj.ObjectId))
         {
-            Debug.LogWarning($"[SaveManager] Duplicate SaveableObject ID: {obj.ObjectId}");
+            if (Instance._registry[obj.ObjectId] != obj)
+                Debug.LogWarning($"[SaveManager] Duplicate SaveableObject ID: {obj.ObjectId}");
             return;
         }
-
         Instance._registry[obj.ObjectId] = obj;
     }
 
     public static void Unregister(SaveableObject obj)
     {
         if (Instance == null || obj == null) return;
-        Instance._registry.Remove(obj.ObjectId);
+        if (obj.ObjectId != null) Instance._registry.Remove(obj.ObjectId);
     }
 
-    // Save
-    private void HandleSaveRequested()
-    {
-        Save("Slot1");
-    }
+    // == SAVE ==
+    private void HandleSaveRequested() => Save("Slot1");
 
     public void Save(string slot)
     {
         SaveData data = CaptureGameState(slot);
-
         try
         {
             Directory.CreateDirectory(SaveFolderPath);
@@ -94,7 +77,7 @@ public class SaveManager : MonoBehaviour
             File.WriteAllText(GetSavePath(slot), json);
 
             if (logSaveOperations)
-                Debug.Log($"[SaveManager] Saved to {GetSavePath(slot)}");
+                Debug.Log($"[SaveManager] Saved to {GetSavePath(slot)} ({data.worldStates.Count} world objects, {data.inventory.Count} inventory items)");
 
             GameEvents.SaveCompleted?.Invoke(slot);
         }
@@ -113,7 +96,6 @@ public class SaveManager : MonoBehaviour
             saveTimestamp = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")
         };
 
-        // --- Player position ---
         var player = GameObject.FindGameObjectWithTag("Player");
         if (player != null)
         {
@@ -121,7 +103,6 @@ public class SaveManager : MonoBehaviour
             data.playerRotation = player.transform.eulerAngles;
         }
 
-        // --- Inventory ---
         if (PlayerInventory.Instance != null)
         {
             foreach (var kvp in PlayerInventory.Instance.GetAllRaw())
@@ -134,11 +115,9 @@ public class SaveManager : MonoBehaviour
             }
         }
 
-        // --- World state (all SaveableObjects) ---
         foreach (var obj in _registry.Values)
         {
             if (obj == null) continue;
-
             data.worldStates.Add(new SaveData.WorldObjectState
             {
                 objectId = obj.ObjectId,
@@ -147,7 +126,6 @@ public class SaveManager : MonoBehaviour
                 flagString = obj.FlagString
             });
         }
-
         return data;
     }
 
@@ -166,9 +144,8 @@ public class SaveManager : MonoBehaviour
         {
             string json = File.ReadAllText(path);
             SaveData data = JsonUtility.FromJson<SaveData>(json);
-
             if (logSaveOperations)
-                Debug.Log($"[SaveManager] Loading from {path}");
+                Debug.Log($"[SaveManager] Loading from {path} (scene: {data.sceneName})");
 
             StartCoroutine(LoadRoutine(data));
             return true;
@@ -180,53 +157,71 @@ public class SaveManager : MonoBehaviour
         }
     }
 
-    private System.Collections.IEnumerator LoadRoutine(SaveData data)
+    private IEnumerator LoadRoutine(SaveData data)
     {
-        // --- Unload any currently-loaded gameplay scene first ---
-        for (int i = 0; i < SceneManager.sceneCount; i++)
+        // Unload every scene except Bootstrap
+        for (int i = SceneManager.sceneCount - 1; i >= 0; i--)
         {
             var s = SceneManager.GetSceneAt(i);
-            if (s.name == data.sceneName && s.isLoaded)
-            {
-                yield return SceneManager.UnloadSceneAsync(s);
-                break;
-            }
+            if (s.name == bootstrapSceneName) continue;
+            if (!s.isLoaded) continue;
+            yield return SceneManager.UnloadSceneAsync(s);
         }
 
-        // --- Now load the save's scene ---
-        if (!string.IsNullOrEmpty(data.sceneName))
+        _registry.Clear();
+
+        if (string.IsNullOrEmpty(data.sceneName))
         {
-            var loadOp = SceneManager.LoadSceneAsync(data.sceneName, LoadSceneMode.Additive);
-            while (!loadOp.isDone) yield return null;
-            SceneManager.SetActiveScene(SceneManager.GetSceneByName(data.sceneName));
+            Debug.LogError("[SaveManager] Save has no sceneName — aborting load.");
+            yield break;
         }
 
-        yield return null;   // let Awake/Start run
+        var loadOp = SceneManager.LoadSceneAsync(data.sceneName, LoadSceneMode.Additive);
+        while (!loadOp.isDone) yield return null;
+        SceneManager.SetActiveScene(SceneManager.GetSceneByName(data.sceneName));
 
-        // 1. Restore inventory
+        yield return null;
+        yield return new WaitForEndOfFrame();
+
+        // Safety-net registration (in case Awake ran before SaveManager existed)
+        foreach (var so in FindObjectsByType<SaveableObject>(FindObjectsSortMode.None))
+        {
+            if (!string.IsNullOrEmpty(so.ObjectId) && !_registry.ContainsKey(so.ObjectId))
+                _registry[so.ObjectId] = so;
+        }
+
+        if (logSaveOperations)
+            Debug.Log($"[SaveManager] Registry after scene load: {_registry.Count} objects");
+
+        // 1. Inventory — clear then restore
         if (PlayerInventory.Instance != null)
         {
-            // Clear existing inventory first
-            foreach (var kvp in new List<string>(PlayerInventory.Instance.GetAllRaw().Keys))
-                PlayerInventory.Instance.Remove(kvp, int.MaxValue);
-
-            // Add items from save
+            PlayerInventory.Instance.Clear();
             foreach (var entry in data.inventory)
                 PlayerInventory.Instance.Add(entry.itemId, entry.amount);
         }
+        else
+        {
+            Debug.LogWarning("[SaveManager] PlayerInventory.Instance is null — inventory not restored.");
+        }
 
-        // 2. Restore player position
+        // 2. Player position
         var player = GameObject.FindGameObjectWithTag("Player");
         if (player != null)
         {
             var cc = player.GetComponent<CharacterController>();
-            if (cc != null) cc.enabled = false;  // must disable to teleport reliably
+            if (cc != null) cc.enabled = false;
             player.transform.position = data.playerPosition;
             player.transform.eulerAngles = data.playerRotation;
             if (cc != null) cc.enabled = true;
         }
+        else
+        {
+            Debug.LogWarning("[SaveManager] No GameObject tagged 'Player' found — position not restored.");
+        }
 
-        // 3. Restore world state (doors, chests, items)
+        // 3. World state
+        int restored = 0, missing = 0;
         foreach (var state in data.worldStates)
         {
             if (_registry.TryGetValue(state.objectId, out var obj) && obj != null)
@@ -234,14 +229,21 @@ public class SaveManager : MonoBehaviour
                 obj.FlagBool   = state.flagBool;
                 obj.FlagInt    = state.flagInt;
                 obj.FlagString = state.flagString;
+                restored++;
+            }
+            else
+            {
+                missing++;
+                if (logSaveOperations)
+                    Debug.LogWarning($"[SaveManager] Saved object not found in scene: {state.objectId}");
             }
         }
 
         if (logSaveOperations)
-            Debug.Log("[SaveManager] Load complete.");
+            Debug.Log($"[SaveManager] Load complete. Restored {restored} world objects, missing {missing}.");
     }
 
-    // UTILS
+    // == UTILS ==
     public bool SaveExists(string slot) => File.Exists(GetSavePath(slot));
 
     public void DeleteSave(string slot)
@@ -256,9 +258,7 @@ public class SaveManager : MonoBehaviour
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        if (autoSaveOnSceneLoad && !scene.name.StartsWith("Level"))
-        {
-            // try saveable first then this if needed
-        }
+        if (logSaveOperations)
+            Debug.Log($"[SaveManager] Scene loaded: {scene.name} (registry: {_registry.Count})");
     }
 }

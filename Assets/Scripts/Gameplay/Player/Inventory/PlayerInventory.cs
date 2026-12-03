@@ -4,10 +4,7 @@ using UnityEngine;
 
 public class PlayerInventory : MonoBehaviour
 {
-    public static PlayerInventory Instance { 
-        get; 
-        private set; 
-    }
+    public static PlayerInventory Instance { get; private set; }
 
     [Header("References")]
     [SerializeField] private ItemDatabase itemDatabase;
@@ -21,10 +18,7 @@ public class PlayerInventory : MonoBehaviour
     {
         if (Instance != null && Instance != this)
         {
-            if (GetComponents<MonoBehaviour>().Length > 1)
-                Destroy(this);
-            else
-                Destroy(gameObject);
+            Destroy(gameObject);
             return;
         }
         Instance = this;
@@ -37,7 +31,7 @@ public class PlayerInventory : MonoBehaviour
 
     public void Add(string itemId, int amount = 1)
     {
-        if (string.IsNullOrEmpty(itemId)) return;
+        if (string.IsNullOrEmpty(itemId) || amount <= 0) return;
 
         if (_items.ContainsKey(itemId)) _items[itemId] += amount;
         else _items[itemId] = amount;
@@ -50,12 +44,29 @@ public class PlayerInventory : MonoBehaviour
 
     public bool Remove(string itemId, int amount = 1)
     {
-        if (!Has(itemId, amount)) return false;
-        _items[itemId] -= amount;
-        if (_items[itemId] <= 0) _items.Remove(itemId);
+        if (string.IsNullOrEmpty(itemId) || amount <= 0) return false;
+        if (!_items.TryGetValue(itemId, out var have)) return false;
+
+        // Clamp so Remove(id, int.MaxValue) correctly wipes the stack
+        int take = Mathf.Min(amount, have);
+        int remaining = have - take;
+        if (remaining <= 0) _items.Remove(itemId);
+        else _items[itemId] = remaining;
+
         GameEvents.InventoryChanged?.Invoke();
         return true;
     }
+
+    /// <summary>Wipes all items. Used by SaveManager when restoring a save.</summary>
+    public void Clear()
+    {
+        if (_items.Count == 0) return;
+        _items.Clear();
+        GameEvents.InventoryChanged?.Invoke();
+    }
+
+    public int Get(string itemId)
+        => _items.TryGetValue(itemId, out var n) ? n : 0;
 
     public List<InventoryItem> GetItems()
     {
@@ -65,7 +76,6 @@ public class PlayerInventory : MonoBehaviour
         return list;
     }
 
-    // listing item
     public List<InventoryItem> GetItemsByCategory(ItemCategory category)
         => GetItems().Where(i => i.category == category).ToList();
 
