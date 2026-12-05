@@ -10,6 +10,11 @@ using UnityEngine.UI;
 /// </summary>
 public class DialogueBoxView
 {
+    private static readonly Color BoxBackgroundColor = new(0.06f, 0.06f, 0.06f, 0.92f);
+    private static readonly Color NameBackgroundColor = new(0.08f, 0.08f, 0.08f, 0.96f);
+    private static readonly Color BorderColor = new(0.22f, 0.22f, 0.22f, 0.75f);
+    private static readonly Color PortraitFallbackColor = new(0.12f, 0.12f, 0.12f, 0.80f);
+
     private readonly MonoBehaviour _host;
     private readonly float _gapBetweenSubtitles;
     private readonly int _dialogueFontSize;
@@ -54,7 +59,7 @@ public class DialogueBoxView
         var borderGo = new GameObject("Border", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
         var borderImg = borderGo.GetComponent<Image>();
         borderImg.sprite = HorrorUI.WhiteSprite;
-        borderImg.color = new Color(0.30f, 0.42f, 0.52f, 0.55f);
+        borderImg.color = BorderColor;
         borderImg.raycastTarget = false;
         var borderRt = borderGo.GetComponent<RectTransform>();
         borderRt.SetParent(rootRt, false);
@@ -67,7 +72,7 @@ public class DialogueBoxView
         var panelGo = new GameObject("Panel", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
         var panelImg = panelGo.GetComponent<Image>();
         panelImg.sprite = HorrorUI.WhiteSprite;
-        panelImg.color = new Color(0.03f, 0.05f, 0.09f, 0.88f);
+        panelImg.color = BoxBackgroundColor;
         panelImg.raycastTarget = false;
         var panelRt = panelGo.GetComponent<RectTransform>();
         panelRt.SetParent(rootRt, false);
@@ -80,7 +85,7 @@ public class DialogueBoxView
         var portraitFrameGo = new GameObject("PortraitFrame", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
         _portraitFrame = portraitFrameGo.GetComponent<Image>();
         _portraitFrame.sprite = HorrorUI.WhiteSprite;
-        _portraitFrame.color = new Color(0.30f, 0.42f, 0.52f, 0.55f);
+        _portraitFrame.color = BorderColor;
         _portraitFrame.raycastTarget = false;
         var portraitFrameRt = portraitFrameGo.GetComponent<RectTransform>();
         portraitFrameRt.SetParent(panelRt, false);
@@ -93,7 +98,7 @@ public class DialogueBoxView
 
         var portraitGo = new GameObject("PortraitImage", typeof(RectTransform), typeof(CanvasRenderer), typeof(RawImage));
         _portraitImage = portraitGo.GetComponent<RawImage>();
-        _portraitImage.color = new Color(0.12f, 0.14f, 0.20f, 0.6f);
+        _portraitImage.color = PortraitFallbackColor;
         _portraitImage.raycastTarget = false;
         var portraitRt = portraitGo.GetComponent<RectTransform>();
         portraitRt.SetParent(portraitFrameRt, false);
@@ -128,7 +133,7 @@ public class DialogueBoxView
             typeof(HorizontalLayoutGroup), typeof(ContentSizeFitter));
         var nameContainerImg = nameContainerGo.GetComponent<Image>();
         nameContainerImg.sprite = HorrorUI.WhiteSprite;
-        nameContainerImg.color = new Color(0.05f, 0.08f, 0.13f, 0.95f);
+        nameContainerImg.color = NameBackgroundColor;
         nameContainerImg.raycastTarget = false;
         var nameContainerRt = nameContainerGo.GetComponent<RectTransform>();
         nameContainerRt.SetParent(rootRt, false);
@@ -151,7 +156,7 @@ public class DialogueBoxView
         var nameBorderGo = new GameObject("NameBorder", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
         var nameBorderImg = nameBorderGo.GetComponent<Image>();
         nameBorderImg.sprite = HorrorUI.WhiteSprite;
-        nameBorderImg.color = new Color(0.30f, 0.42f, 0.52f, 0.55f);
+        nameBorderImg.color = BorderColor;
         nameBorderImg.raycastTarget = false;
         var nameBorderRt = nameBorderGo.GetComponent<RectTransform>();
         nameBorderRt.SetParent(nameContainerRt, false);
@@ -168,7 +173,7 @@ public class DialogueBoxView
         _speakerNameText = nameTextGo.GetComponent<TextMeshProUGUI>();
         if (HorrorUI.Font != null) _speakerNameText.font = HorrorUI.Font;
         _speakerNameText.fontSize = _speakerNameFontSize;
-        _speakerNameText.color = new Color(0.95f, 0.97f, 1f, 1f);
+        _speakerNameText.color = new Color(0.95f, 0.95f, 0.95f, 1f);
         _speakerNameText.fontWeight = FontWeight.Bold;
         _speakerNameText.alignment = TextAlignmentOptions.Center;
         _speakerNameText.textWrappingMode = TextWrappingModes.NoWrap;
@@ -248,7 +253,7 @@ public class DialogueBoxView
             else
             {
                 _portraitImage.texture = null;
-                _portraitImage.color = new Color(0.12f, 0.14f, 0.20f, 0.6f);
+                _portraitImage.color = PortraitFallbackColor;
             }
         }
     }
