@@ -10,6 +10,7 @@ public class AreaIntroTrigger : MonoBehaviour
     [Header("Inline Settings (used if Config is empty)")]
     [SerializeField] private string areaTitle = "LEVEL 3";
     [SerializeField] private AudioClip introSfx;
+    [SerializeField] private string defaultSfxResourceName = "lobby_transition_sfx";
     [SerializeField] private float titleDisplayDuration = 3f;
     [SerializeField] private float fadeInDuration = 2f;
     [SerializeField] private float extraTitleDuration = 2f;
@@ -59,31 +60,25 @@ public class AreaIntroTrigger : MonoBehaviour
         if (saveable != null)
             saveable.FlagBool = true;
 
-        if (config != null)
-        {
-            string title = string.IsNullOrWhiteSpace(config.levelTitle) ? areaTitle : config.levelTitle;
-            AudioClip clip = config.introSfx != null ? config.introSfx : introSfx;
-            StartCoroutine(LevelIntroOverlay.PlayRoutine(
-                this,
-                title,
-                clip,
-                config.titleDisplayDuration,
-                config.fadeInDuration,
-                config.extraTitleDuration,
-                $"AreaIntro_{name}"
-            ));
-        }
-        else
-        {
-            StartCoroutine(LevelIntroOverlay.PlayRoutine(
-                this,
-                areaTitle,
-                introSfx,
-                titleDisplayDuration,
-                fadeInDuration,
-                extraTitleDuration,
-                $"AreaIntro_{name}"
-            ));
-        }
+        string title = config != null && !string.IsNullOrWhiteSpace(config.levelTitle)
+            ? config.levelTitle
+            : areaTitle;
+        AudioClip clip = config != null && config.introSfx != null ? config.introSfx : introSfx;
+        if (clip == null && !string.IsNullOrWhiteSpace(defaultSfxResourceName))
+            clip = AudioUtility.LoadClip(defaultSfxResourceName);
+
+        float displayDuration = config != null ? config.titleDisplayDuration : titleDisplayDuration;
+        float fadeDuration = config != null ? config.fadeInDuration : fadeInDuration;
+        float extraDuration = config != null ? config.extraTitleDuration : extraTitleDuration;
+
+        StartCoroutine(LevelIntroOverlay.PlayRoutine(
+            this,
+            title,
+            clip,
+            displayDuration,
+            fadeDuration,
+            extraDuration,
+            $"AreaIntro_{name}"
+        ));
     }
 }

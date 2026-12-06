@@ -21206,9 +21206,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 50c230f192d7c2e4fa2b9bee05be1ee3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AreaIntroTrigger
-  config: {fileID: 0}
-  areaTitle: LEVEL 4 Bar Area
-  introSfx: {fileID: 0}
+  config: {fileID: 11400000, guid: 0f8c44eaea3987742917b9ae3f039f2e, type: 2}
+  areaTitle: LEVEL 4
+  introSfx: {fileID: 8300000, guid: 9f3e4f905f1340be82d1d03100cd58db, type: 3}
+  defaultSfxResourceName: lobby_transition_sfx
   titleDisplayDuration: 3
   fadeInDuration: 2
   extraTitleDuration: 2
@@ -23961,9 +23962,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 50c230f192d7c2e4fa2b9bee05be1ee3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AreaIntroTrigger
-  config: {fileID: 0}
+  config: {fileID: 11400000, guid: 881a4f15e788e36469a36bd2bc305bd1, type: 2}
   areaTitle: LEVEL 3
-  introSfx: {fileID: 0}
+  introSfx: {fileID: 8300000, guid: 9f3e4f905f1340be82d1d03100cd58db, type: 3}
+  defaultSfxResourceName: lobby_transition_sfx
   titleDisplayDuration: 3
   fadeInDuration: 2
   extraTitleDuration: 2
@@ -48688,9 +48690,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 50c230f192d7c2e4fa2b9bee05be1ee3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::AreaIntroTrigger
-  config: {fileID: 0}
-  areaTitle: LEVEL 5 Ballroom
-  introSfx: {fileID: 0}
+  config: {fileID: 11400000, guid: 16fa55de21999b84b8136bba59029442, type: 2}
+  areaTitle: LEVEL 5
+  introSfx: {fileID: 8300000, guid: 9f3e4f905f1340be82d1d03100cd58db, type: 3}
+  defaultSfxResourceName: lobby_transition_sfx
   titleDisplayDuration: 3
   fadeInDuration: 2
   extraTitleDuration: 2
