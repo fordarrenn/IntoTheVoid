@@ -17,7 +17,7 @@ public class HorrorMenuController : MonoBehaviour
     [SerializeField] AudioClip selectSfx;
     [SerializeField] AudioClip clickSfx;
 
-    enum Screen { Main, Play, LevelSelect, ConfirmNewGame, LoadGame, Settings, Controls, Pause }
+    enum Screen { Main, Play, LevelSelect, ConfirmNewGame, LoadGame, Settings, Display, Controls, Pause }
 
     struct Item
     {
@@ -39,12 +39,24 @@ public class HorrorMenuController : MonoBehaviour
     MaskableGraphic _sigil;
     GameObject _backHint;
     GameObject _controlsView;
+    HorrorLuminosityRow _luminosityRow;
     readonly List<HorrorMenuButton> _buttons = new();
+
+    bool HasLuminosityRow => _screen == Screen.Display && _luminosityRow != null;
+    int NavCount => _buttons.Count + (HasLuminosityRow ? 1 : 0);
     Screen _screen;
     int _index;
     int _lastBackFrame = -1;
     PauseManager _pause;
     bool _unlockAllOnLevelSelect;
+    bool _luminosityDragging;
+    float _luminosityPreviewUntil = -999f;
+    float _baseBgAlpha = 1f;
+
+    public void SetLuminosityDragging(bool dragging)
+    {
+        _luminosityDragging = dragging;
+    }
 
     public GameObject Panel => _panel;
 
@@ -110,14 +122,33 @@ public class HorrorMenuController : MonoBehaviour
         bool back = (kb != null && kb.escapeKey.wasPressedThisFrame)
                     || Input.GetKeyDown(KeyCode.Escape);
 
+        bool left = (kb != null && (kb.leftArrowKey.wasPressedThisFrame || kb.aKey.wasPressedThisFrame))
+                    || Input.GetKeyDown(KeyCode.LeftArrow) || Input.GetKeyDown(KeyCode.A);
+        bool right = (kb != null && (kb.rightArrowKey.wasPressedThisFrame || kb.dKey.wasPressedThisFrame))
+                     || Input.GetKeyDown(KeyCode.RightArrow) || Input.GetKeyDown(KeyCode.D);
+
         if (down)
             Move(1);
         else if (up)
             Move(-1);
+        else if (left && HasLuminosityRow && _index == 0)
+        {
+            _luminosityRow.Step(-0.05f);
+            _luminosityPreviewUntil = Time.unscaledTime + 1.0f;
+            PlaySelect();
+        }
+        else if (right && HasLuminosityRow && _index == 0)
+        {
+            _luminosityRow.Step(0.05f);
+            _luminosityPreviewUntil = Time.unscaledTime + 1.0f;
+            PlaySelect();
+        }
         else if (enter)
             Activate();
         else if (back)
             GoBack();
+
+        UpdateBackdropAlpha();
     }
 
     void Build()
@@ -207,16 +238,24 @@ public class HorrorMenuController : MonoBehaviour
 
         ClearButtons();
 
+        _luminosityDragging = false;
+        _luminosityPreviewUntil = -999f;
+
         bool isControls = screen == Screen.Controls;
         if (_controlsView != null)
             _controlsView.SetActive(isControls);
         if (_stackRt != null)
             _stackRt.gameObject.SetActive(!isControls);
 
+        _baseBgAlpha = mode == Mode.Pause
+            ? (isControls ? 0.94f : 0.85f)
+            : HorrorUI.Bg.a;
+
         if (_bg != null)
-            _bg.color = isControls
-                ? (mode == Mode.Pause ? new Color(0f, 0f, 0f, 0.94f) : HorrorUI.Bg)
-                : (mode == Mode.Pause ? new Color(0f, 0f, 0f, 0.7f) : HorrorUI.Bg);
+        {
+            var c = HorrorUI.Bg;
+            _bg.color = new Color(c.r, c.g, c.b, _baseBgAlpha);
+        }
 
         if (isControls)
         {
@@ -264,6 +303,9 @@ public class HorrorMenuController : MonoBehaviour
                 _markLayout.preferredHeight = markH;
         }
 
+        if (screen == Screen.Display)
+            _luminosityRow = HorrorLuminosityRow.Create(_nav, this);
+
         foreach (var item in Items(screen))
         {
             var button = HorrorMenuButton.Create(_nav, item.Label, item.Activate, this);
@@ -274,7 +316,7 @@ public class HorrorMenuController : MonoBehaviour
         _index = FirstInteractableIndex();
 
         float stackWidth = screen == Screen.LoadGame ? 920f : 720f;
-        float navH = Mathf.Max(180f, _buttons.Count * 64f);
+        float navH = Mathf.Max(180f, NavCount * 64f);
         if (_navLayout != null)
             _navLayout.preferredHeight = navH;
         if (_nav != null)
@@ -289,7 +331,7 @@ public class HorrorMenuController : MonoBehaviour
             _stackRt.sizeDelta = new Vector2(stackWidth, markH + gap + navH);
 
         if (_backHint != null)
-            _backHint.SetActive(screen == Screen.Play || screen == Screen.LoadGame || screen == Screen.LevelSelect || screen == Screen.ConfirmNewGame || screen == Screen.Settings);
+            _backHint.SetActive(screen == Screen.Play || screen == Screen.LoadGame || screen == Screen.LevelSelect || screen == Screen.ConfirmNewGame || screen == Screen.Settings || screen == Screen.Display);
 
         if (_nav != null)
             LayoutRebuilder.ForceRebuildLayoutImmediate(_nav);
@@ -301,6 +343,13 @@ public class HorrorMenuController : MonoBehaviour
 
     void ClearButtons()
     {
+        if (_luminosityRow != null)
+        {
+            _luminosityRow.gameObject.SetActive(false);
+            _luminosityRow.transform.SetParent(null, false);
+            Destroy(_luminosityRow.gameObject);
+            _luminosityRow = null;
+        }
         for (int i = 0; i < _buttons.Count; i++)
         {
             if (_buttons[i] == null) continue;
@@ -314,10 +363,16 @@ public class HorrorMenuController : MonoBehaviour
     public void HoverAt(Vector2 screenPos)
     {
         int hit = -1;
-        for (int i = 0; i < _buttons.Count; i++)
+        if (HasLuminosityRow && _luminosityRow.ContainsScreen(screenPos))
+            hit = 0;
+        else
         {
-            if (_buttons[i] != null && _buttons[i].IsInteractable && _buttons[i].ContainsScreen(screenPos))
-                hit = i;
+            int offset = HasLuminosityRow ? 1 : 0;
+            for (int i = 0; i < _buttons.Count; i++)
+            {
+                if (_buttons[i] != null && _buttons[i].IsInteractable && _buttons[i].ContainsScreen(screenPos))
+                    hit = i + offset;
+            }
         }
         if (hit >= 0 && hit != _index)
         {
@@ -351,13 +406,14 @@ public class HorrorMenuController : MonoBehaviour
             Screen.LevelSelect => BuildLevelSelectItems(),
             Screen.Settings => new List<Item>
             {
+                new() { Id = "display", Label = "Display", Activate = () => Show(Screen.Display) },
                 new() { Id = "controls", Label = "Controls", Activate = () => Show(Screen.Controls) }
             },
+            Screen.Display => new List<Item>(),
             Screen.Controls => new List<Item>(),
             _ => new List<Item>
             {
                 new() { Id = "resume", Label = "Resume", Activate = () => _pause?.ResumeGame() },
-                new() { Id = "load", Label = "Load Game", Activate = () => Show(Screen.LoadGame) },
                 new() { Id = "restart", Label = "Restart", Activate = RestartCheckpoint },
                 new() { Id = "settings", Label = "Settings", Activate = () => Show(Screen.Settings) },
                 new() { Id = "exit", Label = "Exit", Activate = () => _pause?.GoToMainMenu() }
@@ -383,14 +439,23 @@ public class HorrorMenuController : MonoBehaviour
         AudioUtility.PlaySFX(clickSfx, Vector3.zero);
     }
 
+    bool IsNavInteractable(int navIndex)
+    {
+        if (HasLuminosityRow && navIndex == 0)
+            return true;
+        int bi = HasLuminosityRow ? navIndex - 1 : navIndex;
+        return bi >= 0 && bi < _buttons.Count && _buttons[bi] != null && _buttons[bi].IsInteractable;
+    }
+
     void Move(int dir)
     {
-        if (_buttons.Count == 0) return;
+        int count = NavCount;
+        if (count == 0) return;
         int next = _index;
-        for (int step = 0; step < _buttons.Count; step++)
+        for (int step = 0; step < count; step++)
         {
-            next = (next + dir + _buttons.Count) % _buttons.Count;
-            if (_buttons[next] != null && _buttons[next].IsInteractable)
+            next = (next + dir + count) % count;
+            if (IsNavInteractable(next))
             {
                 if (next != _index)
                 {
@@ -405,9 +470,10 @@ public class HorrorMenuController : MonoBehaviour
 
     int FirstInteractableIndex()
     {
-        for (int i = 0; i < _buttons.Count; i++)
+        int count = NavCount;
+        for (int i = 0; i < count; i++)
         {
-            if (_buttons[i] != null && _buttons[i].IsInteractable)
+            if (IsNavInteractable(i))
                 return i;
         }
         return -1;
@@ -415,13 +481,26 @@ public class HorrorMenuController : MonoBehaviour
 
     void Activate()
     {
-        if (_index >= 0 && _index < _buttons.Count && _buttons[_index] != null && _buttons[_index].IsInteractable)
-            _buttons[_index].Activate();
+        if (HasLuminosityRow && _index == 0) return;
+        int bi = HasLuminosityRow ? _index - 1 : _index;
+        if (bi >= 0 && bi < _buttons.Count && _buttons[bi] != null && _buttons[bi].IsInteractable)
+            _buttons[bi].Activate();
+    }
+
+    void UpdateBackdropAlpha()
+    {
+        if (_bg == null) return;
+        bool previewing = _screen == Screen.Display && (_luminosityDragging || Time.unscaledTime < _luminosityPreviewUntil);
+        float targetAlpha = previewing ? 0f : _baseBgAlpha;
+        Color c = _bg.color;
+        float nextAlpha = Mathf.Lerp(c.a, targetAlpha, 1f - Mathf.Exp(-14f * Time.unscaledDeltaTime));
+        if (Mathf.Abs(nextAlpha - targetAlpha) < 0.005f) nextAlpha = targetAlpha;
+        _bg.color = new Color(c.r, c.g, c.b, nextAlpha);
     }
 
     void GoBack()
     {
-        if (_screen == Screen.Controls)
+        if (_screen == Screen.Controls || _screen == Screen.Display)
         {
             _lastBackFrame = Time.frameCount;
             PlayClick();
@@ -447,22 +526,35 @@ public class HorrorMenuController : MonoBehaviour
         }
     }
 
+    public void HoverLuminosity()
+    {
+        if (!HasLuminosityRow || _index == 0) return;
+        _index = 0;
+        PlaySelect();
+        Refresh();
+    }
+
     public void Hover(HorrorMenuButton button)
     {
         if (button == null || !button.IsInteractable) return;
         int i = _buttons.IndexOf(button);
-        if (i < 0 || i == _index) return;
-        _index = i;
+        if (i < 0) return;
+        int navIdx = HasLuminosityRow ? i + 1 : i;
+        if (navIdx == _index) return;
+        _index = navIdx;
         PlaySelect();
         Refresh();
     }
 
     void Refresh()
     {
+        if (HasLuminosityRow)
+            _luminosityRow.SetCurrent(_index == 0);
+        int offset = HasLuminosityRow ? 1 : 0;
         for (int i = 0; i < _buttons.Count; i++)
         {
             if (_buttons[i] != null)
-                _buttons[i].SetCurrent(i == _index);
+                _buttons[i].SetCurrent((i + offset) == _index);
         }
     }
 

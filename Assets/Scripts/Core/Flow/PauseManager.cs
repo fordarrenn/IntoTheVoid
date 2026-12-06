@@ -57,8 +57,28 @@ public class PauseManager : MonoBehaviour
 
     static bool InGameplayScene()
     {
-        var name = SceneManager.GetActiveScene().name;
+        return IsGameplaySceneName(SceneManager.GetActiveScene().name);
+    }
+
+    static bool IsGameplaySceneName(string name)
+    {
         return name != "Main_menu" && name != "LoadingScene" && name != "Bootstrap";
+    }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void AutoEnsureInGameplayScene()
+    {
+        EnsureForScene(SceneManager.GetActiveScene().name);
+        SceneManager.sceneLoaded += (scene, _) => EnsureForScene(scene.name);
+    }
+
+    static void EnsureForScene(string sceneName)
+    {
+        if (!IsGameplaySceneName(sceneName)) return;
+        if (Instance != null || FindAnyObjectByType<PauseManager>() != null) return;
+
+        var go = new GameObject("PauseManager");
+        go.AddComponent<PauseManager>();
     }
 
     void Update()
