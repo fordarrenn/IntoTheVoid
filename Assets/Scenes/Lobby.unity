@@ -44546,7 +44546,7 @@ Camera:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1712863807}
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 2
   m_ClearFlags: 1
   m_BackGroundColor: {r: 0.19215687, g: 0.3019608, b: 0.4745098, a: 0}
@@ -58761,13 +58761,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2131319123}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.012913594, y: -0.39844346, z: -0.016072229, w: 0.91696113}
-  m_LocalPosition: {x: 7.01, y: 2.84, z: -8.13}
+  m_LocalRotation: {x: -0.12731189, y: 0.6898302, z: -0.12502839, w: -0.7016366}
+  m_LocalPosition: {x: 9.3464775, y: 3.3388956, z: -4.6814213}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 18740554}
-  m_LocalEulerAnglesHint: {x: 0.623, y: -46.985, z: -2.279}
+  m_LocalEulerAnglesHint: {x: 0.476, y: -50.642, z: -2.314}
 --- !u!114 &2131319125
 MonoBehaviour:
   m_ObjectHideFlags: 0
