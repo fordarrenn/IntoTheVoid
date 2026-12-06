@@ -90105,6 +90105,7 @@ MonoBehaviour:
   openSpeed: 180
   disableColliderWhenOpen: 1
   doorSfx: {fileID: 0}
+  lockedSfx: {fileID: 0}
   openPrompt: Open the door
   closePrompt: Close the door
   openPopupText: 
@@ -92878,6 +92879,131 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 6395641422866870663, guid: 7f37b8877f7adc1478448e61f51ba5db, type: 3}
   m_PrefabInstance: {fileID: 2080252360}
   m_PrefabAsset: {fileID: 0}
+--- !u!1001 &1201721765
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 1360933639}
+    m_Modifications:
+    - target: {fileID: -7877324737897235459, guid: 8fedeaf33896283479bdf689adf02cdb, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -2.174
+      objectReference: {fileID: 0}
+    - target: {fileID: -7877324737897235459, guid: 8fedeaf33896283479bdf689adf02cdb, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -2.63
+      objectReference: {fileID: 0}
+    - target: {fileID: -7877324737897235459, guid: 8fedeaf33896283479bdf689adf02cdb, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -10.86
+      objectReference: {fileID: 0}
+    - target: {fileID: -7877324737897235459, guid: 8fedeaf33896283479bdf689adf02cdb, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -7877324737897235459, guid: 8fedeaf33896283479bdf689adf02cdb, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -7877324737897235459, guid: 8fedeaf33896283479bdf689adf02cdb, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -7877324737897235459, guid: 8fedeaf33896283479bdf689adf02cdb, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: -7877324737897235459, guid: 8fedeaf33896283479bdf689adf02cdb, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -7877324737897235459, guid: 8fedeaf33896283479bdf689adf02cdb, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -7877324737897235459, guid: 8fedeaf33896283479bdf689adf02cdb, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2514440791460924741, guid: 8fedeaf33896283479bdf689adf02cdb, type: 3}
+      propertyPath: m_Name
+      value: letter (1)
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 2514440791460924741, guid: 8fedeaf33896283479bdf689adf02cdb, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1201721769}
+    - targetCorrespondingSourceObject: {fileID: 2514440791460924741, guid: 8fedeaf33896283479bdf689adf02cdb, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1201721768}
+  m_SourcePrefab: {fileID: -4161369568681901532, guid: 8fedeaf33896283479bdf689adf02cdb, type: 3}
+--- !u!4 &1201721766 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: -7877324737897235459, guid: 8fedeaf33896283479bdf689adf02cdb, type: 3}
+  m_PrefabInstance: {fileID: 1201721765}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1201721767 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2514440791460924741, guid: 8fedeaf33896283479bdf689adf02cdb, type: 3}
+  m_PrefabInstance: {fileID: 1201721765}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1201721768
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1201721767}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f63f2c95f6caab2488f076b24ec582a3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NotePickup
+  noteDatabase: {fileID: 0}
+  noteId: Note_01
+  noteTitle: 
+  noteBody: 'If you are reading this, you have already forgotten.
+
+
+    Do not trust
+    what you see. Do not trust what you hear.
+
+
+    And whatever you do... keep moving.
+
+
+    Find
+    the Key.'
+  collectToInventory: 1
+  destroyOnRead: 1
+  useParchmentUI: 1
+  promptOverride: 
+--- !u!65 &1201721769
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1201721767}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 2.1973896, y: 1.6708993, z: 0.7648858}
+  m_Center: {x: 0.39594078, y: 0.33544964, z: -0.32946068}
 --- !u!1 &1202246364
 GameObject:
   m_ObjectHideFlags: 0
@@ -103924,6 +104050,7 @@ Transform:
   - {fileID: 1444740899}
   - {fileID: 1694820020}
   - {fileID: 276121997}
+  - {fileID: 1201721766}
   m_Father: {fileID: 1118930305}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1363280945

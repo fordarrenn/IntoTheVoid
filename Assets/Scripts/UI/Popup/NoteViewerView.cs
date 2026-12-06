@@ -51,7 +51,7 @@ public class NoteViewerView
 
         _group = parchmentGo.GetComponent<CanvasGroup>();
 
-        var parchmentTex = Resources.Load<Texture2D>("HorrorUI/parchment_background");
+        var parchmentTex = Resources.Load<Texture2D>("HorrorUI/Antique Torn Parchment Texture (1)");
         var rawImg = parchmentGo.GetComponent<RawImage>();
         if (parchmentTex != null)
         {
@@ -62,7 +62,7 @@ public class NoteViewerView
         {
             rawImg.texture = null;
             rawImg.color = new Color(0.72f, 0.64f, 0.52f, 1f);
-            Debug.LogWarning("[PopupUI] Could not load 'Resources/HorrorUI/parchment_background'. Using fallback colour.");
+            Debug.LogWarning("[PopupUI] Could not load 'Resources/HorrorUI/Antique Torn Parchment Texture (1)'. Using fallback colour.");
         }
         rawImg.raycastTarget = true;
 
