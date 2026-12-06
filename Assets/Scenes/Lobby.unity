@@ -32664,7 +32664,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: ffe6e97c57e295a4b81af59f0cafe621, type: 3}
       propertyPath: m_Name
-      value: aiprintgen_Retro Red Soda Vending Machine
+      value: Vending Machine
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -32679,6 +32679,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: ffe6e97c57e295a4b81af59f0cafe621, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1379003491}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: ffe6e97c57e295a4b81af59f0cafe621, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1379003492}
   m_SourcePrefab: {fileID: 100100000, guid: ffe6e97c57e295a4b81af59f0cafe621, type: 3}
 --- !u!4 &1379003487 stripped
 Transform:
@@ -32704,9 +32707,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::VendingMachineInteractable
   costItemId: Coin_Heart
   costAmount: 1
-  saveable: {fileID: 0}
+  saveable: {fileID: 1379003492}
   successPopup: Game Saved
-  failPopup: It needs a heart coin to use.
   machineAnimator: {fileID: 0}
   dispenseTriggerName: Dispense
 --- !u!65 &1379003490
@@ -32728,7 +32730,7 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1, y: 1, z: 1}
+  m_Size: {x: 0.01, y: 0.01, z: 0.01}
   m_Center: {x: 0, y: 0, z: 0}
 --- !u!114 &1379003491
 MonoBehaviour:
@@ -32746,6 +32748,22 @@ MonoBehaviour:
   showDistance: 2.5
   heightOffset: 0.45
   worldScale: 0.004
+--- !u!114 &1379003492
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1379003488}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2e88eca3accfbf745bbbf3d71bcbf1ce, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SaveableObject
+  objectId: vending01
+  flagBool: 0
+  flagInt: 0
+  flagString: 
 --- !u!1 &1383539848
 GameObject:
   m_ObjectHideFlags: 0

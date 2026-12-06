@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// TOP DATA TO SAVE
 [Serializable]
 public class SaveData
 {
@@ -17,9 +16,9 @@ public class SaveData
     public class WorldObjectState
     {
         public string objectId;
-        public bool flagBool; // status object
-        public int flagInt; // status on progress
-        public string flagString;  // something
+        public bool flagBool;
+        public int flagInt;
+        public string flagString;
     }
 
     // === General ===
@@ -31,9 +30,8 @@ public class SaveData
     public Vector3 playerPosition;
     public Vector3 playerRotation;
 
-    // === Inventory & progress ===
+    // === Inventory ===
     public List<ItemEntry> inventory = new();
-    public List<string> collectedNotes = new();
 
     // === World state ===
     public List<WorldObjectState> worldStates = new();

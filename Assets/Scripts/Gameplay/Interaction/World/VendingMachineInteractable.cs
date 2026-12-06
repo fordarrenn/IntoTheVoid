@@ -1,67 +1,77 @@
 using UnityEngine;
 
-// Le Vending Machine
 public class VendingMachineInteractable : MonoBehaviour, IInteractable
 {
     [Header("Cost")]
-    [SerializeField] string costItemId = "Coin";
+    [Tooltip("EXACT NAME PLS (e.g., 'Coin_Heart')")]
+    [SerializeField] string costItemId = "Coin_Heart"; 
     [SerializeField] int costAmount = 1;
 
-    [Header("Save Link (optional)")]
+    [Header("Save Link")]
     [SerializeField] SaveableObject saveable;
 
     [Header("Feedback")]
     [SerializeField] string successPopup = "Game Saved";
-    [SerializeField] string failPopup = "It needs a coin.";
 
     [Header("Optional Animation")]
     [SerializeField] Animator machineAnimator;
     [SerializeField] string dispenseTriggerName = "Dispense";
 
-    void Reset() { saveable = GetComponent<SaveableObject>(); }
-    void Awake() { if (saveable == null) saveable = GetComponent<SaveableObject>(); }
+    void Reset() 
+    { 
+        saveable = GetComponent<SaveableObject>(); 
+    }
+    
+    void Awake() 
+    { 
+        if (saveable == null) saveable = GetComponent<SaveableObject>(); 
+    }
 
     public string GetPrompt() => "Insert Coin (Save)";
-    public bool CanInteract(GameObject _) => !SaveSlotOverlayUI.IsOpen;
+    
+    public bool CanInteract(GameObject _) => !SaveSlotOverlayUI.IsOpen; 
 
     public void Interact(GameObject interactor)
     {
         if (SaveSlotOverlayUI.IsOpen) return;
 
-        string coinId = FindCoinId();
-        if (string.IsNullOrEmpty(coinId))
+        // 1. Check if player has the EXACT item (No bypassing)
+        if (PlayerInventory.Instance == null || !PlayerInventory.Instance.Has(costItemId, costAmount))
         {
-            GameEvents.ShowPopup?.Invoke("", failPopup);
+            GameEvents.ShowPopup?.Invoke("Vending Machine", "It needs a coin.");
             return;
         }
 
+        // 2. Open your custom Horror UI overlay
         SaveSlotOverlayUI.OpenSaveOverlay(slot =>
         {
-            string coinToConsume = FindCoinId();
-            if (string.IsNullOrEmpty(coinToConsume)) return;
+            // 3. Double check they still have the coin
+            if (!PlayerInventory.Instance.Has(costItemId, costAmount)) return;
 
-            PlayerInventory.Instance.Remove(coinToConsume, costAmount);
+            // 4. Consume the coin
+            PlayerInventory.Instance.Remove(costItemId, costAmount);
 
+            // 5. Play animation
             if (machineAnimator != null)
                 machineAnimator.SetTrigger(dispenseTriggerName);
 
+            // 6. Update SaveableObject State
             if (saveable != null)
             {
                 saveable.FlagBool = true;
                 saveable.FlagInt += 1;
             }
 
+            // 7. Save to JSON
             SaveManager.EnsureInstance().Save(slot);
+            
+            // 8. Show success message
             GameEvents.ShowPopup?.Invoke("Vending Machine", $"{successPopup} ({slot}).");
+            
+        }, () => {
+            // This is the "On Cancelled" action. 
+            // If they press ESC to close the UI, nothing is consumed and game resumes.
+            Debug.Log("[Vending Machine] Save cancelled by player.");
         });
-    }
-
-    private string FindCoinId()
-    {
-        if (PlayerInventory.Instance == null) return null;
-        if (PlayerInventory.Instance.Has(costItemId, costAmount)) return costItemId;
-        if (PlayerInventory.Instance.Has("Coin", costAmount)) return "Coin";
-        if (PlayerInventory.Instance.Has("coin", costAmount)) return "coin";
-        return null;
     }
 }
