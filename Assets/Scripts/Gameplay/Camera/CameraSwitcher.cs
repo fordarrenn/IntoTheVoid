@@ -3,8 +3,12 @@ using UnityEngine.SceneManagement;
 
 public class CameraSwitcher : MonoBehaviour
 {
-    // The currently active camera. Static so any trigger can read/write it.
     public static Camera Current { get; private set; }
+
+    void Awake()
+    {
+        EnsureSingleListener();
+    }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void AutoEnsureOnSceneLoad()
@@ -13,33 +17,22 @@ public class CameraSwitcher : MonoBehaviour
         SceneManager.sceneLoaded += (_, __) => EnsureSingleListener();
     }
 
-    void Awake()
-    {
-        EnsureSingleListener();
-    }
-
-    // Called by CameraArea triggers when the player enters them.
     public static void Activate(Camera cam)
     {
         if (cam == null) return;
-        if (Current == cam) return;    // already active, do nothing
+        if (Current == cam) return;
 
         foreach (var c in Object.FindObjectsByType<Camera>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-        {
-            c.enabled = false;
-            var listener = c.GetComponent<AudioListener>();
-            if (listener != null)
-                listener.enabled = false;
-        }
+            if (c != null) c.enabled = false;
 
         cam.enabled = true;
-        var activeListener = cam.GetComponent<AudioListener>();
-        if (activeListener != null)
-            activeListener.enabled = true;
-
         Current = cam;
+
+        // Re-assert the player's listener after a camera switch
+        EnsureSingleListener();
     }
 
+    // Changed to public so SaveManager can call it without the CS0122 error
     public static void EnsureSingleListener()
     {
         var cams = Object.FindObjectsByType<Camera>(FindObjectsInactive.Include, FindObjectsSortMode.None);
@@ -51,24 +44,39 @@ public class CameraSwitcher : MonoBehaviour
             {
                 foreach (var c in cams)
                 {
-                    if (c != null && c.isActiveAndEnabled)
-                    {
-                        target = c;
-                        break;
-                    }
+                    if (c != null && c.isActiveAndEnabled) { target = c; break; }
                 }
             }
         }
+        if (target != null) Current = target;
 
-        var keepListener = target != null ? target.GetComponent<AudioListener>() : null;
+        // --- LISTENER FIX FOR LEVEL 3 ---
+        GameObject player = GameObject.FindGameObjectWithTag("Player");
+        if (player == null) return;
+
         var listeners = Object.FindObjectsByType<AudioListener>(FindObjectsInactive.Include, FindObjectsSortMode.None);
-        foreach (var listener in listeners)
+        bool playerHasListener = false;
+
+        // 1. Force the player's listener to be ON
+        foreach (var l in listeners)
         {
-            if (listener != null)
-                listener.enabled = (keepListener != null && listener == keepListener);
+            if (l == null) continue;
+            if (l.gameObject == player)
+            {
+                l.enabled = true;
+                playerHasListener = true;
+            }
         }
 
-        if (target != null)
-            Current = target;
+        // 2. If the player has a listener, turn off all other listeners (like on cameras)
+        if (playerHasListener)
+        {
+            foreach (var l in listeners)
+            {
+                if (l == null) continue;
+                if (l.gameObject == player) continue;
+                l.enabled = false;
+            }
+        }
     }
 }
