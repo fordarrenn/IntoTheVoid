@@ -14895,7 +14895,7 @@ MonoBehaviour:
   amount: 2
   showPopup: 1
   pickupSound: {fileID: 0}
-  pickupClip: {fileID: 0}
+  pickupClip: {fileID: 8300000, guid: 5df5c628098f89b40b20a9603e12dc09, type: 3}
   isElevatorKeyItem: 0
   pickupHint: This must be the key.
   elevatorHint: I should head back to bar.
@@ -15812,7 +15812,7 @@ MonoBehaviour:
   amount: 2
   showPopup: 1
   pickupSound: {fileID: 0}
-  pickupClip: {fileID: 0}
+  pickupClip: {fileID: 8300000, guid: 5df5c628098f89b40b20a9603e12dc09, type: 3}
   isElevatorKeyItem: 0
   pickupHint: This must be the key.
   elevatorHint: I should head back to the elevator.
@@ -17982,7 +17982,7 @@ MonoBehaviour:
   amount: 1
   showPopup: 1
   pickupSound: {fileID: 0}
-  pickupClip: {fileID: 0}
+  pickupClip: {fileID: 8300000, guid: 9a6914511862677449a9357f6413565c, type: 3}
   isElevatorKeyItem: 0
   pickupHint: This must be the Heart Coin.
   elevatorHint: I should head back to the vending machine.
@@ -22116,7 +22116,8 @@ MonoBehaviour:
   openAngle: 90
   openSpeed: 180
   disableColliderWhenOpen: 0
-  doorSfx: {fileID: 0}
+  doorSfx: {fileID: 8300000, guid: 8f6c5df9b874867429726496616504e0, type: 3}
+  lockedSfx: {fileID: 8300000, guid: bc166a39aaea17f4c921136b2bf993d5, type: 3}
   openPrompt: Open Door
   closePrompt: Close Door
   openPopupText: 
@@ -26448,7 +26449,8 @@ MonoBehaviour:
   openAngle: 90
   openSpeed: 180
   disableColliderWhenOpen: 0
-  doorSfx: {fileID: 0}
+  doorSfx: {fileID: 8300000, guid: 8f6c5df9b874867429726496616504e0, type: 3}
+  lockedSfx: {fileID: 8300000, guid: bc166a39aaea17f4c921136b2bf993d5, type: 3}
   openPrompt: Open Door
   closePrompt: Close Door
   openPopupText: 
@@ -35785,7 +35787,8 @@ MonoBehaviour:
   openAngle: 90
   openSpeed: 180
   disableColliderWhenOpen: 0
-  doorSfx: {fileID: 0}
+  doorSfx: {fileID: 8300000, guid: 8f6c5df9b874867429726496616504e0, type: 3}
+  lockedSfx: {fileID: 8300000, guid: bc166a39aaea17f4c921136b2bf993d5, type: 3}
   openPrompt: Open Door
   closePrompt: Close Door
   openPopupText: 
@@ -38996,7 +38999,8 @@ MonoBehaviour:
   openAngle: 90
   openSpeed: 180
   disableColliderWhenOpen: 0
-  doorSfx: {fileID: 0}
+  doorSfx: {fileID: 8300000, guid: 8f6c5df9b874867429726496616504e0, type: 3}
+  lockedSfx: {fileID: 8300000, guid: bc166a39aaea17f4c921136b2bf993d5, type: 3}
   openPrompt: Open Door
   closePrompt: Close Door
   openPopupText: 
@@ -45625,7 +45629,8 @@ MonoBehaviour:
   openAngle: 90
   openSpeed: 180
   disableColliderWhenOpen: 0
-  doorSfx: {fileID: 0}
+  doorSfx: {fileID: 8300000, guid: 8f6c5df9b874867429726496616504e0, type: 3}
+  lockedSfx: {fileID: 8300000, guid: bc166a39aaea17f4c921136b2bf993d5, type: 3}
   openPrompt: Open Door
   closePrompt: Close Door
   openPopupText: 
@@ -51500,7 +51505,8 @@ MonoBehaviour:
   openAngle: 90
   openSpeed: 180
   disableColliderWhenOpen: 0
-  doorSfx: {fileID: 0}
+  doorSfx: {fileID: 8300000, guid: 8f6c5df9b874867429726496616504e0, type: 3}
+  lockedSfx: {fileID: 8300000, guid: bc166a39aaea17f4c921136b2bf993d5, type: 3}
   openPrompt: Open Door
   closePrompt: Close Door
   openPopupText: 

@@ -84,6 +84,9 @@ public class PlayerInteractor : MonoBehaviour
 
     void PlayInteractionAudio(IInteractable target)
     {
+        if (target is DoorInteractable || target is ItemPickup)
+            return;
+
         if (IsDoor(target))
         {
             if (doorSfx == null) LoadAudio();

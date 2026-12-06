@@ -45,8 +45,14 @@ public class ItemPickup : MonoBehaviour, IInteractable
             bool isCoin = (itemId != null && itemId.IndexOf("coin", System.StringComparison.OrdinalIgnoreCase) >= 0) ||
                           (displayName != null && displayName.IndexOf("coin", System.StringComparison.OrdinalIgnoreCase) >= 0);
 
+            bool isKey = isElevatorKeyItem ||
+                         (itemId != null && itemId.IndexOf("key", System.StringComparison.OrdinalIgnoreCase) >= 0) ||
+                         (displayName != null && displayName.IndexOf("key", System.StringComparison.OrdinalIgnoreCase) >= 0);
+
             if (isCoin)
                 pickupClip = AudioUtility.LoadClip("coin_sfx");
+            else if (isKey)
+                pickupClip = AudioUtility.LoadClip("key_sfx");
         }
     }
 

@@ -23,6 +23,7 @@ public class DoorInteractable : MonoBehaviour, IInteractable
 
     [Header("Audio")]
     [SerializeField] AudioClip doorSfx;
+    [SerializeField] AudioClip lockedSfx;
 
     [Header("Prompts & Feedback")]
     [SerializeField] string openPrompt = "Open Door";
@@ -49,6 +50,8 @@ public class DoorInteractable : MonoBehaviour, IInteractable
 
         if (doorSfx == null)
             doorSfx = AudioUtility.LoadClip("door_sfx");
+        if (lockedSfx == null)
+            lockedSfx = AudioUtility.LoadClip("click_sfx");
     }
 
     public string GetPrompt()
@@ -83,6 +86,7 @@ public class DoorInteractable : MonoBehaviour, IInteractable
             }
             else
             {
+                AudioUtility.PlaySFX(lockedSfx, transform.position);
                 GameEvents.ShowPopup?.Invoke("Locked", lockedPopup);
             }
             return;

@@ -18,28 +18,61 @@ MonoBehaviour:
     description: An old tarnished coin. Fits into the Lobby vending machine.
     category: 0
     icon: {fileID: 0}
+    pickupClip: {fileID: 8300000, guid: 9a6914511862677449a9357f6413565c, type: 3}
+    isElevatorKeyItem: 0
   - itemId: Key_01
     displayName: Elevator Key
     description: Opens the elevator on Level 1.
     category: 0
     icon: {fileID: 0}
+    pickupClip: {fileID: 8300000, guid: 5df5c628098f89b40b20a9603e12dc09, type: 3}
+    isElevatorKeyItem: 0
   - itemId: ElevatorCoin_02
     displayName: Elevator Coin
     description: Token used to operate the Level 2 elevator.
     category: 0
     icon: {fileID: 0}
+    pickupClip: {fileID: 8300000, guid: 9a6914511862677449a9357f6413565c, type: 3}
+    isElevatorKeyItem: 0
   - itemId: Key_Floor3
     displayName: Upper Floor Key
     description: Unlocks the stairwell access to the upper floor.
     category: 0
     icon: {fileID: 0}
+    pickupClip: {fileID: 8300000, guid: 5df5c628098f89b40b20a9603e12dc09, type: 3}
+    isElevatorKeyItem: 0
   - itemId: Key_RestoBar
     displayName: Resto & Bar Key
     description: Unlocks the Restaurant & Bar on the Lobby floor.
     category: 0
     icon: {fileID: 0}
+    pickupClip: {fileID: 8300000, guid: 5df5c628098f89b40b20a9603e12dc09, type: 3}
+    isElevatorKeyItem: 0
   - itemId: Key_Ballroom
     displayName: Ballroom Key
     description: Unlocks the Ballroom.
     category: 0
     icon: {fileID: 0}
+    pickupClip: {fileID: 8300000, guid: 5df5c628098f89b40b20a9603e12dc09, type: 3}
+    isElevatorKeyItem: 0
+  - itemId: Coin_Heart
+    displayName: Coin
+    description: An old coin. Fits into the Lobby vending machine.
+    category: 0
+    icon: {fileID: 0}
+    pickupClip: {fileID: 8300000, guid: 9a6914511862677449a9357f6413565c, type: 3}
+    isElevatorKeyItem: 0
+  - itemId: Key_Bar
+    displayName: Bar Key
+    description: Unlocks the Restaurant & Bar on the Lobby floor.
+    category: 0
+    icon: {fileID: 0}
+    pickupClip: {fileID: 8300000, guid: 5df5c628098f89b40b20a9603e12dc09, type: 3}
+    isElevatorKeyItem: 0
+  - itemId: BallRoom_Key
+    displayName: Ballroom Key
+    description: Unlocks the Ballroom.
+    category: 0
+    icon: {fileID: 0}
+    pickupClip: {fileID: 8300000, guid: 5df5c628098f89b40b20a9603e12dc09, type: 3}
+    isElevatorKeyItem: 0
