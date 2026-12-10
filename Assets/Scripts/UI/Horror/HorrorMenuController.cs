@@ -17,7 +17,7 @@ public class HorrorMenuController : MonoBehaviour
     [SerializeField] AudioClip selectSfx;
     [SerializeField] AudioClip clickSfx;
 
-    enum Screen { Main, Play, LevelSelect, ConfirmNewGame, LoadGame, Settings, Display, Controls, Pause }
+    enum Screen { Main, Play, LevelSelect, ConfirmNewGame, LoadGame, Settings, Display, Controls, Credits, Pause }
 
     struct Item
     {
@@ -39,6 +39,7 @@ public class HorrorMenuController : MonoBehaviour
     MaskableGraphic _sigil;
     GameObject _backHint;
     GameObject _controlsView;
+    GameObject _creditsView;
     HorrorLuminosityRow _luminosityRow;
     readonly List<HorrorMenuButton> _buttons = new();
 
@@ -227,6 +228,7 @@ public class HorrorMenuController : MonoBehaviour
 
         _backHint = Hint(_panel.transform, "BackHint", "Esc", "Back", true);
         _controlsView = HorrorControlsView.Build(_panel.transform);
+        _creditsView = HorrorCreditsView.Build(_panel.transform);
 
         Show(mode == Mode.Pause ? Screen.Pause : Screen.Main);
     }
@@ -242,10 +244,14 @@ public class HorrorMenuController : MonoBehaviour
         _luminosityPreviewUntil = -999f;
 
         bool isControls = screen == Screen.Controls;
+        bool isCredits = screen == Screen.Credits;
+        bool isFullPage = isControls || isCredits;
         if (_controlsView != null)
             _controlsView.SetActive(isControls);
+        if (_creditsView != null)
+            _creditsView.SetActive(isCredits);
         if (_stackRt != null)
-            _stackRt.gameObject.SetActive(!isControls);
+            _stackRt.gameObject.SetActive(!isFullPage);
 
         _baseBgAlpha = mode == Mode.Pause
             ? (isControls ? 0.94f : 0.85f)
@@ -257,7 +263,7 @@ public class HorrorMenuController : MonoBehaviour
             _bg.color = new Color(c.r, c.g, c.b, _baseBgAlpha);
         }
 
-        if (isControls)
+        if (isFullPage)
         {
             if (_backHint != null)
             {
@@ -390,6 +396,7 @@ public class HorrorMenuController : MonoBehaviour
             {
                 new() { Id = "play", Label = "Play", Activate = () => Show(Screen.Play) },
                 new() { Id = "settings", Label = "Settings", Activate = () => Show(Screen.Settings) },
+                new() { Id = "credits", Label = "Credits", Activate = () => Show(Screen.Credits) },
                 new() { Id = "exit", Label = "Exit", Activate = ExitGame }
             },
             Screen.Play => new List<Item>
@@ -411,6 +418,7 @@ public class HorrorMenuController : MonoBehaviour
             },
             Screen.Display => new List<Item>(),
             Screen.Controls => new List<Item>(),
+            Screen.Credits => new List<Item>(),
             _ => new List<Item>
             {
                 new() { Id = "resume", Label = "Resume", Activate = () => _pause?.ResumeGame() },
@@ -518,7 +526,7 @@ public class HorrorMenuController : MonoBehaviour
             PlayClick();
             Show(mode == Mode.Pause ? Screen.Pause : Screen.Play);
         }
-        else if (_screen == Screen.Play || _screen == Screen.Settings)
+        else if (_screen == Screen.Play || _screen == Screen.Settings || _screen == Screen.Credits)
         {
             _lastBackFrame = Time.frameCount;
             PlayClick();
