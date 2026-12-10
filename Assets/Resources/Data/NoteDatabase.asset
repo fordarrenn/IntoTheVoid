@@ -14,5 +14,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NoteDatabase
   notes:
   - noteId: Note_01
-    title: Torn Note
+    title: 
     body: Up. Find the drop to wake up.
