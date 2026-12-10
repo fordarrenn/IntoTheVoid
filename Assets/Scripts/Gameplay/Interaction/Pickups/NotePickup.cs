@@ -36,7 +36,9 @@ public class NotePickup : MonoBehaviour, IInteractable
         }
     }
 
-    public string GetPrompt() => !string.IsNullOrEmpty(promptOverride) ? promptOverride : $"Read {noteTitle}";
+    public string GetPrompt() => !string.IsNullOrEmpty(promptOverride)
+        ? promptOverride
+        : (string.IsNullOrWhiteSpace(noteTitle) ? "Read Letter" : $"Read {noteTitle}");
 
     public bool CanInteract(GameObject _) => !(_consumed && destroyOnRead);
 
