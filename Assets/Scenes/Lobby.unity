@@ -23428,8 +23428,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FixedFollowCamera
   target: {fileID: 0}
-  comfortRadius: 2.5
-  maxApproachDistance: 4
+  comfortRadius: 5
+  maxApproachDistance: 6
   approachSmoothing: 1.5
   returnSmoothing: 0.8
   allowVerticalMovement: 0
@@ -23531,8 +23531,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 800188034}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.027862083, y: -0.94069594, z: 0.07977171, w: -0.32855955}
-  m_LocalPosition: {x: -2.7399998, y: 2.25, z: -2.7299995}
+  m_LocalRotation: {x: -0.05237605, y: -0.66454554, z: 0.046954505, w: -0.7439296}
+  m_LocalPosition: {x: -4.8877716, y: 1.9159551, z: -3.5306263}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -24321,8 +24321,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 841631895}
   serializedVersion: 2
-  m_LocalRotation: {x: -0.18125178, y: -0.14795838, z: 0.02770378, w: -0.971848}
-  m_LocalPosition: {x: 4.3101254, y: 1.9167944, z: -10.025558}
+  m_LocalRotation: {x: -0.07019205, y: 0.8659958, z: -0.12675038, w: -0.4786008}
+  m_LocalPosition: {x: 8.005892, y: 1.9633265, z: -3.2212467}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -28561,6 +28561,7 @@ GameObject:
   - component: {fileID: 1048640519}
   - component: {fileID: 1048640518}
   - component: {fileID: 1048640517}
+  - component: {fileID: 1048640520}
   m_Layer: 0
   m_Name: Camera_Room1
   m_TagString: Untagged
@@ -28590,7 +28591,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1048640515}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: aae8bceff27ed9d47bb0173d366aeea0, type: 3}
   m_Name: 
@@ -28700,6 +28701,33 @@ Camera:
   m_OcclusionCulling: 1
   m_StereoConvergence: 10
   m_StereoSeparation: 0.022
+--- !u!114 &1048640520
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1048640515}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a15017cf85e923c4497bce098eb43aae, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FixedFollowCamera
+  target: {fileID: 0}
+  comfortRadius: 3
+  maxApproachDistance: 5
+  approachSmoothing: 1.5
+  returnSmoothing: 0.8
+  allowVerticalMovement: 0
+  maxYaw: 15
+  maxPitch: 10
+  closeRangePitchBonus: 6
+  closeRangeDistance: 2
+  yawDeadzone: 5
+  pitchDeadzone: 4
+  yawSmoothing: 2
+  pitchSmoothing: 1
+  targetOffset: {x: 0, y: 1.2, z: 0}
 --- !u!1001 &1056255966
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -43315,6 +43343,7 @@ GameObject:
   - component: {fileID: 1591604433}
   - component: {fileID: 1591604432}
   - component: {fileID: 1591604431}
+  - component: {fileID: 1591604434}
   m_Layer: 0
   m_Name: Camera_Room2
   m_TagString: Untagged
@@ -43344,7 +43373,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1591604429}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: aae8bceff27ed9d47bb0173d366aeea0, type: 3}
   m_Name: 
@@ -43454,6 +43483,33 @@ Camera:
   m_OcclusionCulling: 1
   m_StereoConvergence: 10
   m_StereoSeparation: 0.022
+--- !u!114 &1591604434
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1591604429}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a15017cf85e923c4497bce098eb43aae, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FixedFollowCamera
+  target: {fileID: 0}
+  comfortRadius: 3
+  maxApproachDistance: 5
+  approachSmoothing: 1.5
+  returnSmoothing: 0.8
+  allowVerticalMovement: 0
+  maxYaw: 15
+  maxPitch: 10
+  closeRangePitchBonus: 6
+  closeRangeDistance: 2
+  yawDeadzone: 5
+  pitchDeadzone: 4
+  yawSmoothing: 2
+  pitchSmoothing: 1
+  targetOffset: {x: 0, y: 1.2, z: 0}
 --- !u!1 &1592557518 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 4690955399847914711, guid: 47bf076b7c1c81d48931936353d037d2, type: 3}
@@ -54110,6 +54166,7 @@ GameObject:
   - component: {fileID: 1942873762}
   - component: {fileID: 1942873764}
   - component: {fileID: 1942873763}
+  - component: {fileID: 1942873765}
   m_Layer: 0
   m_Name: Camera_Room_Big
   m_TagString: Untagged
@@ -54227,6 +54284,33 @@ Camera:
   m_OcclusionCulling: 1
   m_StereoConvergence: 10
   m_StereoSeparation: 0.022
+--- !u!114 &1942873765
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1942873761}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a15017cf85e923c4497bce098eb43aae, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FixedFollowCamera
+  target: {fileID: 0}
+  comfortRadius: 4
+  maxApproachDistance: 7
+  approachSmoothing: 1.5
+  returnSmoothing: 0.8
+  allowVerticalMovement: 0
+  maxYaw: 15
+  maxPitch: 10
+  closeRangePitchBonus: 6
+  closeRangeDistance: 2
+  yawDeadzone: 5
+  pitchDeadzone: 4
+  yawSmoothing: 2
+  pitchSmoothing: 1
+  targetOffset: {x: 0, y: 1.2, z: 0}
 --- !u!1 &1946190787
 GameObject:
   m_ObjectHideFlags: 0
