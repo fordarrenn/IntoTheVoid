@@ -16,7 +16,21 @@ public class LevelIntroOverlay : MonoBehaviour
     private static LevelIntroOverlay _activeInstance;
     private static Canvas _activeCanvas;
     private static int _activePlayId;
+    private static string _pendingConfigPath;
+    private static bool _suppressNextSceneIntro;
     private bool _started = false;
+
+    public static void SetPendingConfig(string resourcePath)
+    {
+        _pendingConfigPath = resourcePath;
+        _suppressNextSceneIntro = false;
+    }
+
+    public static void SuppressNextIntro()
+    {
+        _pendingConfigPath = null;
+        _suppressNextSceneIntro = true;
+    }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void AutoEnsureOnSceneLoad()
@@ -27,15 +41,32 @@ public class LevelIntroOverlay : MonoBehaviour
 
     private static void EnsureForScene(string sceneName)
     {
+        if (_suppressNextSceneIntro)
+        {
+            _suppressNextSceneIntro = false;
+            return;
+        }
+
+        string overridePath = _pendingConfigPath;
+        _pendingConfigPath = null;
+
         string configPath = null;
-        if (sceneName == "Level_02") configPath = "Data/Intro_Level02";
+        if (!string.IsNullOrEmpty(overridePath))
+            configPath = overridePath;
+        else if (sceneName == "Level_02") configPath = "Data/Intro_Level02";
         else if (sceneName == "Lobby") configPath = "Data/Intro_Lobby";
         else return;
 
-        if (FindAnyObjectByType<LevelIntroOverlay>() != null) return;
-
         var cfg = Resources.Load<LevelIntroConfigSO>(configPath);
         if (cfg == null) return;
+
+        var existing = FindAnyObjectByType<LevelIntroOverlay>();
+        if (existing != null)
+        {
+            if (!string.IsNullOrEmpty(overridePath))
+                existing.config = cfg;
+            return;
+        }
 
         var go = new GameObject($"LevelIntroOverlay_{sceneName}");
         var overlay = go.AddComponent<LevelIntroOverlay>();
@@ -62,6 +93,20 @@ public class LevelIntroOverlay : MonoBehaviour
     {
         if (_started || _activeInstance != this) return;
         _started = true;
+
+        if (_suppressNextSceneIntro)
+        {
+            _suppressNextSceneIntro = false;
+            return;
+        }
+
+        if (!string.IsNullOrEmpty(_pendingConfigPath))
+        {
+            var overrideCfg = Resources.Load<LevelIntroConfigSO>(_pendingConfigPath);
+            _pendingConfigPath = null;
+            if (overrideCfg != null)
+                config = overrideCfg;
+        }
 
         if (config == null)
         {

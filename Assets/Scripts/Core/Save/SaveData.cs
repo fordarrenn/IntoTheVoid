@@ -23,6 +23,7 @@ public class SaveData
 
     // === General ===
     public string sceneName;
+    public string areaId = "";
     public string saveTimestamp;
     public string slotName = "Slot1";
 

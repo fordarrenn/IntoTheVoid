@@ -49,7 +49,6 @@ public class HorrorMenuController : MonoBehaviour
     int _index;
     int _lastBackFrame = -1;
     PauseManager _pause;
-    bool _unlockAllOnLevelSelect;
     bool _luminosityDragging;
     float _luminosityPreviewUntil = -999f;
     float _baseBgAlpha = 1f;
@@ -401,7 +400,7 @@ public class HorrorMenuController : MonoBehaviour
             },
             Screen.Play => new List<Item>
             {
-                new() { Id = "continue", Label = "Continue", Activate = () => { _unlockAllOnLevelSelect = true; Show(Screen.LevelSelect); } },
+                new() { Id = "continue", Label = "Continue", Activate = () => Show(Screen.LevelSelect) },
                 new() { Id = "new", Label = "New Game", Activate = () => Show(Screen.ConfirmNewGame) }
             },
             Screen.ConfirmNewGame => new List<Item>
@@ -574,19 +573,23 @@ public class HorrorMenuController : MonoBehaviour
             MakeLevelItem("lvl1", "Level 1", "Level_01", saveMgr),
             MakeLevelItem("lvl2", "Level 2", "Level_02", saveMgr),
             MakeLevelItem("lobby", "Lobby", "Lobby", saveMgr),
+            MakeLevelItem("lvl3", "Level 3", "Lobby", saveMgr, "Level_03", "Data/Intro_Level03"),
+            MakeLevelItem("lvl4", "Level 4", "Lobby", saveMgr, "Level_04", "Data/Intro_Level04"),
+            MakeLevelItem("lvl5", "Level 5", "Lobby", saveMgr, "Level_05", "Data/Intro_Level05"),
             MakeLevelItem("rooftop", "Rooftop Night", "RooftopNight", saveMgr)
         };
     }
 
-    Item MakeLevelItem(string id, string label, string sceneName, SaveManager saveMgr)
+    Item MakeLevelItem(string id, string label, string sceneName, SaveManager saveMgr, string areaId = null, string introConfigPath = null)
     {
-        bool unlocked = _unlockAllOnLevelSelect || saveMgr.IsLevelUnlocked(sceneName);
+        string unlockKey = !string.IsNullOrEmpty(areaId) ? areaId : sceneName;
+        bool unlocked = saveMgr.IsLevelUnlocked(unlockKey);
         return new Item
         {
             Id = id,
             Label = label,
             Disabled = !unlocked,
-            Activate = () => EnterLevel(sceneName)
+            Activate = () => EnterLevel(sceneName, areaId, introConfigPath)
         };
     }
 
@@ -595,21 +598,31 @@ public class HorrorMenuController : MonoBehaviour
         SaveManager.EnsureInstance().DeleteAllSavesAndResetProgress();
         if (PlayerInventory.Instance != null)
             PlayerInventory.Instance.Clear();
-        _unlockAllOnLevelSelect = false;
         Show(Screen.LevelSelect);
     }
 
-    void EnterLevel(string sceneName)
+    void EnterLevel(string sceneName, string areaId = null, string introConfigPath = null)
     {
         Time.timeScale = 1f;
         GameEvents.IsInputBlocked = false;
         AudioManager.Instance?.StopMusic();
         var saveMgr = SaveManager.EnsureInstance();
-        string slot = saveMgr.GetLatestSlotForScene(sceneName);
+        string slot = saveMgr.GetLatestSlotForLevel(sceneName, areaId);
         if (!string.IsNullOrEmpty(slot))
+        {
+            if (!string.IsNullOrEmpty(introConfigPath))
+                LevelIntroOverlay.SetPendingConfig(introConfigPath);
             saveMgr.Load(slot);
+        }
+        else if (!string.IsNullOrEmpty(areaId))
+        {
+            saveMgr.LoadSceneAtSpawn(sceneName, areaId, introConfigPath);
+        }
         else
+        {
+            saveMgr.SetCurrentAreaId("");
             SceneManager.LoadScene(sceneName);
+        }
     }
 
     List<Item> BuildLoadGameItems()
@@ -621,8 +634,9 @@ public class HorrorMenuController : MonoBehaviour
         {
             string slot = slots[i];
             var info = saveMgr.GetSlotInfo(slot);
+            string displayArea = !string.IsNullOrEmpty(info.areaId) ? info.areaId : info.sceneName;
             string label = info.exists
-                ? $"Slot {i + 1} — {SaveManager.FormatSceneDisplayName(info.sceneName)} ({info.saveTimestamp})"
+                ? $"Slot {i + 1} — {SaveManager.FormatSceneDisplayName(displayArea)} ({info.saveTimestamp})"
                 : $"Slot {i + 1} — Empty";
             bool exists = info.exists;
             list.Add(new Item

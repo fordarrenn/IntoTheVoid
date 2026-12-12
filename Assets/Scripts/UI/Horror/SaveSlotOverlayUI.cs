@@ -153,8 +153,9 @@ public class SaveSlotOverlayUI : MonoBehaviour
         for (int i = 0; i < slots.Length; i++)
         {
             var info = saveMgr.GetSlotInfo(slots[i]);
+            string displayArea = !string.IsNullOrEmpty(info.areaId) ? info.areaId : info.sceneName;
             string label = info.exists
-                ? $"SLOT {i + 1}  —  {SaveManager.FormatSceneDisplayName(info.sceneName)} ({info.saveTimestamp})"
+                ? $"SLOT {i + 1}  —  {SaveManager.FormatSceneDisplayName(displayArea)} ({info.saveTimestamp})"
                 : $"SLOT {i + 1}  —  EMPTY";
             CreateButton(stack.transform, i, label);
         }

@@ -6,6 +6,8 @@ public class CameraArea : MonoBehaviour
 {
     [SerializeField] Camera targetCamera;
 
+    public Camera TargetCamera => targetCamera;
+
     void Reset()
     {
         // Auto-fill when you add the component in the editor

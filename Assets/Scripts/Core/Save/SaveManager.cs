@@ -14,6 +14,7 @@ public class SaveManager : MonoBehaviour
         public string slotName;
         public bool exists;
         public string sceneName;
+        public string areaId;
         public string saveTimestamp;
     }
 
@@ -36,6 +37,10 @@ public class SaveManager : MonoBehaviour
     private readonly Dictionary<string, SaveableObject> _registry = new();
     private readonly HashSet<string> _unlockedLevels = new(StringComparer.Ordinal);
     private bool _progressLoaded = false;
+
+    public string CurrentAreaId { get; private set; } = "";
+
+    public void SetCurrentAreaId(string areaId) => CurrentAreaId = areaId ?? "";
 
     private string SaveFolderPath =>
         Path.Combine(Application.persistentDataPath, saveFolderName);
@@ -80,6 +85,9 @@ public class SaveManager : MonoBehaviour
             "Level_01" => "LEVEL 1",
             "Level_02" => "LEVEL 2",
             "Lobby" => "LOBBY",
+            "Level_03" => "LEVEL 3",
+            "Level_04" => "LEVEL 4",
+            "Level_05" => "LEVEL 5",
             "RooftopNight" => "ROOFTOP NIGHT",
             _ => string.IsNullOrEmpty(sceneName) ? "UNKNOWN" : sceneName.ToUpperInvariant()
         };
@@ -138,6 +146,10 @@ public class SaveManager : MonoBehaviour
             string json = JsonUtility.ToJson(data, prettyPrint: true);
             File.WriteAllText(GetSavePath(slot), json);
 
+            UnlockLevel(data.sceneName);
+            if (!string.IsNullOrEmpty(data.areaId))
+                UnlockLevel(data.areaId);
+
             if (logSaveOperations)
                 Debug.Log($"[SaveManager] Saved to {GetSavePath(slot)} ({data.worldStates.Count} world objects, {data.inventory.Count} inventory items)");
 
@@ -155,6 +167,7 @@ public class SaveManager : MonoBehaviour
         {
             slotName = slot,
             sceneName = SceneManager.GetActiveScene().name,
+            areaId = CurrentAreaId,
             saveTimestamp = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")
         };
 
@@ -238,6 +251,7 @@ public class SaveManager : MonoBehaviour
 
             info.exists = true;
             info.sceneName = data.sceneName;
+            info.areaId = data.areaId;
             info.saveTimestamp = data.saveTimestamp;
         }
         catch (Exception e)
@@ -270,6 +284,8 @@ public class SaveManager : MonoBehaviour
 
         yield return null;
         yield return new WaitForEndOfFrame();
+
+        CurrentAreaId = data.areaId ?? "";
 
         // Safety-net registration (in case Awake ran before SaveManager existed)
         foreach (var so in FindObjectsByType<SaveableObject>(FindObjectsSortMode.None))
@@ -386,6 +402,199 @@ public class SaveManager : MonoBehaviour
         return latestSlot;
     }
 
+    public string GetLatestSlotForLevel(string sceneName, string areaId = null)
+    {
+        if (string.IsNullOrEmpty(sceneName)) return null;
+        string latestSlot = null;
+        DateTime latestTime = DateTime.MinValue;
+
+        foreach (string slot in DefaultSlots)
+        {
+            string path = GetSavePath(slot);
+            if (!File.Exists(path)) continue;
+            var info = GetSlotInfo(slot);
+            if (!info.exists || !string.Equals(info.sceneName, sceneName, StringComparison.Ordinal)) continue;
+
+            if (!string.IsNullOrEmpty(areaId))
+            {
+                if (!string.Equals(info.areaId, areaId, StringComparison.OrdinalIgnoreCase)) continue;
+            }
+            else if (string.Equals(sceneName, "Lobby", StringComparison.Ordinal))
+            {
+                if (!string.IsNullOrEmpty(info.areaId)) continue;
+            }
+
+            DateTime writeTime = File.GetLastWriteTimeUtc(path);
+            if (latestSlot == null || writeTime > latestTime)
+            {
+                latestSlot = slot;
+                latestTime = writeTime;
+            }
+        }
+        return latestSlot;
+    }
+
+    public void LoadSceneAtSpawn(string sceneName, string spawnId, string introConfigResourcePath = null)
+    {
+        StartCoroutine(LoadSceneAtSpawnRoutine(sceneName, spawnId, introConfigResourcePath));
+    }
+
+    private IEnumerator LoadSceneAtSpawnRoutine(string sceneName, string spawnId, string introConfigResourcePath)
+    {
+        if (string.IsNullOrEmpty(sceneName))
+        {
+            Debug.LogError("[SaveManager] LoadSceneAtSpawn called with empty sceneName.");
+            yield break;
+        }
+
+        Time.timeScale = 1f;
+        GameEvents.IsInputBlocked = false;
+        _registry.Clear();
+
+        if (!string.IsNullOrEmpty(introConfigResourcePath))
+            LevelIntroOverlay.SetPendingConfig(introConfigResourcePath);
+
+        var loadOp = SceneManager.LoadSceneAsync(sceneName, LoadSceneMode.Single);
+        if (loadOp == null)
+        {
+            Debug.LogError($"[SaveManager] Failed to load scene '{sceneName}'.");
+            yield break;
+        }
+        while (!loadOp.isDone) yield return null;
+
+        yield return null;
+
+        CurrentAreaId = spawnId ?? "";
+
+        AreaIntroTrigger matchedTrigger = null;
+        var triggers = FindObjectsByType<AreaIntroTrigger>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        for (int i = 0; i < triggers.Length; i++)
+        {
+            if (triggers[i] != null && string.Equals(triggers[i].ResolvedLevelId, spawnId, StringComparison.OrdinalIgnoreCase))
+            {
+                triggers[i].MarkTriggered();
+                if (matchedTrigger == null)
+                    matchedTrigger = triggers[i];
+            }
+        }
+
+        if (TryResolveAreaEntry(spawnId, matchedTrigger, out Vector3 spawnPos, out Quaternion spawnRot, out Camera initialCamera))
+        {
+            var player = GameObject.FindGameObjectWithTag("Player");
+            if (player != null)
+            {
+                var cc = player.GetComponent<CharacterController>();
+                if (cc != null) cc.enabled = false;
+                player.transform.position = spawnPos;
+                player.transform.rotation = spawnRot;
+                if (cc != null) cc.enabled = true;
+            }
+            else
+            {
+                Debug.LogWarning("[SaveManager] No GameObject tagged 'Player' found — spawn position not applied.");
+            }
+
+            if (initialCamera != null)
+                CameraSwitcher.Activate(initialCamera);
+            CameraSwitcher.EnsureSingleListener();
+
+            if (logSaveOperations)
+                Debug.Log($"[SaveManager] Spawned player at area '{spawnId}' in scene '{sceneName}' at {spawnPos}");
+        }
+        else
+        {
+            Debug.LogWarning($"[SaveManager] Area entry '{spawnId}' could not be resolved in scene '{sceneName}'.");
+        }
+    }
+
+    private static bool TryResolveAreaEntry(
+        string areaId,
+        AreaIntroTrigger matchedTrigger,
+        out Vector3 spawnPos,
+        out Quaternion spawnRot,
+        out Camera initialCamera)
+    {
+        spawnPos = Vector3.zero;
+        spawnRot = Quaternion.identity;
+        initialCamera = null;
+
+        if (string.IsNullOrEmpty(areaId)) return false;
+
+        string cameraAreaName;
+        Vector3 fallbackPos;
+        Vector3 triggerOffset;
+
+        if (string.Equals(areaId, "Level_03", StringComparison.OrdinalIgnoreCase))
+        {
+            cameraAreaName = "Hallway";
+            spawnRot = Quaternion.Euler(0f, 180f, 0f);
+            fallbackPos = new Vector3(-30.36f, 4.02f, -19.76f);
+            triggerOffset = Vector3.zero;
+        }
+        else if (string.Equals(areaId, "Level_04", StringComparison.OrdinalIgnoreCase))
+        {
+            cameraAreaName = "Resto and Bar_Front";
+            spawnRot = Quaternion.Euler(0f, 90f, 0f);
+            fallbackPos = new Vector3(-30.09f, 0.5f, -20.13f);
+            triggerOffset = new Vector3(1.5f, 0f, 0f);
+        }
+        else if (string.Equals(areaId, "Level_05", StringComparison.OrdinalIgnoreCase))
+        {
+            cameraAreaName = "Ballroom";
+            spawnRot = Quaternion.Euler(0f, 180f, 0f);
+            fallbackPos = new Vector3(-32.99f, 0.5f, -40.61f);
+            triggerOffset = new Vector3(0f, 0f, -1.5f);
+        }
+        else
+        {
+            return false;
+        }
+
+        CameraArea area = FindCameraAreaByName(cameraAreaName);
+        if (area != null)
+            initialCamera = area.TargetCamera;
+
+        if (string.Equals(areaId, "Level_03", StringComparison.OrdinalIgnoreCase))
+        {
+            Vector3 probe = fallbackPos;
+            var areaCol = area != null ? area.GetComponent<Collider>() : null;
+            if (areaCol != null)
+                probe = areaCol.bounds.center;
+            spawnPos = SnapToFloor(probe, 3.04f);
+        }
+        else
+        {
+            Vector3 basePos = fallbackPos;
+            if (matchedTrigger != null)
+            {
+                var trigCol = matchedTrigger.GetComponent<Collider>();
+                basePos = (trigCol != null ? trigCol.bounds.center : matchedTrigger.transform.position) + triggerOffset;
+            }
+            spawnPos = SnapToFloor(basePos, 0.05f);
+        }
+
+        return area != null || matchedTrigger != null;
+    }
+
+    private static CameraArea FindCameraAreaByName(string objectName)
+    {
+        var areas = FindObjectsByType<CameraArea>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        for (int i = 0; i < areas.Length; i++)
+        {
+            if (areas[i] != null && string.Equals(areas[i].gameObject.name, objectName, StringComparison.Ordinal))
+                return areas[i];
+        }
+        return null;
+    }
+
+    private static Vector3 SnapToFloor(Vector3 probe, float defaultY)
+    {
+        Vector3 origin = new Vector3(probe.x, probe.y + 1.0f, probe.z);
+        if (Physics.Raycast(origin, Vector3.down, out RaycastHit hit, 6.0f, ~0, QueryTriggerInteraction.Ignore))
+            return hit.point;
+        return new Vector3(probe.x, defaultY, probe.z);
+    }
+
     public bool IsLevelUnlocked(string sceneName)
     {
         if (string.IsNullOrEmpty(sceneName)) return false;
@@ -397,7 +606,9 @@ public class SaveManager : MonoBehaviour
         foreach (string slot in DefaultSlots)
         {
             var info = GetSlotInfo(slot);
-            if (info.exists && string.Equals(info.sceneName, sceneName, StringComparison.Ordinal))
+            if (info.exists &&
+                (string.Equals(info.sceneName, sceneName, StringComparison.Ordinal) ||
+                 string.Equals(info.areaId, sceneName, StringComparison.OrdinalIgnoreCase)))
                 return true;
         }
         return false;
@@ -476,15 +687,7 @@ public class SaveManager : MonoBehaviour
 
     private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        for (int i = 0; i < ProgressionScenes.Length; i++)
-        {
-            if (string.Equals(scene.name, ProgressionScenes[i], StringComparison.Ordinal))
-            {
-                UnlockLevel(scene.name);
-                break;
-            }
-        }
-
+        CurrentAreaId = "";
         if (logSaveOperations)
             Debug.Log($"[SaveManager] Scene loaded: {scene.name} (registry: {_registry.Count})");
     }

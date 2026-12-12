@@ -23,7 +23,37 @@ public class AreaIntroTrigger : MonoBehaviour
     [Tooltip("Assign a SaveableObject if this shouldn't replay after loading a save.")]
     [SerializeField] private SaveableObject saveable;
 
+    [Header("Progression Unlock")]
+    [SerializeField] private string unlockLevelId = "";
+
     private bool _hasTriggered = false;
+
+    public string ResolvedLevelId
+    {
+        get
+        {
+            if (!string.IsNullOrWhiteSpace(unlockLevelId))
+                return unlockLevelId.Trim();
+
+            string title = config != null && !string.IsNullOrWhiteSpace(config.levelTitle)
+                ? config.levelTitle
+                : areaTitle;
+
+            if (string.IsNullOrWhiteSpace(title)) return "";
+            string upper = title.Trim().ToUpperInvariant();
+            if (upper.Contains("LEVEL 3")) return "Level_03";
+            if (upper.Contains("LEVEL 4")) return "Level_04";
+            if (upper.Contains("LEVEL 5")) return "Level_05";
+            return "";
+        }
+    }
+
+    public void MarkTriggered()
+    {
+        _hasTriggered = true;
+        if (saveable != null)
+            saveable.FlagBool = true;
+    }
 
     void Reset()
     {
@@ -59,6 +89,10 @@ public class AreaIntroTrigger : MonoBehaviour
         _hasTriggered = true;
         if (saveable != null)
             saveable.FlagBool = true;
+
+        string levelId = ResolvedLevelId;
+        if (!string.IsNullOrEmpty(levelId))
+            SaveManager.EnsureInstance().SetCurrentAreaId(levelId);
 
         string title = config != null && !string.IsNullOrWhiteSpace(config.levelTitle)
             ? config.levelTitle
