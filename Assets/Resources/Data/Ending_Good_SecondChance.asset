@@ -27,3 +27,5 @@ MonoBehaviour:
     proof that he has returned, granted a second chance to truly live."
   finalEndCardText: THE END.
   finalEndCardDuration: 3
+  endingMusic: {fileID: 8300000, guid: 213162a161c3ce64fa72daf9e48841d4, type: 3}
+  endingMusicVolume: 0.7

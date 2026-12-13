@@ -14,4 +14,9 @@ public class EndingDataSO : ScriptableObject
 
     public string finalEndCardText = "THE END.";
     public float finalEndCardDuration = 3.0f;
+
+    [Header("Audio")]
+    public AudioClip endingMusic;
+    [Range(0f, 1f)]
+    public float endingMusicVolume = 0.7f;
 }

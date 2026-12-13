@@ -100,25 +100,34 @@ public class EndingScreenSequence : MonoBehaviour
             PlayEnding(previewTitle, previewParagraphs);
     }
 
-    public void PlayEnding(EndingDataSO data, Action onComplete = null)
+    public void PlayEnding(EndingDataSO data, Action onComplete = null, AudioClip fallbackMusic = null)
     {
         if (data == null) return;
         if (!string.IsNullOrWhiteSpace(data.finalEndCardText))
             finalEndCardText = data.finalEndCardText;
         if (data.finalEndCardDuration > 0f)
             finalEndCardDuration = data.finalEndCardDuration;
-        PlayEnding(data.endingTitle, data.paragraphs, onComplete);
+
+        AudioClip music = data.endingMusic != null ? data.endingMusic : fallbackMusic;
+        float vol = music != null ? data.endingMusicVolume : -1f;
+        PlayEnding(data.endingTitle, data.paragraphs, onComplete, music, vol);
     }
 
     public void PlayEnding(string endingTitle, string[] paragraphs, Action onComplete = null)
     {
+        PlayEnding(endingTitle, paragraphs, onComplete, null, -1f);
+    }
+
+    public void PlayEnding(string endingTitle, string[] paragraphs, Action onComplete, AudioClip endingMusicOverride, float musicVolumeOverride = -1f)
+    {
         if (_activeRoutine != null)
             StopCoroutine(_activeRoutine);
 
-        _activeRoutine = StartCoroutine(SequenceRoutine(endingTitle, paragraphs, onComplete));
+        StopCreditsMusicImmediate();
+        _activeRoutine = StartCoroutine(SequenceRoutine(endingTitle, paragraphs, onComplete, endingMusicOverride, musicVolumeOverride));
     }
 
-    private IEnumerator SequenceRoutine(string endingTitle, string[] paragraphs, Action onComplete)
+    private IEnumerator SequenceRoutine(string endingTitle, string[] paragraphs, Action onComplete, AudioClip endingMusicOverride, float musicVolumeOverride)
     {
         IsActive = true;
         GameEvents.IsInputBlocked = true;
@@ -140,7 +149,11 @@ public class EndingScreenSequence : MonoBehaviour
         _black.raycastTarget = true;
         _bodyText.color = new Color(ink.r, ink.g, ink.b, 0f);
         _titleText.color = new Color(ink.r, ink.g, ink.b, 0f);
+        _hintText.text = "SPACE / CLICK";
         _hintText.color = new Color(dim.r, dim.g, dim.b, 0f);
+
+        // Start ending song right away and mute rooftop rain as soon as it plays
+        yield return StartEndingMusicRoutine(endingMusicOverride, musicVolumeOverride);
 
         // 1. Fade to black
         yield return FadeImage(_black, 0f, bg.a, fadeToBlackDuration, bg);
@@ -215,6 +228,8 @@ public class EndingScreenSequence : MonoBehaviour
         // 5. Credits roll + UMN logo
         if (showCredits)
             yield return PlayCreditsRoutine();
+        else
+            yield return FadeOutCreditsMusicRoutine();
 
         // 6. Clean up & return to Main_menu (or invoke callback)
         IsActive = false;
@@ -280,7 +295,7 @@ public class EndingScreenSequence : MonoBehaviour
             stretch: false);
         var hintRt = _hintText.rectTransform;
         hintRt.anchorMin = hintRt.anchorMax = new Vector2(0.5f, 0.08f);
-        hintRt.sizeDelta = new Vector2(420f, 36f);
+        hintRt.sizeDelta = new Vector2(680f, 36f);
         hintRt.anchoredPosition = Vector2.zero;
     }
 
@@ -318,16 +333,27 @@ public class EndingScreenSequence : MonoBehaviour
         return Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return) || Input.GetMouseButtonDown(0);
     }
 
+    private static bool SkipCreditsPressed()
+    {
+        var kb = Keyboard.current;
+        if (kb != null && kb.spaceKey.wasPressedThisFrame)
+            return true;
+
+        return Input.GetKeyDown(KeyCode.Space);
+    }
+
     private IEnumerator PlayCreditsRoutine()
     {
         yield return new WaitForSecondsRealtime(0.35f);
-        yield return StartCreditsMusicRoutine();
+        if (_creditsMusicSource == null || !_creditsMusicSource.isPlaying)
+            yield return StartEndingMusicRoutine();
 
         var entries = (creditEntries != null && creditEntries.Length > 0)
             ? creditEntries
             : HorrorCreditsView.CreateDefaultEntries();
 
         var dim = HorrorUI.Dim;
+        _hintText.text = "PRESS SPACE TO SKIP";
         _hintText.color = dim;
         PlayTack();
 
@@ -354,6 +380,7 @@ public class EndingScreenSequence : MonoBehaviour
 
         contentRt.anchoredPosition = new Vector2(0f, startY);
 
+        bool skipped = false;
         float elapsed = 0f;
         float y = startY;
         while (y < endY)
@@ -363,14 +390,18 @@ public class EndingScreenSequence : MonoBehaviour
             y += speed * dt;
             contentRt.anchoredPosition = new Vector2(0f, y);
 
-            if (elapsed >= minHoldDuration && AdvancePressed())
+            if (elapsed >= minHoldDuration && SkipCreditsPressed())
+            {
+                skipped = true;
                 break;
+            }
 
             yield return null;
         }
 
         Destroy(viewportGo);
-        yield return ShowCreditsLogoRoutine();
+        if (!skipped)
+            yield return ShowCreditsLogoRoutine();
         _hintText.color = new Color(dim.r, dim.g, dim.b, 0f);
         yield return FadeOutCreditsMusicRoutine();
     }
@@ -469,20 +500,40 @@ public class EndingScreenSequence : MonoBehaviour
     {
         Texture2D logo = HorrorCreditsView.LoadUmnLogo(creditsLogo);
         GameObject rootGo = HorrorCreditsView.CreateLogoCard(_canvas.transform, logo, 320f, 28f);
-        if (rootGo == null) yield break;
+        CanvasGroup group = null;
 
-        var rootRt = rootGo.GetComponent<RectTransform>();
-        rootRt.anchoredPosition = new Vector2(0f, 16f);
+        if (rootGo != null)
+        {
+            var rootRt = rootGo.GetComponent<RectTransform>();
+            rootRt.anchoredPosition = new Vector2(0f, 16f);
 
-        var group = rootGo.GetComponent<CanvasGroup>();
-        group.alpha = 0f;
+            group = rootGo.GetComponent<CanvasGroup>();
+            group.alpha = 0f;
 
-        PlayTack();
-        yield return FadeCanvasGroup(group, 0f, 1f, 0.55f);
-        yield return WaitForAdvance(creditsLogoDuration, minHoldDuration);
-        yield return FadeCanvasGroup(group, 1f, 0f, 0.55f);
+            PlayTack();
+            yield return FadeCanvasGroup(group, 0f, 1f, 0.55f);
+        }
 
-        Destroy(rootGo);
+        // Keep credits screen active until the ending song finishes playing, or Space is pressed to skip.
+        float elapsed = 0f;
+        while (true)
+        {
+            elapsed += Time.unscaledDeltaTime;
+            if (elapsed >= minHoldDuration && SkipCreditsPressed())
+                break;
+
+            bool songPlaying = _creditsMusicSource != null && _creditsMusicSource.isPlaying;
+            if (!songPlaying && elapsed >= creditsLogoDuration)
+                break;
+
+            yield return null;
+        }
+
+        if (rootGo != null)
+        {
+            yield return FadeCanvasGroup(group, 1f, 0f, 0.55f);
+            Destroy(rootGo);
+        }
     }
 
     private static IEnumerator FadeCanvasGroup(CanvasGroup group, float from, float to, float duration)
@@ -566,14 +617,14 @@ public class EndingScreenSequence : MonoBehaviour
         _sfxSource.PlayOneShot(tackSfx, tackVolume);
     }
 
-    private IEnumerator StartCreditsMusicRoutine()
+    private IEnumerator StartEndingMusicRoutine(AudioClip endingMusicOverride = null, float musicVolumeOverride = -1f)
     {
         if (AudioManager.Instance != null)
             AudioManager.Instance.StopMusic();
 
-        AudioClip clip = creditsMusic != null
-            ? creditsMusic
-            : AudioUtility.LoadClip("Distorted Hotel");
+        AudioClip clip = endingMusicOverride != null
+            ? endingMusicOverride
+            : (creditsMusic != null ? creditsMusic : AudioUtility.LoadClip("Distorted Hotel"));
         if (clip == null)
             yield break;
 
@@ -582,8 +633,10 @@ public class EndingScreenSequence : MonoBehaviour
             yield break;
 
         EnsureCreditsMusicSource();
+        _creditsMusicSource.loop = false;
         _creditsMusicSource.clip = clip;
-        _creditsMusicSource.volume = creditsMusicVolume;
+        _creditsMusicSource.volume = musicVolumeOverride >= 0f ? musicVolumeOverride : creditsMusicVolume;
+        RooftopIntroSequence.MuteRainAmbience();
         _creditsMusicSource.Play();
     }
 
@@ -617,7 +670,7 @@ public class EndingScreenSequence : MonoBehaviour
         _creditsMusicSource = go.AddComponent<AudioSource>();
         _creditsMusicSource.playOnAwake = false;
         _creditsMusicSource.ignoreListenerPause = true;
-        _creditsMusicSource.loop = true;
+        _creditsMusicSource.loop = false;
         _creditsMusicSource.spatialBlend = 0f;
         _creditsMusicSource.dopplerLevel = 0f;
     }

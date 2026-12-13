@@ -26,3 +26,5 @@ MonoBehaviour:
     corridors of the VOID.
   finalEndCardText: THE END.
   finalEndCardDuration: 3
+  endingMusic: {fileID: 8300000, guid: 7a16a5c7ed82aa3409b5f62126a0d6e8, type: 3}
+  endingMusicVolume: 0.7
