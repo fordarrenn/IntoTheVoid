@@ -56114,6 +56114,8 @@ MonoBehaviour:
   optionBLabel: JUMP
   badEndingData: {fileID: 11400000, guid: 41fb6cf4a9ac0ae429f8475cc18070ef, type: 2}
   goodEndingData: {fileID: 11400000, guid: 30e3c0420b0ec0f409f986521984f71a, type: 2}
+  badEndingMusic: {fileID: 8300000, guid: 7a16a5c7ed82aa3409b5f62126a0d6e8, type: 3}
+  goodEndingMusic: {fileID: 8300000, guid: 213162a161c3ce64fa72daf9e48841d4, type: 3}
   endingATitle: 'BAD ENDING
 
     ECHOES WITHIN THE VOID'

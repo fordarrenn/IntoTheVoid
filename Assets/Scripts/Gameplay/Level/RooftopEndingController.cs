@@ -121,6 +121,10 @@ public class RooftopEndingController : MonoBehaviour
     [SerializeField] private EndingDataSO badEndingData;
     [SerializeField] private EndingDataSO goodEndingData;
 
+    [Header("Ending Music (fallback)")]
+    [SerializeField] private AudioClip badEndingMusic;
+    [SerializeField] private AudioClip goodEndingMusic;
+
     [Header("Bad Ending — Hold Architect's Hand (fallback)")]
     [SerializeField] private string endingATitle = "BAD ENDING\nECHOES WITHIN THE VOID";
     [TextArea(2, 5)]
@@ -437,18 +441,25 @@ public class RooftopEndingController : MonoBehaviour
 
     public void PlayBadEnding()
     {
+        AudioClip fallback = ResolveEndingMusic(badEndingMusic, "Bad Ending Song");
         if (badEndingData != null)
-            endingSequence.PlayEnding(badEndingData);
+            endingSequence.PlayEnding(badEndingData, null, fallback);
         else
-            endingSequence.PlayEnding(endingATitle, endingAParagraphs);
+            endingSequence.PlayEnding(endingATitle, endingAParagraphs, null, fallback);
     }
 
     public void PlayGoodEnding()
     {
+        AudioClip fallback = ResolveEndingMusic(goodEndingMusic, "Good Ending Song");
         if (goodEndingData != null)
-            endingSequence.PlayEnding(goodEndingData);
+            endingSequence.PlayEnding(goodEndingData, null, fallback);
         else
-            endingSequence.PlayEnding(endingBTitle, endingBParagraphs);
+            endingSequence.PlayEnding(endingBTitle, endingBParagraphs, null, fallback);
+    }
+
+    private static AudioClip ResolveEndingMusic(AudioClip assigned, string resourceName)
+    {
+        return assigned != null ? assigned : AudioUtility.LoadClip(resourceName);
     }
 
     private void HandleDialogueFinished()
@@ -474,10 +485,23 @@ public class RooftopEndingController : MonoBehaviour
 
     private void OnChoiceSelected(int choiceIndex)
     {
-        if (choiceIndex == 0)
-            PlayBadEnding();
-        else
+        if (IsJumpChoice(choiceIndex))
             PlayGoodEnding();
+        else
+            PlayBadEnding();
+    }
+
+    private bool IsJumpChoice(int choiceIndex)
+    {
+        bool aHasJump = !string.IsNullOrEmpty(optionALabel) &&
+                        optionALabel.IndexOf("JUMP", System.StringComparison.OrdinalIgnoreCase) >= 0;
+        bool bHasJump = !string.IsNullOrEmpty(optionBLabel) &&
+                        optionBLabel.IndexOf("JUMP", System.StringComparison.OrdinalIgnoreCase) >= 0;
+
+        if (aHasJump || bHasJump)
+            return choiceIndex == 0 ? aHasJump : bHasJump;
+
+        return choiceIndex != 0;
     }
 
     private static bool KeyPressed(KeyCode legacy, Key modern)

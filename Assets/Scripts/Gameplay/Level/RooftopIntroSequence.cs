@@ -52,6 +52,8 @@ public class RooftopIntroSequence : MonoBehaviour
     private static RooftopIntroSequence _activeInstance;
     private bool _started = false;
     private AudioSource _rainSource;
+    private Coroutine _rainFadeCoroutine;
+    private bool _rainMuted;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void AutoEnsureOnSceneLoad()
@@ -83,6 +85,7 @@ public class RooftopIntroSequence : MonoBehaviour
             return;
         }
         _activeInstance = this;
+        _rainMuted = false;
         HasCompletedInCurrentScene = false;
     }
 
@@ -191,8 +194,52 @@ public class RooftopIntroSequence : MonoBehaviour
         IntroFinished?.Invoke();
     }
 
+    public static void MuteRainAmbience()
+    {
+        if (_activeInstance != null)
+        {
+            _activeInstance.MuteRain();
+            return;
+        }
+
+        var existing = FindAnyObjectByType<RooftopIntroSequence>();
+        if (existing != null)
+        {
+            existing.MuteRain();
+            return;
+        }
+
+        var rainGo = GameObject.Find("RooftopRainAmbience");
+        if (rainGo != null && rainGo.TryGetComponent<AudioSource>(out var src))
+        {
+            src.mute = true;
+            src.volume = 0f;
+            src.Stop();
+        }
+    }
+
+    public void MuteRain()
+    {
+        _rainMuted = true;
+
+        if (_rainFadeCoroutine != null)
+        {
+            StopCoroutine(_rainFadeCoroutine);
+            _rainFadeCoroutine = null;
+        }
+
+        if (_rainSource != null)
+        {
+            _rainSource.mute = true;
+            _rainSource.volume = 0f;
+            _rainSource.Stop();
+        }
+    }
+
     private void StartRainAmbienceLoop()
     {
+        if (_rainMuted || rainSfx == null) return;
+
         if (_rainSource == null)
         {
             var ambienceGo = new GameObject("RooftopRainAmbience");
@@ -205,26 +252,31 @@ public class RooftopIntroSequence : MonoBehaviour
         _rainSource.loop = true;
         _rainSource.spatialBlend = 0f;
         _rainSource.dopplerLevel = 0f;
+        _rainSource.mute = false;
         _rainSource.clip = rainSfx;
         _rainSource.volume = 0f;
         _rainSource.Play();
 
-        StartCoroutine(FadeInRainVolume());
+        if (_rainFadeCoroutine != null)
+            StopCoroutine(_rainFadeCoroutine);
+        _rainFadeCoroutine = StartCoroutine(FadeInRainVolume());
     }
 
     private IEnumerator FadeInRainVolume()
     {
         float dur = Mathf.Max(0.01f, rainFadeInDuration);
         float t = 0f;
-        while (t < dur && _rainSource != null)
+        while (t < dur && _rainSource != null && !_rainMuted)
         {
             t += Time.unscaledDeltaTime;
             _rainSource.volume = Mathf.Lerp(0f, rainTargetVolume, Mathf.Clamp01(t / dur));
             yield return null;
         }
 
-        if (_rainSource != null)
+        if (_rainSource != null && !_rainMuted)
             _rainSource.volume = rainTargetVolume;
+
+        _rainFadeCoroutine = null;
     }
 
     private static IEnumerator FadeText(TMP_Text label, Color baseColor, float fromAlpha, float toAlpha, float duration)
