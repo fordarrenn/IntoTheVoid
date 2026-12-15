@@ -166,6 +166,7 @@ public class EndingChoiceUI : MonoBehaviour
         _buttons.Add(CreateOptionButton(stack.transform, 1, optionBLabel));
 
         LayoutRebuilder.ForceRebuildLayoutImmediate(stackRt);
+        HorrorUI.TweenPopupIn(stack, 0.90f, 0.28f);
     }
 
     private ChoiceButton CreateOptionButton(Transform parent, int index, string labelText)

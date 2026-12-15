@@ -161,6 +161,8 @@ public class SaveSlotOverlayUI : MonoBehaviour
         }
 
         CreateButton(stack.transform, slots.Length, "CANCEL");
+        LayoutRebuilder.ForceRebuildLayoutImmediate(stackRt);
+        HorrorUI.TweenPopupIn(stack, 0.92f, 0.24f);
     }
 
     private void CreateButton(Transform parent, int index, string text)

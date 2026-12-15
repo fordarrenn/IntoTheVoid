@@ -338,4 +338,31 @@ public static class HorrorUI
         }
         return inside;
     }
+
+    public static void TweenPopupIn(GameObject target, float fromScale = 0.90f, float duration = 0.24f)
+    {
+        if (target == null) return;
+        iTween.Stop(target);
+        target.transform.localScale = Vector3.one;
+        iTween.ScaleFrom(target, iTween.Hash(
+            "scale", new Vector3(fromScale, fromScale, 1f),
+            "time", duration,
+            "easetype", iTween.EaseType.easeOutCubic,
+            "ignoretimescale", true));
+    }
+
+    public static void TweenSlideUp(GameObject target, Vector2 restAnchoredPosition, float offsetY = -26f, float duration = 0.24f)
+    {
+        if (target == null) return;
+        iTween.Stop(target);
+        var rt = target.GetComponent<RectTransform>();
+        if (rt != null)
+            rt.anchoredPosition = restAnchoredPosition;
+        iTween.MoveFrom(target, iTween.Hash(
+            "position", target.transform.localPosition + new Vector3(0f, offsetY, 0f),
+            "islocal", true,
+            "time", duration,
+            "easetype", iTween.EaseType.easeOutCubic,
+            "ignoretimescale", true));
+    }
 }

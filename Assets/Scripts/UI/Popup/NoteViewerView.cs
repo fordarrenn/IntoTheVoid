@@ -138,6 +138,9 @@ public class NoteViewerView
         if (_canvas != null)
             _canvas.gameObject.SetActive(true);
 
+        if (_group != null)
+            HorrorUI.TweenPopupIn(_group.gameObject, 0.90f, 0.26f);
+
         IsOpen = true;
         GameEvents.UIBlockingInput?.Invoke(true);
         GameEvents.InteractPromptHidden?.Invoke();

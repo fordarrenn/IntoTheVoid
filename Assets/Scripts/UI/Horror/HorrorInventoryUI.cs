@@ -154,6 +154,7 @@ public class HorrorInventoryUI : MonoBehaviour
         {
             _selected = 0;
             RefreshInventory();
+            HorrorUI.TweenPopupIn(_inventory, 0.92f, 0.22f);
         }
         GameEvents.UIBlockingInput?.Invoke(open);
     }

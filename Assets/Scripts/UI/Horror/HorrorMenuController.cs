@@ -95,8 +95,8 @@ public class HorrorMenuController : MonoBehaviour
             SetupPause(_pause);
         }
         if (_panel == null) return;
-        Show(Screen.Pause);
         _panel.SetActive(true);
+        Show(Screen.Pause);
     }
 
     Vector2 _lastMousePos;
@@ -269,6 +269,7 @@ public class HorrorMenuController : MonoBehaviour
                 _backHint.SetActive(true);
                 _backHint.transform.SetAsLastSibling();
             }
+            HorrorUI.TweenPopupIn(isControls ? _controlsView : _creditsView, 0.95f, 0.22f);
             return;
         }
 
@@ -344,6 +345,9 @@ public class HorrorMenuController : MonoBehaviour
             LayoutRebuilder.ForceRebuildLayoutImmediate(_stackRt);
 
         Refresh();
+
+        if (_panel != null && _panel.activeInHierarchy && _stackRt != null)
+            HorrorUI.TweenPopupIn(_stackRt.gameObject, 0.94f, 0.20f);
     }
 
     void ClearButtons()
