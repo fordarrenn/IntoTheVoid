@@ -147,6 +147,9 @@ public class ModalPopupView
         if (_canvas != null)
             _canvas.gameObject.SetActive(true);
 
+        if (_winRt != null)
+            HorrorUI.TweenPopupIn(_winRt.gameObject, 0.88f, 0.24f);
+
         IsOpen = true;
         GameEvents.UIBlockingInput?.Invoke(true);
         GameEvents.InteractPromptHidden?.Invoke();

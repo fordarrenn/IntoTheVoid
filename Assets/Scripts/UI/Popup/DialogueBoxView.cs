@@ -213,6 +213,7 @@ public class DialogueBoxView
             UpdateContent(speaker, body, portraitId);
             if (_canvas != null)
                 _canvas.gameObject.SetActive(true);
+            HorrorUI.TweenSlideUp(_root, new Vector2(0f, 28f), -26f, 0.24f);
 
             yield return new WaitForSecondsRealtime(duration);
 

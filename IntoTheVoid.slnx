@@ -3,4 +3,5 @@
   <Project Path="IntoTheVoid.Lighting.Tests.csproj" />
   <Project Path="Assembly-CSharp-Editor.csproj" />
   <Project Path="IntoTheVoid.Lighting.csproj" />
+  <Project Path="Assembly-CSharp-firstpass.csproj" />
 </Solution>
